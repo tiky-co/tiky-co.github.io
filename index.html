@@ -154,7 +154,18 @@
   .cuerpo { display: block; width: 100%; background: none; border: 0; padding: 0;
     text-align: left; font: inherit; color: inherit; }
   .fila { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .nombre { font-weight: 600; }
+  .nombre { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  /* Textos larguísimos (nombres, medios, negocio) se cortan en renglones: nunca ensanchan la pantalla. */
+  .meta, h1, .item, .fila { min-width: 0; overflow-wrap: anywhere; }
+  /* Monto: números parejos y un "latido" con brillo cuando se acomodan los puntos. */
+  .monto-input { font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: .3px; }
+  @keyframes acomoda {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.04); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .28); border-color: var(--accent); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); }
+  }
+  .monto-input.acomoda { animation: acomoda .34s cubic-bezier(.34, 1.56, .64, 1); }
+  .mas-lista { display: block; width: 100%; margin: 0 0 12px; padding: 12px; border-radius: 12px; font: inherit; font-weight: 700; }
   .monto { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .meta { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
   .pend { color: var(--wait); font-weight: 600; }
@@ -452,7 +463,7 @@
     </div>
     <div class="dos">
       <label>Fecha<input name="fecha" type="date"></label>
-      <label>Monto<input name="monto" inputmode="decimal" placeholder="0"></label>
+      <label>Monto<input name="monto" class="monto-input" inputmode="decimal" placeholder="0" autocomplete="off"></label>
     </div>
     <fieldset>
       <legend>¿Con qué abonó?</legend>
@@ -741,7 +752,13 @@
   /* ---------- Movimiento ---------- */
   const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Vibración cortita (en los celus que la tienen, sobre todo Android): se siente "app".
-  const vibrar = (ms = 12) => { try { if (navigator.vibrate && !sinMovimiento()) navigator.vibrate(ms); } catch (e) {} };
+  const vibrar = (ms = 12) => {
+    try {
+      if (!navigator.vibrate || sinMovimiento()) return;
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // sin un toque previo, el navegador no deja
+      navigator.vibrate(ms);
+    } catch (e) {}
+  };
   // Festejo al guardar: la tilde de Tiky se dibuja en el centro y se va.
   function festejar(texto) {
     if (sinMovimiento()) return;
@@ -1421,7 +1438,7 @@
 
   // Acepta 12500 · 12.500 · 12500,50 · 12.500,50 · $ 12.500
   function parseMonto(s) {
-    s = String(s).replace(/[\s$]/g, '');
+    s = String(s).replace(/[\s$]/g, '').replace(/[.,]+$/, ''); // "3000." o "3000," también valen
     if (!s) return NaN;
     if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
     else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
@@ -1548,7 +1565,9 @@
     const info = $('#infoLicencia');
     info.hidden = !(soloCelu() && S.licencia);
     if (soloCelu() && S.licencia) {
-      info.textContent = `Licencia ${S.licencia.codigo}` + (S.licencia.vence ? ` · vence el ${fmtDia(S.licencia.vence)}` : ' · sin vencimiento');
+      // El número de aparato (los primeros 8) es para comparar con la columna "Aparato" de la planilla de licencias.
+      info.textContent = `Licencia ${S.licencia.codigo}` + (S.licencia.vence ? ` · vence el ${fmtDia(S.licencia.vence)}` : ' · sin vencimiento')
+        + ` · aparato ${aparatoId().slice(0, 8)}`;
     }
     document.title = S.config.negocio ? S.config.negocio + ' · Tiky' : 'Tiky';
     const w = palabras();
@@ -1587,10 +1606,13 @@
     const viejos = S.filtro === 'hoy' ? l.filter(r => r.fecha !== hoy) : [];
     if (viejos.length) {
       const deHoyL = l.filter(r => r.fecha === hoy);
+      // Con el tiempo se pueden juntar muchos: en "Hoy" se ven los 3 más nuevos y el resto en "En espera".
+      const MAX_VIEJOS = 3, resto = viejos.length - MAX_VIEJOS;
       $('#lista').innerHTML = (deHoyL.length ? tarjetas(deHoyL, pendientes) : `<p class="vacio">Todavía no cargaste ${esc(w.pl)} hoy.</p>`)
-        + `<h2 class="titulo-viejos">⏳ Quedaron en espera de días anteriores</h2>`
+        + `<h2 class="titulo-viejos">⏳ Quedaron en espera de días anteriores${viejos.length > 1 ? ` (${viejos.length})` : ''}</h2>`
         + `<p class="sub-viejos">Siguen acá hasta que te paguen.${sinTotales ? '' : ` Falta cobrar ${esc(fmtMonto(sumar(viejos)))}.`}</p>`
-        + tarjetas(viejos, pendientes);
+        + tarjetas(viejos.slice(0, MAX_VIEJOS), pendientes)
+        + (resto > 0 ? `<button type="button" class="sec mas-lista" data-ir="espera">Ver ${resto === 1 ? 'el otro' : `los otros ${resto}`} en espera →</button>` : '');
       return;
     }
 
@@ -1609,8 +1631,13 @@
         <b>⏳ ${sinTotales ? 'En espera' : 'Falta cobrar ' + esc(fmtMonto(sumar(l)))}</b>
         Todavía no suma a lo cobrado. Cuando te muestren el comprobante, tocá el botón naranja y se suma solo.
       </div>` : '';
-    $('#lista').innerHTML = nota + tarjetas(l, pendientes);
+    // Listas largas ("Todos" con miles): se dibujan de a 150, así no se traba el celu. El buscador busca en todos.
+    const visibles = l.slice(0, cuantosVer);
+    $('#lista').innerHTML = nota + tarjetas(visibles, pendientes)
+      + (l.length > visibles.length ? `<button type="button" class="sec mas-lista" data-mas>Mostrar más (quedan ${l.length - visibles.length})</button>` : '');
   }
+  const DE_A = 150;
+  let cuantosVer = DE_A;
 
   function tarjetas(l, pendientes) {
     return l.map(r => `
@@ -1692,7 +1719,8 @@
     F.nombre.value = r ? r.nombre : '';
     F.apellido.value = r ? r.apellido : '';
     F.fecha.value = r ? r.fecha : hoyISO();
-    F.monto.value = r ? String(r.monto).replace('.', ',') : '';
+    F.monto.value = r ? formatearMontoEscrito(String(r.monto).replace('.', ',')) : '';
+    F.monto._puntos = (F.monto.value.match(/\./g) || []).length;
     const medio = r ? r.medio : (S.config.medios[0] || MEDIOS_DEF[0]);
     pintarMedios(medio);
     marcarSiNo(r ? r.comprobante : esEfectivo(medio));
@@ -1704,6 +1732,39 @@
     $('#dlg').showModal();
     if (!r) setTimeout(() => F.nombre.focus(), 50);
   }
+
+  /* ---------- Monto con puntos automáticos ----------
+     Mientras se escribe: 1 → 15 → 150 → 1.500 → 15.000. Los centavos van con coma (15.000,50).
+     Los puntos los pone la app: si alguien los escribe, no se duplican. */
+  function formatearMontoEscrito(txt) {
+    const s = String(txt).replace(/[^\d,]/g, '');
+    const i = s.indexOf(',');
+    let ent = i >= 0 ? s.slice(0, i) : s;
+    const dec = i >= 0 ? s.slice(i + 1).replace(/,/g, '').slice(0, 2) : null;
+    ent = ent.replace(/^0+(?=\d)/, '').slice(0, 12); // sin ceros adelante ni montos absurdos
+    const conPuntos = ent.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return dec !== null ? (conPuntos || '0') + ',' + dec : conPuntos;
+  }
+  F.monto.addEventListener('input', e => {
+    const el = e.target;
+    let texto = el.value;
+    // Pegado de otro lado con punto decimal ("15000.50"): ese punto son los centavos.
+    if (e.inputType === 'insertFromPaste' && /^\s*\$?\s*\d+\.\d{1,2}\s*$/.test(texto)) texto = texto.replace('.', ',');
+    const caret = el.selectionStart == null ? texto.length : el.selectionStart;
+    const utilesAntes = texto.slice(0, caret).replace(/[^\d,]/g, '').length; // cuántos números había antes del cursor
+    const nuevo = formatearMontoEscrito(texto);
+    if (nuevo !== el.value) {
+      el.value = nuevo;
+      let pos = 0, cuenta = 0; // el cursor queda después del mismo número que antes
+      while (pos < nuevo.length && cuenta < utilesAntes) { if (/[\d,]/.test(nuevo[pos])) cuenta++; pos++; }
+      try { el.setSelectionRange(pos, pos); } catch (er) {}
+    }
+    // Se agregó o se sacó un punto: el casillero "late" para que se note que se acomodó.
+    const puntos = (nuevo.match(/\./g) || []).length;
+    if (puntos !== (el._puntos || 0) && !sinMovimiento()) { el.classList.remove('acomoda'); void el.offsetWidth; el.classList.add('acomoda'); }
+    el._puntos = puntos;
+  });
+  F.monto.addEventListener('animationend', () => F.monto.classList.remove('acomoda'));
 
   // En una carga nueva: efectivo → "Sí"; transferencia, etc. → "No" hasta que muestre.
   $('#medios').addEventListener('change', e => { if (!S.editId) marcarSiNo(esEfectivo(e.target.value)); });
@@ -1731,6 +1792,7 @@
     // Sin nombre (hora pico): queda "Clienta 1", "Clienta 2"… del día (o como se llame en Ajustes). Se puede editar después.
     if (!r.nombre) { r.nombre = nombreSinAnotar(r.fecha, r.id, (hayEquipo() || esEmpleado()) ? r.atendio : ''); r.apellido = ''; }
     const err = !r.fecha ? 'Elegí la fecha.'
+      : !F.monto.value.trim() ? 'Poné el monto.'
       : isNaN(r.monto) ? 'El monto no es válido (ej: 12500 o 12.500,50).'
       : !r.medio ? 'Elegí con qué abonó.' : '';
     if (err) return mostrarError(err);
@@ -2500,7 +2562,7 @@
       const b = String.fromCharCode(c);
       out += (b === '(' || b === ')' || b === '\\') ? '\\' + b : b;
     }
-    return out.replace(/ {2,}/g, ' '); // si se omitió un emoji, que no quede un espacio doble
+    return out.replace(/ {2,}/g, ' ').replace(/^ +/, ''); // si se omitió un emoji, que no quede un espacio de más
   }
 
   // equipo: null (local sin equipo) o { conFijo } → agrega "Atendió" a la tabla y el resumen por persona.
@@ -3100,17 +3162,20 @@
   $('#btnCancelar').addEventListener('click', () => $('#dlg').close());
   $('#btnNueva').addEventListener('click', () => abrirForm(null));
   $('#btnActualizar').addEventListener('click', sincronizar);
-  $('#buscar').addEventListener('input', e => { S.q = e.target.value.trim(); render(); });
+  $('#buscar').addEventListener('input', e => { S.q = e.target.value.trim(); cuantosVer = DE_A; render(); });
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
     if (S.filtro === b.dataset.filtro) return;
     const orden = ['hoy', 'espera', 'todos'];
     $('#lista').dataset.dir = orden.indexOf(b.dataset.filtro) > orden.indexOf(S.filtro) ? 'der' : 'izq';
-    S.filtro = b.dataset.filtro; animarTodo = true; vibrar(8); render();
+    S.filtro = b.dataset.filtro; cuantosVer = DE_A; animarTodo = true; vibrar(8); render();
     setTimeout(() => { delete $('#lista').dataset.dir; }, 700);
   }));
   // Al bajar, la barra de arriba toma una sombrita (se nota que queda fija).
   addEventListener('scroll', () => $('header').classList.toggle('con-sombra', scrollY > 4), { passive: true });
   $('#lista').addEventListener('click', e => {
+    if (e.target.closest('[data-mas]')) { cuantosVer += DE_A; render(); return; } // "Mostrar más"
+    const ir = e.target.closest('[data-ir]');
+    if (ir) { document.querySelector(`.tab[data-filtro="${ir.dataset.ir}"]`).click(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const id = b.closest('.item').dataset.id;
     if (b.dataset.act === 'editar') abrirForm(S.regs.find(r => r.id === id));
