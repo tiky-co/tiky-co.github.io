@@ -447,7 +447,7 @@
   <form id="form" novalidate>
     <h2 id="dlgTitulo">Agregar clienta</h2>
     <div class="dos">
-      <label>Nombre<input name="nombre" autocomplete="off" autocapitalize="words"></label>
+      <label>Nombre <small>(opcional)</small><input name="nombre" autocomplete="off" autocapitalize="words"></label>
       <label>Apellido<input name="apellido" autocomplete="off" autocapitalize="words"></label>
     </div>
     <div class="dos">
@@ -655,8 +655,8 @@
   <form novalidate>
     <p class="marca">✓ Tiky</p>
     <h2 id="instalarTitulo">Antes de unirte</h2>
-    <p class="ayuda">En iPhone, Tiky funciona mejor como app. Hacelo así (es una sola vez):</p>
-    <ol class="pasos-instalar">
+    <p class="ayuda">En iPhone, Tiky funciona mejor como app. Ojo: Safari y la app instalada guardan cosas por separado, así que usá <b>siempre el ícono</b>. Hacelo así (es una sola vez):</p>
+    <ol class="pasos-instalar" id="pasosInstalar">
       <li>Tocá <b>📋 Copiar mi invitación</b> (acá abajo).</li>
       <li>Abajo en Safari tocá <b>Compartir</b> (el cuadrado con la flecha ↑) → <b>Agregar a inicio</b>.</li>
       <li>Abrí <b>Tiky</b> desde el ícono nuevo.</li>
@@ -777,14 +777,23 @@
      ========================================================= */
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    set(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); }
+      catch (e) {
+        // Se llenó el espacio del navegador: avisar (antes se perdía en silencio lo último cargado).
+        if (!LS.avisado) {
+          LS.avisado = true;
+          setTimeout(() => toast('⚠ Este celu se quedó sin espacio para Tiky y lo último puede no haberse guardado. Bajá el Excel o guardá una copia y avisale a quien te vendió Tiky.', true), 300);
+        }
+      }
+    },
     del(k) { try { localStorage.removeItem(k); } catch (e) {} },
   };
   // Cambiala cada vez que subas una versión nueva: se ve abajo de todo en la app,
   // y todos los celus que la tengan abierta reciben el aviso "Hay una versión nueva".
-  const VERSION = '5.0';
+  const VERSION = '5.1';
   // Lo que se muestra una vez después de actualizar. Escribí qué cambió (o dejalo vacío '').
-  const NOVEDADES = '¡Tiky 5.0! Elegí tu color y el modo noche tocando 🎨 arriba. Animaciones nuevas al guardar y al cambiar de pestaña. Y nuevo plan Tiky Equipo: cada empleado carga desde su celu, todo cifrado y en vivo.';
+  const NOVEDADES = 'En hora pico ya no hace falta poner el nombre: si lo dejás vacío queda Clienta 1, Clienta 2… y lo completás después. Además, arreglos para que en iPhone no se trabe el código.';
 
   // Link /exec de tu planilla "Licencias Tiky". Vacío = "Tiky Solo" se usa sin código de activación.
   let LICENCIAS = 'https://script.google.com/macros/s/AKfycbzPpcYv0FqMDbwNguV_YAWKVI2fF-9v-ac3bAbThC6KdYIDOhdg8tdDFWW8IZf7hAJ-_A/exec';
@@ -1610,7 +1619,7 @@
           <span class="fila"><span class="nombre">${esc(r.nombre)} ${esc(r.apellido)}</span>${r.comprobante
             ? `<span class="monto">${esc(fmtMonto(r.monto))}</span>`
             : `<span class="monto pendiente">${esc(fmtMonto(r.monto))}<small>no suma aún</small></span>`}</span>
-          <span class="meta">${esc(fmtFecha(r.fecha))}${horaDe(r) ? ' ' + esc(horaDe(r)) : ''}${r.medio ? ' · ' + esc(r.medio) : ''}${hayEquipo() && r.atendio ? ' · 👤 ' + esc(r.atendio) : ''}${pendientes.has(r.id) ? ' · <span class="pend">sin subir</span>' : ''}</span>
+          <span class="meta">${esc(fmtFecha(r.fecha))}${horaDe(r) ? ' ' + esc(horaDe(r)) : ''}${r.medio ? ' · ' + esc(r.medio) : ''}${hayEquipo() && r.atendio && !String(r.nombre).endsWith(' · ' + r.atendio) ? ' · 👤 ' + esc(r.atendio) : ''}${pendientes.has(r.id) ? ' · <span class="pend">sin subir</span>' : ''}</span>
         </button>
         <button class="badge ${r.comprobante ? 'ok' : 'wait'}" data-act="comprobante">
           ${r.comprobante ? '✓ Mostró comprobante' : '⏳ En espera — tocá cuando lo muestre'}
@@ -1663,6 +1672,17 @@
 
   function mostrarError(t) { const p = $('#formError'); p.textContent = t; p.hidden = false; }
 
+  // "Clienta 1", "Clienta 2"… para las cargadas sin nombre ese día (sigue el número más alto que haya).
+  // Con equipo, cada uno numera lo suyo y va quién atendió: "Clienta 1 · Pedro", así no se repiten.
+  function nombreSinAnotar(fecha, id, quien) {
+    const sinRaros = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const base = palabras().s, cola = quien ? ` · ${String(quien).trim()}` : '';
+    const patron = new RegExp('^' + sinRaros(base) + ' (\\d+)' + sinRaros(cola) + '$', 'i');
+    const n = S.regs.filter(x => x.fecha === fecha && x.id !== id)
+      .map(x => (String(x.nombre).match(patron) || [])[1]).filter(Boolean).map(Number);
+    return `${base} ${n.length ? Math.max(...n) + 1 : 1}${cola}`;
+  }
+
   function abrirForm(r) {
     if (!puedeCargar()) { toast(msgLicencia(), true); return; }
     if (!r && topeDemo()) { toast(MSG_TOPE_DEMO, true); return; }
@@ -1708,8 +1728,9 @@
       LS.set(clave('atendio'), r.atendio);
     } else if (esEmpleado()) r.atendio = S.config.yo;
     else if (r.atendio == null) delete r.atendio; // sin equipo: no se manda (la planilla deja lo que había)
-    const err = !r.nombre ? 'Poné el nombre.'
-      : !r.fecha ? 'Elegí la fecha.'
+    // Sin nombre (hora pico): queda "Clienta 1", "Clienta 2"… del día (o como se llame en Ajustes). Se puede editar después.
+    if (!r.nombre) { r.nombre = nombreSinAnotar(r.fecha, r.id, (hayEquipo() || esEmpleado()) ? r.atendio : ''); r.apellido = ''; }
+    const err = !r.fecha ? 'Elegí la fecha.'
       : isNaN(r.monto) ? 'El monto no es válido (ej: 12500 o 12.500,50).'
       : !r.medio ? 'Elegí con qué abonó.' : '';
     if (err) return mostrarError(err);
@@ -1774,7 +1795,10 @@
     if (local === 'celu') {
       // Le pide al navegador que no borre estos datos para liberar espacio.
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-      if (LICENCIAS && !S.licencia) { pedirActivacion(); return; }
+      if (LICENCIAS && !S.licencia) {
+        if (esIOS() && !enModoApp()) mostrarInstalarSolo(); else pedirActivacion();
+        return;
+      }
       if ($('#dlgActivar').open) $('#dlgActivar').close();
       verificarLicencia();
       if (!S.config.negocio) abrirAjustes();
@@ -1860,6 +1884,8 @@
     $('#cuentaAyuda').textContent = crear
       ? 'Con tu mail y una contraseña creás el negocio. Después sumás a tus empleados con un QR. Todo se guarda cifrado: nadie más puede ver tus datos, ni Tiky.'
       : 'Entrá con el mail y la contraseña con los que creaste tu negocio.';
+    // iPhone desde Safari: conviene hacerlo desde la app instalada (Safari y el ícono guardan por separado).
+    if (esIOS() && !enModoApp()) $('#cuentaAyuda').textContent += ' En iPhone: primero agregá Tiky a la pantalla de inicio (Compartir → Agregar a inicio) y hacé esto desde el ícono.';
     // Con licencias, el nombre del negocio viene con el código (como en Tiky Solo).
     $('#filaNegocio').hidden = !crear || !!LICENCIAS;
     $('#filaCodigoAct').hidden = !crear || !LICENCIAS;
@@ -2166,12 +2192,28 @@
   });
 
   // iPhone desde Safari: primero instalar la app y unirse desde ahí (si no, la app instalada arranca vacía).
-  let invitacionPendiente = null;
+  let invitacionPendiente = null, pasosInvitacion = null;
   function mostrarInstalarPrimero(inv) {
     invitacionPendiente = inv;
     // Que el ícono nuevo abra la pantalla de inicio (no la de entrar como dueña).
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (pasosInvitacion) $('#pasosInstalar').innerHTML = pasosInvitacion;
+    $('#btnCopiarInvitacion').hidden = false;
+    $('#btnUnirseEnSafari').textContent = 'Prefiero usarla desde Safari';
     $('#instalarTitulo').textContent = inv.nombre ? `Unirte a ${inv.nombre}` : 'Antes de unirte';
+    $('#dlgInstalarPrimero').showModal();
+  }
+  // Tiky Solo en iPhone desde Safari: si se activa en Safari y después se instala el ícono, son
+  // "dos aparatos" y el código se traba en uno de los dos. Por eso: primero instalar, después activar.
+  function mostrarInstalarSolo() {
+    invitacionPendiente = null;
+    pasosInvitacion = pasosInvitacion || $('#pasosInstalar').innerHTML;
+    $('#instalarTitulo').textContent = 'Antes de activar';
+    $('#pasosInstalar').innerHTML = '<li>Abajo en Safari tocá <b>Compartir</b> (el cuadrado con la flecha ↑) → <b>Agregar a inicio</b>.</li>'
+      + '<li>Abrí <b>Tiky</b> desde el ícono nuevo.</li><li>Poné tu código de activación <b>ahí</b>.</li>'
+      + '<li>De ahora en más, usala siempre desde el ícono (no desde Safari).</li>';
+    $('#btnCopiarInvitacion').hidden = true;
+    $('#btnUnirseEnSafari').textContent = 'Prefiero usarla desde Safari';
     $('#dlgInstalarPrimero').showModal();
   }
   $('#btnCopiarInvitacion').addEventListener('click', async () => {
@@ -2179,7 +2221,10 @@
     try { await navigator.clipboard.writeText(link); toast('Invitación copiada ✓ Ahora agregá Tiky a inicio'); }
     catch (e) { prompt('Copiá tu invitación:', link); }
   });
-  $('#btnUnirseEnSafari').addEventListener('click', () => { $('#dlgInstalarPrimero').close(); mostrarUnirse(invitacionPendiente); });
+  $('#btnUnirseEnSafari').addEventListener('click', () => {
+    $('#dlgInstalarPrimero').close();
+    if (invitacionPendiente) mostrarUnirse(invitacionPendiente); else pedirActivacion();
+  });
   $('#formUnirse').addEventListener('submit', async e => {
     e.preventDefault();
     const nombre = e.target.nombre.value.trim().slice(0, 40), err = $('#unirseError'), b = $('#btnUnirseOk');
@@ -2698,6 +2743,12 @@
     const resto = esNube()
       ? 'Vos y tu equipo pueden ver los datos y bajar el Excel. Para seguir cargando, hablá con quien te vendió Tiky.'
       : 'Podés ver tus datos, bajar el Excel y guardar copia. Para seguir cargando, hablá con quien te vendió Tiky.';
+    // El caso más común en la práctica: el código se activó en otro lado (en iPhone, Safari y la app
+    // instalada cuentan como dos aparatos) o se liberó. Se explica claro y cómo volver.
+    if (S.licencia.estado !== 'activo' && /otro aparato/.test(S.licencia.motivo || '') && !esNube()) {
+      return 'Tu código está activado en otro aparato (o lo liberaron). Ojo: en iPhone, Safari y la app instalada cuentan como aparatos distintos: usá siempre el mismo. '
+        + 'Para volver a cargar acá, pedile a quien te vendió Tiky que libere el código y tocá "Ingresar otro código" (ya viene escrito). Tus datos no se pierden.';
+    }
     if (S.licencia.estado !== 'activo') return `${esNube() ? 'Tu negocio' : 'Este aparato'} ya no tiene la licencia activa (${S.licencia.motivo || 'revisala'}). ${resto}`;
     return `Tu licencia venció el ${fmtDia(S.licencia.vence)}. ${resto}`;
   }
@@ -2727,6 +2778,8 @@
   function pedirActivacion() {
     const d = $('#dlgActivar'); if (d.open) return;
     $('#formActivar').reset(); $('#activarError').hidden = true;
+    // Si ya tenía un código (trabado), viene escrito: muchas veces es el mismo, recién liberado.
+    if (S.licencia && S.licencia.codigo) $('#formActivar').codigo.value = S.licencia.codigo;
     // Si ya tenía una licencia (trabada), puede cancelar y seguir viendo sus datos.
     $('#btnActivarSalir').textContent = S.licencia ? 'Cancelar' : 'Volver';
     d.showModal();
@@ -2757,7 +2810,8 @@
       toast('¡Tiky activada! ✓');
       abrirAjustes();
     } catch (er) {
-      err.textContent = er.red ? 'No hay conexión. Para activar necesitás internet (solo esta vez).' : er.message;
+      err.textContent = er.red ? 'No hay conexión. Para activar necesitás internet (solo esta vez).'
+        : er.message + (/otro aparato/.test(er.message) && esIOS() ? ' (En iPhone, Safari y la app del ícono cuentan como aparatos distintos.)' : '');
       err.hidden = false;
     } finally { b.disabled = false; b.textContent = 'Activar'; }
   });
