@@ -210,6 +210,12 @@
     margin: auto auto 0; border-radius: 20px 20px 0 0; background: var(--card); color: var(--ink); }
   dialog::backdrop { background: rgba(20, 10, 15, .45); }
   @media (min-width: 600px) { dialog { margin: auto; border-radius: 20px; } }
+  /* Cartel en el medio de la pantalla (por ej. "Revisá tu correo") */
+  dialog.cartel { margin: auto; border-radius: 20px; max-width: min(380px, calc(100% - 32px)); text-align: center;
+    border: 2px solid var(--accent); box-shadow: 0 20px 60px rgba(0, 0, 0, .45); }
+  dialog.cartel::backdrop { background: rgba(20, 10, 15, .6); }
+  .cartel .icono-grande { font-size: 52px; line-height: 1; margin: 4px 0 10px; }
+  .cartel p { margin: 0 0 12px; }
   form { padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
   .conectar form { padding: 0; }
   h2 { margin: 0 0 14px; font-size: 19px; }
@@ -576,6 +582,17 @@
       <button type="button" class="link" id="btnOlvideClave" hidden>Me olvidé la contraseña</button>
       <button type="button" class="link cancelar" id="btnCuentaCancelar">Volver</button>
     </p>
+  </form>
+</dialog>
+
+<!-- "Me olvidé la contraseña": aviso bien visible de que se mandó el mail -->
+<dialog id="dlgMailEnviado" class="cartel">
+  <form method="dialog">
+    <p class="icono-grande">📧</p>
+    <h2>Revisá tu correo</h2>
+    <p>Te mandamos un mail a <b id="mailEnviadoA"></b> para cambiar la contraseña.</p>
+    <p class="ayuda" style="margin:0 0 16px">Puede tardar unos minutos. Si no lo ves, fijate en <b>Spam</b> o <b>Promociones</b>. Abrí el link, poné tu contraseña nueva y volvé acá a entrar.</p>
+    <button class="pri ancho">Entendido</button>
   </form>
 </dialog>
 
@@ -2125,15 +2142,36 @@
     } catch (er) { fallo(er.message); }
   });
 
+  // Después de mandar el mail, el botón espera 1 minuto antes de poder mandar otro (así no llegan 6 mails).
+  let mailClaveHasta = 0, relojMailClave = null;
+  function pintarBotonOlvide() {
+    const b = $('#btnOlvideClave'), falta = Math.ceil((mailClaveHasta - Date.now()) / 1000);
+    if (falta > 0) { b.disabled = true; b.textContent = `Mail enviado ✓ (podés pedir otro en ${falta} s)`; return; }
+    clearInterval(relojMailClave); relojMailClave = null;
+    b.disabled = false; b.textContent = 'Me olvidé la contraseña';
+  }
+  function mostrarMailEnviado(mail) {
+    $('#mailEnviadoA').textContent = mail;
+    $('#dlgMailEnviado').showModal();
+  }
   $('#btnOlvideClave').addEventListener('click', async () => {
+    const b = $('#btnOlvideClave');
+    if (b.disabled) return;
     const mail = $('#formCuenta').mail.value.trim(), err = $('#cuentaError');
     if (!/^\S+@\S+\.\S+$/.test(mail)) { err.textContent = 'Escribí tu mail arriba y tocá de nuevo "Me olvidé la contraseña".'; err.hidden = false; return; }
+    b.disabled = true; b.textContent = 'Mandando el mail…';
     try {
       const { U, auth } = await cargarFirebase();
       await conTiempo(U.sendPasswordResetEmail(auth, mail));
       err.hidden = true;
-      toast('Te mandamos un mail para cambiar la contraseña. Fijate también en "spam".');
-    } catch (er) { err.textContent = msgCuenta(er); err.hidden = false; }
+      mailClaveHasta = Date.now() + 60000;
+      pintarBotonOlvide();
+      relojMailClave = relojMailClave || setInterval(pintarBotonOlvide, 1000);
+      mostrarMailEnviado(mail);
+    } catch (er) {
+      err.textContent = msgCuenta(er); err.hidden = false;
+      b.disabled = false; b.textContent = 'Me olvidé la contraseña';
+    }
   });
 
   // Muestra el código (al crear el negocio hay que confirmar que se guardó) o lo pide (celu nuevo).
