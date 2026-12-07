@@ -243,6 +243,7 @@
   .ancho { display: block; width: 100%; }
   .pri { border: 0; background: var(--accent); color: var(--accent-ink); }
   .pri:disabled { opacity: .6; }
+  .pri.peligro { background: #c62828; color: #fff; }
   .sec { border: 1px solid var(--line); background: var(--card); color: var(--ink); }
   .borrar { display: block; margin: 16px auto 0; background: none; border: 0; color: var(--danger);
     font: inherit; font-size: 14px; text-decoration: underline; padding: 6px; }
@@ -378,7 +379,7 @@
     <p class="marca">✓ Tiky</p>
     <h2>¿Cómo vas a usar Tiky?</h2>
     <button class="pri ancho opcion-nube" id="btnCrearNegocio">Crear mi negocio con equipo<br><small>Sumás a tus empleados con un QR · todo cifrado 🔒</small></button>
-    <button class="sec ancho opcion-nube" id="btnSoloCelu">Usar solo en este celu<br><small>Privado: los datos no salen del celu</small></button>
+    <button class="sec ancho opcion-nube" id="btnSoloCelu">Usar solo en este celu<br><small>Tus clientes y cobros quedan en este celu (para la licencia solo se envía el código)</small></button>
     <!-- Planes viejos con planilla: ya no se ofrece, pero los links ?l=… siguen andando. -->
     <form id="formConectar" novalidate hidden>
       <label>Link del local<input name="link" autocomplete="off" placeholder="https://…"></label>
@@ -538,6 +539,23 @@
       <button type="button" class="sec" id="btnAjustesCancelar">Cancelar</button>
       <button type="submit" class="pri">Guardar</button>
     </div>
+    <button type="button" class="borrar" id="btnBorrarNegocio" hidden>🗑 Borrar mi negocio</button>
+  </form>
+</dialog>
+
+<!-- Tiky Equipo: la dueña borra su negocio entero (ventas, equipo, ajustes y su cuenta) -->
+<dialog id="dlgBorrarNegocio">
+  <form id="formBorrarNegocio" novalidate>
+    <h2>🗑 Borrar mi negocio</h2>
+    <p class="ayuda">Se borra <b>todo y para siempre</b>: las ventas de todo el equipo, los empleados, los ajustes, los sueldos y tu cuenta. Los celus de tus empleados se desconectan solos. <b>No se puede deshacer.</b></p>
+    <p class="ayuda">Si querés guardar algo, antes bajá tu Excel (⬇ Descargar Excel o PDF, abajo de todo).</p>
+    <label>Para confirmar, escribí el nombre del negocio: <b id="nombreABorrar"></b><input name="nombre" autocomplete="off" spellcheck="false"></label>
+    <label>Tu contraseña<input name="clave" type="password" autocomplete="current-password"></label>
+    <p class="error" id="borrarNegocioError" hidden></p>
+    <div class="acciones">
+      <button type="button" class="sec" id="btnBorrarNegocioCancelar">Cancelar</button>
+      <button type="submit" class="pri peligro" id="btnBorrarNegocioOk">Borrar todo</button>
+    </div>
   </form>
 </dialog>
 
@@ -552,7 +570,7 @@
     <label>Tu mail<input name="mail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
     <label>Contraseña<input name="clave" type="password" autocomplete="current-password" placeholder="Mínimo 6 letras o números"></label>
     <p class="error" id="cuentaError" hidden></p>
-    <p class="ayuda" id="notaPrivacidad" style="font-size:12px;margin:-4px 0 12px">Al crear tu negocio aceptás la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>: tus datos van cifrados y nadie de Tiky los puede leer.</p>
+    <p class="ayuda" id="notaPrivacidad" style="font-size:12px;margin:-4px 0 12px">Tus clientes, cobros y sueldos se guardan <b>cifrados</b> en Google Firebase: ni Tiky ni Google pueden leerlos. El servidor solo ve tu mail, quiénes forman tu equipo (sin nombres) y cuándo se carga cada venta. Al crear tu negocio aceptás la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>
     <button type="submit" class="pri ancho" id="btnCuentaOk">Crear</button>
     <p style="text-align:center;margin:14px 0 0">
       <button type="button" class="link" id="btnOlvideClave" hidden>Me olvidé la contraseña</button>
@@ -983,7 +1001,7 @@
   // Si Firebase no contesta (internet que va y viene), no se queda colgado: se reintenta después.
   const conTiempo = (p, ms = 20000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(errorRed('No se pudo conectar')), ms))]);
   function errorNube(e) {
-    if (e && (e.red || e.sesion || e.llave)) return e;
+    if (e && (e.red || e.sesion || e.llave || e.sinNegocio)) return e;
     const c = (e && e.code) || '';
     if (/unavailable|deadline|network/.test(c)) return errorRed();
     if (/unauthenticated/.test(c)) return Object.assign(new Error('Tenés que volver a entrar'), { sesion: true });
@@ -1154,6 +1172,42 @@
     const ref = F.doc(db, 'negocios', negocioNube(), 'miembros', uid);
     try { await conTiempo(estado === 'rechazar' ? F.deleteDoc(ref) : F.updateDoc(ref, { estado })); } catch (e) { throw errorNube(e); }
   }
+  // "Borrar mi negocio": la dueña confirma con su contraseña y se borra TODO lo del negocio y su cuenta.
+  // (Los celus de los empleados, al ver que su lugar en el equipo ya no existe, se limpian solos.)
+  async function borrarNegocioNube(clave) {
+    const { U, F, auth, db } = await cargarFirebase();
+    const u = await usuarioNube(), n = negocioNube();
+    if (!u || u.isAnonymous || u.uid !== n) throw new Error('Tenés que volver a entrar con tu mail y contraseña.');
+    try { await conTiempo(U.reauthenticateWithCredential(u, U.EmailAuthProvider.credential(u.email || S.nube.mail, clave))); }
+    catch (e) { throw new Error(/invalid-credential|wrong-password/.test((e && e.code) || '') ? 'La contraseña no es correcta.' : msgCuenta(e)); }
+    try {
+      const refs = [];
+      const miembros = (await conTiempo(F.getDocs(F.collection(db, 'negocios', n, 'miembros')))).docs;
+      for (const m of miembros) {
+        for (const v of (await conTiempo(F.getDocs(F.collection(db, 'negocios', n, 'miembros', m.id, 'ventas')), 60000)).docs) refs.push(v.ref);
+      }
+      refs.push(F.doc(db, 'negocios', n, 'config', 'general'), F.doc(db, 'negocios', n, 'privado', 'ajustes'));
+      miembros.forEach(m => refs.push(m.ref));
+      refs.push(F.doc(db, 'negocios', n));
+      // De a tandas (Firebase acepta hasta 500 por vez).
+      for (let i = 0; i < refs.length; i += 400) {
+        const b = F.writeBatch(db);
+        refs.slice(i, i + 400).forEach(r => b.delete(r));
+        await conTiempo(b.commit(), 60000);
+      }
+    } catch (e) { throw errorNube(e); }
+    // Por último, la cuenta (el mail) de la dueña.
+    try { await conTiempo(U.deleteUser(u)); return true; }
+    catch (e) { try { await U.signOut(auth); } catch (er) {} return false; }
+  }
+  // Empleado cuyo negocio ya no existe (o que la dueña rechazó): borra su cuenta anónima, que ya no sirve.
+  async function borrarCuentaEmpleado() {
+    if (!fb) return;
+    const u = fb.auth.currentUser;
+    if (!u || !u.isAnonymous) return;
+    try { await conTiempo(fb.U.deleteUser(u), 10000); }
+    catch (e) { try { await fb.U.signOut(fb.auth); } catch (er) {} }
+  }
   async function usuarioNube() {
     const { auth } = await cargarFirebase();
     if (auth.authStateReady) await conTiempo(auth.authStateReady(), 10000).catch(() => {});
@@ -1179,7 +1233,9 @@
       // 0) Empleado: ¿ya lo aceptaron? (mientras tanto no sube ni baja nada)
       if (!soyDuena) {
         const m = await conTiempo(F.getDoc(F.doc(db, 'negocios', n, 'miembros', yo)));
-        S.nube.estado = m.exists() ? m.data().estado : 'baja';
+        // Ya no está en el equipo: la dueña borró el negocio, o rechazó el pedido para unirse.
+        if (!m.exists()) throw Object.assign(new Error('Ese negocio ya no existe'), { sinNegocio: true });
+        S.nube.estado = m.data().estado;
         if (S.nube.estado === 'archivado') S.nube.estado = 'baja'; // para el empleado, "borrado de la lista" es lo mismo que de baja
         if (S.nube.estado !== 'activo') {
           // Dado de baja: se borra lo que tenía guardado en su celu (lo que cargó queda para la dueña).
@@ -1192,11 +1248,17 @@
         try { await conTiempo(u.reload(), 8000); } catch (e) {}
         S.nube.verificado = !!(fb.auth.currentUser || u).emailVerified;
       }
+      // La dueña: ¿el negocio sigue existiendo? (si lo borró desde otro celu, este no tiene que volver a subir nada)
+      let neg = null;
+      if (soyDuena) {
+        neg = await conTiempo(F.getDoc(F.doc(db, 'negocios', n)));
+        if (!neg.exists()) throw Object.assign(new Error('Tu negocio ya no existe'), { sinNegocio: true });
+      }
 
       // Licencia del negocio: el código está guardado (cifrado) en el negocio. Así un empleado, o la dueña
       // en un celu nuevo, sabe qué código chequear sin tener que escribirlo.
       if (LICENCIAS && !S.licencia) {
-        const neg = await conTiempo(F.getDoc(F.doc(db, 'negocios', n)));
+        if (!neg) neg = await conTiempo(F.getDoc(F.doc(db, 'negocios', n)));
         const cod = neg.exists() && neg.data().licencia;
         if (cod) {
           try { S.licencia = { codigo: await descifrar(k, cod), negocio: '', vence: '', estado: 'activo', motivo: '', verificada: 0 }; } catch (e) {}
@@ -1350,12 +1412,13 @@
   window.addEventListener('offline', dejarDeEscuchar);
 
   // Sube los cambios pendientes y trae lo último de la planilla.
-  let enCurso = null, repetir = false;
+  let enCurso = null, repetir = false, borrandoNegocio = false;
   async function sincronizar() {
     if (!S.local || soloCelu()) return;
     // Si la planilla pidió PIN y no lo pusieron, no insistir: cada intento fallido suma para el
     // bloqueo de 15 minutos, y eso dejaría sin app a todos los celus del local.
     if (S.necesitaPin && !S.pin) { S.estado = 'error'; S.errorMsg = 'Falta el PIN'; pintarEstado(); pedirPin(); return; }
+    if (borrandoNegocio) return; // la dueña está borrando el negocio: no se sube ni se baja nada
     if (enCurso) { repetir = true; return enCurso; }
     enCurso = (async () => {
       const local = S.local;
@@ -1379,6 +1442,7 @@
         }
       } catch (e) {
         if (S.local !== local) return;
+        if (e.sinNegocio) { quedarSinNegocio(); return; }
         if (e.pin) { S.necesitaPin = true; S.estado = 'error'; S.errorMsg = 'Falta el PIN'; pedirPin(); }
         else if (e.sesion) { S.estado = 'error'; S.errorMsg = 'Tenés que volver a entrar'; abrirCuenta('entrar', S.nube && S.nube.mail); }
         else if (e.llave) { S.estado = 'error'; S.errorMsg = 'Falta el código de recuperación'; pedirCodigoLlave(); }
@@ -1927,13 +1991,70 @@
       if (!confirm('Vas a cerrar sesión en este aparato: se borran el PIN y la copia guardada acá.\nTus datos siguen seguros en la planilla.'
         + (pend ? `\n\n⚠ Hay ${pend} cambio${pend === 1 ? '' : 's'} sin subir que se van a perder.` : '') + '\n\n¿Seguir?')) return;
     }
+    salirDeEsteAparato();
+    toast('Sesión cerrada en este aparato');
+  });
+  function salirDeEsteAparato() {
     dejarDeEscuchar();
     borrarDelAparato(S.local);
     if (!PRUEBA) LS.del('ultimoLocal');
     S.local = null; S.licencia = null; S.regs = []; S.base = []; S.outbox = [];
     ponerLocalEnDireccion(null);
     mostrarConectar();
-    toast('Sesión cerrada en este aparato');
+  }
+  // El negocio ya no existe (la dueña lo borró, o no aceptó a este empleado): se limpia este celu.
+  // Un empleado borra además su cuenta anónima, que ya no sirve para nada.
+  let avisandoSinNegocio = false;
+  async function quedarSinNegocio() {
+    if (avisandoSinNegocio) return;
+    avisandoSinNegocio = true;
+    const negocio = S.config.negocio || 'ese negocio';
+    const duena = soyDuenaNube(), eraPendiente = !duena && S.nube && S.nube.estado === 'pendiente';
+    dejarDeEscuchar();
+    if (duena) { if (fb) try { await fb.U.signOut(fb.auth); } catch (e) {} }
+    else await borrarCuentaEmpleado();
+    salirDeEsteAparato();
+    avisandoSinNegocio = false;
+    alert(duena ? `${negocio} se borró (desde otro celu). Se cerró la sesión y se borró lo que había en este celu.`
+      : eraPendiente ? `La dueña de ${negocio} no aceptó tu pedido para unirte.\n\nSi es un error, pedile que te invite de nuevo.`
+      : `${negocio} ya no usa Tiky: la dueña borró el negocio.\n\nSe borró todo lo que había en este celu.`);
+  }
+
+  /* ---------- Borrar mi negocio (la dueña, Tiky Equipo) ---------- */
+  const FBN = $('#formBorrarNegocio');
+  $('#btnBorrarNegocio').addEventListener('click', () => {
+    if (!soyDuenaNube()) return;
+    FBN.reset();
+    $('#nombreABorrar').textContent = S.config.negocio || '';
+    $('#borrarNegocioError').hidden = true;
+    $('#dlgAjustes').close();
+    $('#dlgBorrarNegocio').showModal();
+  });
+  $('#btnBorrarNegocioCancelar').addEventListener('click', () => $('#dlgBorrarNegocio').close());
+  FBN.addEventListener('submit', async e => {
+    e.preventDefault();
+    const error = t => { const p = $('#borrarNegocioError'); p.textContent = t; p.hidden = false; };
+    if (!soyDuenaNube()) return;
+    if (!FBN.nombre.value.trim() || claveNombre(FBN.nombre.value) !== claveNombre(S.config.negocio))
+      return error('El nombre no coincide. Escribilo igual que como aparece arriba.');
+    if (!FBN.clave.value) return error('Poné tu contraseña.');
+    if (!navigator.onLine) return error('Para borrar el negocio necesitás internet.');
+    const btn = $('#btnBorrarNegocioOk');
+    btn.disabled = true; btn.textContent = 'Borrando…';
+    $('#borrarNegocioError').hidden = true;
+    borrandoNegocio = true; dejarDeEscuchar();
+    let cuentaBorrada;
+    try { cuentaBorrada = await borrarNegocioNube(FBN.clave.value); }
+    catch (er) {
+      borrandoNegocio = false; btn.disabled = false; btn.textContent = 'Borrar todo';
+      error(er.message); escucharNube();
+      return;
+    }
+    $('#dlgBorrarNegocio').close();
+    salirDeEsteAparato();
+    borrandoNegocio = false; btn.disabled = false; btn.textContent = 'Borrar todo';
+    alert('Listo: tu negocio se borró por completo' + (cuentaBorrada ? ', con tu cuenta.' : '.\n\n(Tu cuenta no se pudo borrar, pero quedó vacía.)')
+      + '\n\nLos celus de tus empleados se desconectan solos la próxima vez que abran Tiky.');
   });
 
   /* ---------- Tiky Equipo en la nube: crear el negocio / entrar / código de recuperación ---------- */
@@ -1944,7 +2065,7 @@
     F.reset(); if (mail) F.mail.value = mail;
     $('#cuentaTitulo').textContent = crear ? 'Crear mi negocio' : 'Entrar a mi negocio';
     $('#cuentaAyuda').textContent = crear
-      ? 'Con tu mail y una contraseña creás el negocio. Después sumás a tus empleados con un QR. Todo se guarda cifrado: nadie más puede ver tus datos, ni Tiky.'
+      ? 'Con tu mail, una contraseña y tu código creás el negocio. Después sumás a tus empleados con un QR. Lo que cargan se guarda cifrado: nadie de Tiky puede leerlo.'
       : 'Entrá con el mail y la contraseña con los que creaste tu negocio.';
     // iPhone desde Safari: conviene hacerlo desde la app instalada (Safari y el ícono guardan por separado).
     if (esIOS() && !enModoApp()) $('#cuentaAyuda').textContent += ' En iPhone: primero agregá Tiky a la pantalla de inicio (Compartir → Agregar a inicio) y hacé esto desde el ícono.';
@@ -2933,6 +3054,7 @@
     $('#filaTuNombre').hidden = !soyDuenaNube();
     FA.tuNombre.value = S.config.dueno || '';
     $('#filaTotales').hidden = !soyDuenaNube();
+    $('#btnBorrarNegocio').hidden = !soyDuenaNube();
     FA.totalesEmpleados.checked = !!S.config.totalesEmpleados;
     FA.querySelector('.ayuda').textContent = esNube() ? 'Se guardan cifrados y los usan todos los celus de tu negocio.' : 'Se guardan solo en este celu.';
     $('#ajustesError').hidden = true;
