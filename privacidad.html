@@ -18,7 +18,9 @@
   h1 { font-size: 26px; margin: 0 0 4px; line-height: 1.2; }
   .fecha { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
   .resumen { background: var(--card); border: 2px solid var(--accent); border-radius: 16px; padding: 14px 16px; margin: 0 0 24px; }
-  .resumen p { margin: 0; }
+  .resumen p { margin: 0 0 8px; }
+  .resumen p:last-child { margin: 0; }
+  .leyenda { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
   h2 { font-size: 18px; margin: 28px 0 6px; }
   p, li { margin: 0 0 10px; }
   ul { padding-left: 20px; }
@@ -31,18 +33,20 @@
 <main>
   <p class="marca">✓ Tiky</p>
   <h1>Política de privacidad</h1>
-  <p class="fecha">Última actualización: 7 de diciembre de 2026</p>
+  <p class="fecha">Última actualización: 8 de diciembre de 2026</p>
 
   <div class="resumen">
-    <p><b>En pocas palabras:</b> tus datos son tuyos. En Tiky Solo, tus clientes y cobros quedan en tu celu (para la licencia solo se envía el código y un número del aparato). En Tiky Equipo se guardan en Google Firebase, pero <b>cifrados</b> con una llave que está solo en los celus de tu negocio: <b>ni Tiky ni Google pueden leerlos</b>. No vendemos ni compartimos nada, y no usamos publicidad ni estadísticas de uso.</p>
+    <p><b>En pocas palabras:</b> tus datos son tuyos. En Tiky Solo, tus clientes y cobros quedan en tu celu: para la licencia solo se envían el código y un número del aparato. En Tiky Equipo se guardan en Google Firebase, pero <b>cifrados</b> con una llave que está solo en los celus de tu negocio: <b>ni nosotros ni Google podemos leerlos</b>. No vendemos ni compartimos nada, y no usamos publicidad ni estadísticas de uso.</p>
+    <p>Al usar Tiky aceptás esta política y los <a href="terminos.html">Términos y condiciones</a>. Eso incluye activar un código, crear un negocio, unirte a un equipo o seguir usando Tiky en un negocio donde ya funciona.</p>
   </div>
 
-  <h2>1. Qué es Tiky</h2>
-  <p>Tiky es una app para anotar clientes, cobros y comprobantes de pago. Se usa desde el navegador del celular o la compu y tiene dos formas de uso: <b>Tiky Solo</b> (un solo aparato) y <b>Tiky Equipo</b> (la dueña o dueño del negocio y sus empleados, cada uno desde su celu).</p>
+  <h2>1. Quiénes somos</h2>
+  <p>Tiky (en esta política, "nosotros") es una app para anotar clientes, cobros y comprobantes de pago. Se usa desde el navegador del celular o la compu, de dos formas: <b>Tiky Solo</b> (un solo aparato) y <b>Tiky Equipo</b> (la dueña o dueño del negocio y sus empleados, cada uno desde su celu).</p>
+  <p>Somos los responsables de las bases de datos de Tiky: las cuentas de Tiky Equipo y nuestro registro de códigos de activación. Los datos para identificarnos y nuestro domicilio se informan a pedido, por los medios de contacto de la sección 10.</p>
 
   <h2>2. Qué datos se guardan y dónde</h2>
-  <p><b>Tiky Solo.</b> Todo lo que cargás (nombres de tus clientes, montos, medios de pago, comprobantes) queda <b>solo en tu aparato</b>. Tiky no lo recibe. Para controlar la licencia, nuestro servidor recibe únicamente tu código de activación y un número al azar que identifica al aparato.</p>
-  <p><b>Tiky Equipo.</b> Para que varios celus vean lo mismo, los datos se guardan en servidores de Google Firebase (en San Pablo, Brasil). Pero antes de salir de tu celu se <b>cifran</b> (AES-256) con la llave de tu negocio, que sale de tu código de recuperación y nunca se manda al servidor. En el servidor solo queda texto ilegible.</p>
+  <p><b>Tiky Solo.</b> Todo lo que cargás (nombres de tus clientes, montos, medios de pago, comprobantes) queda <b>solo en tu aparato</b>. Nosotros no lo recibimos. Para controlar la licencia, nuestro servidor recibe únicamente tu código de activación y un número al azar que identifica al aparato.</p>
+  <p><b>Tiky Equipo.</b> Para que varios celus vean lo mismo, los datos se guardan en servidores de Google Firebase. Antes de salir de tu celu se <b>cifran</b> (AES-256) con la llave de tu negocio. Esa llave sale de tu código de recuperación y nunca se manda al servidor, así que allá solo queda texto ilegible.</p>
   <p>Lo que el servidor sí puede ver, porque lo necesita para funcionar:</p>
   <ul>
     <li>el <b>mail</b> de la cuenta de la dueña o dueño (para entrar y recuperar la contraseña);</li>
@@ -50,40 +54,63 @@
     <li><b>cuándo</b> se guardó o cambió cada registro y <b>cuántos</b> hay.</li>
   </ul>
   <p>No puede ver nombres de clientes, montos, medios de pago, nombres de empleados, sueldos ni comisiones.</p>
+  <p><b>Nuestro registro de licencias.</b> Para cada código de activación guardamos el nombre del negocio, el estado y vencimiento de la licencia, el número del aparato o negocio donde se activó, y los datos de contacto que nos diste al contratar. No tiene datos de tus clientes ni de tus ventas.</p>
+  <p><b>En tu aparato.</b> La app guarda tus datos y ajustes en el almacenamiento del navegador, para poder funcionar aunque no haya internet. No usamos cookies de seguimiento ni de publicidad.</p>
 
-  <h2>3. Para qué se usan</h2>
-  <p>Solo para que la app funcione: guardar, sincronizar entre los celus de tu negocio y controlar la licencia. No vendemos, alquilamos ni compartimos datos con nadie, no mostramos publicidad y no usamos herramientas de seguimiento ni estadísticas de uso. Los únicos servicios que usamos son <b>Google Firebase</b> (para guardar los datos cifrados de Tiky Equipo y las cuentas) y <b>Google Sheets</b> (para nuestro registro de códigos de activación, que no tiene datos de tus clientes).</p>
+  <h2>3. Datos fuera de Argentina</h2>
+  <p>Usamos servicios de Google, que guardan los datos en servidores fuera de Argentina:</p>
+  <ul>
+    <li><b>Google Firebase:</b> el contenido cifrado de Tiky Equipo se guarda en San Pablo, Brasil. Las cuentas (el mail) pueden guardarse en servidores de Google en Estados Unidos u otros países.</li>
+    <li><b>Google Sheets y Apps Script:</b> nuestro registro de licencias y el control del código de activación (Solo y Equipo), en servidores de Google en Estados Unidos u otros países.</li>
+  </ul>
+  <p>Al usar Tiky <b>aceptás expresamente</b> esta transferencia internacional. Lo que sale de tu negocio en Tiky Equipo viaja cifrado, y Google no lo puede leer.</p>
 
-  <h2>4. Quién puede ver qué</h2>
+  <h2>4. Para qué se usan</h2>
+  <p>Solo para que la app funcione: guardar, sincronizar entre los celus de tu negocio, controlar la licencia y ayudarte si nos consultás. No vendemos, alquilamos ni compartimos datos con nadie. No mostramos publicidad ni usamos herramientas de seguimiento o estadísticas de uso.</p>
+
+  <h2>5. Quién puede ver qué</h2>
   <ul>
     <li><b>La dueña o dueño:</b> todo lo de su negocio.</li>
     <li><b>Cada empleado:</b> solo lo que cargó él o le cargaron a su nombre. No ve lo de los demás ni los sueldos.</li>
-    <li><b>Tiky:</b> nada del contenido, porque está cifrado.</li>
+    <li><b>Nosotros:</b> nada del contenido, porque está cifrado. Sí vemos lo de la sección 2 (mail de la cuenta y registro de licencias).</li>
   </ul>
 
-  <h2>5. La llave de tus datos (código de recuperación)</h2>
-  <p>Al crear tu negocio te damos un <b>código de recuperación</b>. Es la única llave de tus datos y no la tenemos nosotros. Si perdés todos tus celus y ese código, <b>nadie puede recuperar tus datos</b>, ni siquiera Tiky. Por eso te pedimos guardarlo en un lugar seguro y bajar cada tanto tu Excel.</p>
+  <h2>6. Los datos de tus clientes y de tus empleados</h2>
+  <p>Los datos de las personas que atendés (por ejemplo, sus nombres) y los de tus empleados (por ejemplo, nombres, sueldos y comisiones) los cargás vos. Sos responsable de:</p>
+  <ul>
+    <li>tener su permiso, o un motivo válido según la ley, para cargarlos;</li>
+    <li>usarlos solo para tu negocio;</li>
+    <li>atender lo que ellos te pidan sobre esos datos (por ejemplo, corregirlos o borrarlos).</li>
+  </ul>
+  <p>En esos datos, nosotros solo prestamos el servicio de guardarlos: en tu celu (Solo) o cifrados en la nube (Equipo), sin poder leerlos y sin usarlos para nada más.</p>
 
-  <h2>6. Los datos de tus clientes</h2>
-  <p>Los datos de las personas que atendés los cargás vos, y sos responsable de usarlos solo para tu negocio. Tiky los guarda en tu celu (Solo) o cifrados (Equipo), sin poder leerlos.</p>
+  <h2>7. La llave de tus datos (código de recuperación)</h2>
+  <p>Al crear tu negocio te damos un <b>código de recuperación</b>. Es la única llave de tus datos y no la tenemos nosotros. Si perdés todos tus celus y ese código, <b>nadie puede recuperar tus datos</b>, ni siquiera nosotros. Por eso te pedimos guardarlo en un lugar seguro y bajar tu Excel cada tanto.</p>
 
-  <h2>7. Borrar tus datos</h2>
+  <h2>8. Borrar tus datos</h2>
   <ul>
     <li><b>En tu aparato:</b> "Cerrar sesión" (abajo de todo en la app) borra todo lo guardado en ese celu.</li>
-    <li><b>En el servidor (Tiky Equipo):</b> la dueña o dueño puede borrar todo al instante desde la app, en ⚙ Ajustes → "Borrar mi negocio" (se borran su cuenta, el equipo y todo el contenido cifrado; los celus de los empleados se desconectan y se limpian solos). También podés pedírnoslo y lo eliminamos por completo dentro de los <b>5 días hábiles</b> de recibido el pedido, y te avisamos cuando esté hecho. No guardamos copias aparte: una vez borrado, no se puede recuperar.</li>
-    <li><b>Tus copias y archivos:</b> los Excel, PDF y copias de seguridad que bajás quedan donde vos los guardes (tu celu, WhatsApp, mail, Drive). Esos archivos no están cifrados y Tiky no los puede ver ni borrar: si querés eliminarlos, borralos vos de donde los hayas guardado.</li>
-    <li><b>Tu código de activación:</b> si dejás de usar Tiky, lo damos de baja en nuestro registro de códigos.</li>
+    <li><b>En el servidor (Tiky Equipo):</b> la dueña o dueño puede borrar todo al instante desde la app, en ⚙ Ajustes → "Borrar mi negocio". Se borran su cuenta, el equipo y todo el contenido cifrado, y los celus de los empleados se desconectan y se limpian solos. También podés pedírnoslo: lo eliminamos por completo dentro de los <b>5 días hábiles</b> de recibido el pedido y te avisamos cuando esté hecho. No guardamos copias aparte: una vez borrado, no se puede recuperar.</li>
+    <li><b>Tus copias y archivos:</b> los Excel, PDF y copias de seguridad que bajás quedan donde vos los guardes (tu celu, WhatsApp, mail, Drive). Esos archivos no están cifrados y nosotros no los podemos ver ni borrar. Si querés eliminarlos, borralos vos de donde los hayas guardado.</li>
+    <li><b>Tu código de activación:</b> si dejás de usar Tiky, lo damos de baja en nuestro registro.</li>
   </ul>
 
-  <h2>8. Tus derechos</h2>
-  <p>Según la Ley 25.326 de Protección de los Datos Personales, podés pedir acceso, corrección o eliminación de tus datos personales, en forma gratuita. La Agencia de Acceso a la Información Pública, como órgano de control de esa ley, atiende las denuncias y reclamos de quienes consideren que no se respetaron sus derechos.</p>
+  <h2>9. Tus derechos</h2>
+  <p>Según la Ley 25.326 de Protección de los Datos Personales, podés pedirnos gratis:</p>
+  <ul>
+    <li><b>acceso</b> a los datos tuyos que tenemos: te respondemos dentro de los <b>10 días corridos</b>;</li>
+    <li><b>corrección, actualización o eliminación</b>: lo hacemos dentro de los <b>5 días hábiles</b>.</li>
+  </ul>
+  <p>Escribinos por los medios de la sección 10. Para cuidar tus datos, podemos pedirte que confirmes que sos la persona titular (por ejemplo, escribiendo desde el mail de tu cuenta).</p>
+  <p class="leyenda">El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326. La Agencia de Acceso a la Información Pública, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
 
-  <h2>9. Contacto</h2>
-  <p>Para cualquier pregunta o pedido sobre tus datos: <b>Gmail: company.tiky@gmail.com o Numero: 11 5915-1978</b>.</p>
+  <h2>10. Contacto</h2>
+  <p>Para cualquier pregunta o pedido sobre tus datos: <b>Gmail: company.tiky@gmail.com o Número: 11 5915-1978</b>.</p>
 
-  <h2>10. Cambios</h2>
-  <p>Si cambiamos esta política, lo vas a ver en la app y acá, con la fecha actualizada.</p>
+  <h2>11. Cambios</h2>
+  <p>Si cambiamos esta política, lo vas a ver avisado en la app, y acá, con la fecha actualizada. Si seguís usando Tiky después del aviso, aceptás la versión nueva.</p>
 
+  <p style="margin-top:28px"><a href="terminos.html">Términos y condiciones</a></p>
   <a class="volver" href="./">← Volver a Tiky</a>
 </main>
 </body>

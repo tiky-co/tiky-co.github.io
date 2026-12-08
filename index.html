@@ -244,6 +244,7 @@
   .ayuda-espera { display: block; font-size: 11px; font-weight: 400; margin-top: 2px; opacity: .85; }
   .error { color: var(--danger); font-size: 14px; margin: 0 0 12px; }
   .ayuda { color: var(--muted); font-size: 14px; margin: -6px 0 14px; }
+  .ayuda.legal { font-size: 12px; margin: 0 0 12px; }
   .acciones { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
   .acciones button, .ancho { padding: 14px; border-radius: 12px; font: inherit; font-weight: 700; }
   .ancho { display: block; width: 100%; }
@@ -397,7 +398,7 @@
       <button class="link" id="btnTengoInvitacion">Me invitaron a un equipo</button> ·
       <button class="link" id="btnDemo">Solo quiero probar (demo)</button>
     </p>
-    <p style="text-align:center;margin:10px 0 0;font-size:12px"><a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--muted)">Privacidad</a></p>
+    <p style="text-align:center;margin:10px 0 0;font-size:12px;color:var(--muted)">Al usar Tiky aceptás los <a href="terminos.html" target="_blank" rel="noopener" style="color:var(--muted)">Términos</a> y la <a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--muted)">Privacidad</a>.</p>
   </div>
 </section>
 
@@ -455,7 +456,7 @@
     <span id="lnkCompartir"><button class="link" id="btnCompartir">Compartir link de este local</button> · </span>
     <button class="link" id="btnCambiar">Cambiar de local</button> ·
     <button class="link" id="btnSalir">Cerrar sesión</button>
-    <p class="version"><span id="version"></span> · <a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></p>
+    <p class="version"><span id="version"></span> · <a href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></p>
   </footer>
 
   <button class="fab" id="btnNueva">+ Agregar clienta</button>
@@ -513,6 +514,7 @@
     <p class="ayuda">Escribí el código que te pasaron (por ejemplo TKY-K7M3-Q9PX). Necesitás internet solo esta vez.</p>
     <label>Código de activación<input name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <p class="error" id="activarError" hidden></p>
+    <p class="ayuda legal">Al activar Tiky aceptás los <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a> y la <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>
     <button type="submit" class="pri ancho" id="btnActivar">Activar</button>
     <p style="text-align:center;margin:14px 0 0">
       <button type="button" class="link" id="btnActivarDemo">Probar la demo</button> ·
@@ -576,7 +578,7 @@
     <label>Tu mail<input name="mail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
     <label>Contraseña<input name="clave" type="password" autocomplete="current-password" placeholder="Mínimo 6 letras o números"></label>
     <p class="error" id="cuentaError" hidden></p>
-    <p class="ayuda" id="notaPrivacidad" style="font-size:12px;margin:-4px 0 12px">Tus clientes, cobros y sueldos se guardan <b>cifrados</b> en Google Firebase: ni Tiky ni Google pueden leerlos. El servidor solo ve tu mail, quiénes forman tu equipo (sin nombres) y cuándo se carga cada venta. Al crear tu negocio aceptás la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>
+    <p class="ayuda" id="notaPrivacidad" style="font-size:12px;margin:-4px 0 12px">Tus clientes, cobros y sueldos se guardan <b>cifrados</b> en Google Firebase: ni Tiky ni Google pueden leerlos. El servidor solo ve tu mail, quiénes forman tu equipo (sin nombres) y cuándo se carga cada venta. Al crear tu negocio aceptás los <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a> y la <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>, incluido que los datos se guarden (cifrados) en servidores de Google fuera de Argentina.</p>
     <button type="submit" class="pri ancho" id="btnCuentaOk">Crear</button>
     <p style="text-align:center;margin:14px 0 0">
       <button type="button" class="link" id="btnOlvideClave" hidden>Me olvidé la contraseña</button>
@@ -721,6 +723,7 @@
     <p class="ayuda">Poné tu nombre. La dueña te va a aceptar y desde ahí cargás tus ventas en este celu. Vas a ver solo las tuyas.</p>
     <label>Tu nombre<input name="nombre" autocomplete="given-name" autocapitalize="words" placeholder="Ej: Pedro"></label>
     <p class="error" id="unirseError" hidden></p>
+    <p class="ayuda legal">Al unirte aceptás los <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a> y la <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>
     <button type="submit" class="pri ancho" id="btnUnirseOk">Unirme</button>
     <button type="button" class="link cancelar" id="btnUnirseCancelar">Ahora no</button>
   </form>
@@ -843,9 +846,10 @@
   };
   // Cambiala cada vez que subas una versión nueva: se ve abajo de todo en la app,
   // y todos los celus que la tengan abierta reciben el aviso "Hay una versión nueva".
-  const VERSION = '5.1';
+  const VERSION = '5.2';
   // Lo que se muestra una vez después de actualizar. Escribí qué cambió (o dejalo vacío '').
-  const NOVEDADES = 'En hora pico ya no hace falta poner el nombre: si lo dejás vacío queda Clienta 1, Clienta 2… y lo completás después. Además, arreglos para que en iPhone no se trabe el código.';
+  const NOVEDADES = 'Sumamos los Términos y condiciones y actualizamos la Política de privacidad. Si seguís usando Tiky, los aceptás. También: "Borrar mi negocio" en Ajustes (Tiky Equipo) y un aviso más claro al recuperar la contraseña.';
+  const NOVEDADES_LEGALES = true; // agrega al aviso los links a Términos y Privacidad
 
   // Link /exec de tu planilla "Licencias Tiky". Vacío = "Tiky Solo" se usa sin código de activación.
   let LICENCIAS = 'https://script.google.com/macros/s/AKfycbzPpcYv0FqMDbwNguV_YAWKVI2fF-9v-ac3bAbThC6KdYIDOhdg8tdDFWW8IZf7hAJ-_A/exec';
@@ -3410,6 +3414,7 @@
       // Solo a quien ya la usaba (a alguien que recién la instala no le decimos "se actualizó").
       if (vista && NOVEDADES) {
         el.innerHTML = '✨ <b>Tiky se actualizó a la versión ' + esc(VERSION) + '</b><br>' + esc(NOVEDADES)
+          + (NOVEDADES_LEGALES ? '<br><a href="terminos.html" target="_blank" rel="noopener">Ver Términos</a> · <a href="privacidad.html" target="_blank" rel="noopener">Ver Privacidad</a>' : '')
           + '<div class="botones"><button type="button" data-act="cerrar-aviso">Entendido</button></div>';
         el.hidden = false; return;
       }
