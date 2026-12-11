@@ -98,6 +98,31 @@
   #equipoPeriodo { margin-bottom: 12px; }
   .bloque-pin { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
   .bloque-pin .ayuda { margin: 0 0 10px; font-size: 13px; }
+  .bloque-qr { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+  .bloque-qr .ayuda { margin: 0 0 10px; font-size: 13px; }
+  .bloque-qr h3 { font-size: 15px; margin: 0 0 8px; }
+  .bloque-qr details { font-size: 13px; margin: 10px 0 0; }
+  .bloque-qr summary { color: var(--accent); cursor: pointer; padding: 6px 0; }
+  .bloque-qr ol { margin: 4px 0 8px; padding-left: 20px; line-height: 1.5; }
+  .qr-opcion + .qr-opcion { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 14px; }
+  .qr-cargado { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+  .qr-cargado > span { flex: none; width: 84px; height: 84px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .qr-cargado b { display: block; overflow-wrap: anywhere; }
+  .qr-cargado small { color: var(--muted); }
+  .qr-cargado svg, .qr-grande svg { display: block; width: 100%; height: 100%; }
+  .item .cobrar-qr { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; }
+  #btnQrForm { margin-top: 10px; padding: 11px; }
+  /* Pantalla "Cobrar con QR": ocupa todo el celu, para mostrársela a la clienta. */
+  #dlgCobrarQr { text-align: center; }
+  #dlgCobrarQr .a-quien { margin: 0; font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
+  #dlgCobrarQr .paga { margin: 0; font-size: 44px; line-height: 1.15; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  #dlgCobrarQr .qr-grande { width: min(300px, 72vw, 40vh); aspect-ratio: 1; margin: 14px auto 12px; padding: 24px; box-sizing: content-box; background: #fff; border: 1px solid var(--line); border-radius: 20px; }
+  #dlgCobrarQr .paso { margin: 0 0 4px; font-size: 16px; }
+  #dlgCobrarQr .ayuda { margin: 10px 0 14px; font-size: 13px; }
+  @media (max-width: 599px) {
+    #dlgCobrarQr { height: 100%; max-height: none; border-radius: 0; }
+    #dlgCobrarQr form { min-height: 100%; display: flex; flex-direction: column; justify-content: center; padding-top: calc(20px + env(safe-area-inset-top)); }
+  }
   .tilde-check { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; }
   .tilde-check input[type="checkbox"] { display: inline-block; width: 20px; height: 20px; margin: 0; padding: 0; }
   #dlgBloqueo { margin: auto; border-radius: 20px; max-width: min(400px, calc(100% - 32px)); }
@@ -154,7 +179,18 @@
   .cuerpo { display: block; width: 100%; background: none; border: 0; padding: 0;
     text-align: left; font: inherit; color: inherit; }
   .fila { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .nombre { font-weight: 600; }
+  .nombre { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  /* Textos larguísimos (nombres, medios, negocio) se cortan en renglones: nunca ensanchan la pantalla. */
+  .meta, h1, .item, .fila { min-width: 0; overflow-wrap: anywhere; }
+  /* Monto: números parejos y un "latido" con brillo cuando se acomodan los puntos. */
+  .monto-input { font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: .3px; }
+  @keyframes acomoda {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.04); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .28); border-color: var(--accent); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); }
+  }
+  .monto-input.acomoda { animation: acomoda .34s cubic-bezier(.34, 1.56, .64, 1); }
+  .mas-lista { display: block; width: 100%; margin: 0 0 12px; padding: 12px; border-radius: 12px; font: inherit; font-weight: 700; }
   .monto { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .meta { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
   .pend { color: var(--wait); font-weight: 600; }
@@ -199,6 +235,12 @@
     margin: auto auto 0; border-radius: 20px 20px 0 0; background: var(--card); color: var(--ink); }
   dialog::backdrop { background: rgba(20, 10, 15, .45); }
   @media (min-width: 600px) { dialog { margin: auto; border-radius: 20px; } }
+  /* Cartel en el medio de la pantalla (por ej. "Revisá tu correo") */
+  dialog.cartel { margin: auto; border-radius: 20px; max-width: min(380px, calc(100% - 32px)); text-align: center;
+    border: 2px solid var(--accent); box-shadow: 0 20px 60px rgba(0, 0, 0, .45); }
+  dialog.cartel::backdrop { background: rgba(20, 10, 15, .6); }
+  .cartel .icono-grande { font-size: 52px; line-height: 1; margin: 4px 0 10px; }
+  .cartel p { margin: 0 0 12px; }
   form { padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
   .conectar form { padding: 0; }
   h2 { margin: 0 0 14px; font-size: 19px; }
@@ -227,11 +269,13 @@
   .ayuda-espera { display: block; font-size: 11px; font-weight: 400; margin-top: 2px; opacity: .85; }
   .error { color: var(--danger); font-size: 14px; margin: 0 0 12px; }
   .ayuda { color: var(--muted); font-size: 14px; margin: -6px 0 14px; }
+  .ayuda.legal { font-size: 12px; margin: 0 0 12px; }
   .acciones { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
   .acciones button, .ancho { padding: 14px; border-radius: 12px; font: inherit; font-weight: 700; }
   .ancho { display: block; width: 100%; }
   .pri { border: 0; background: var(--accent); color: var(--accent-ink); }
   .pri:disabled { opacity: .6; }
+  .pri.peligro { background: #c62828; color: #fff; }
   .sec { border: 1px solid var(--line); background: var(--card); color: var(--ink); }
   .borrar { display: block; margin: 16px auto 0; background: none; border: 0; color: var(--danger);
     font: inherit; font-size: 14px; text-decoration: underline; padding: 6px; }
@@ -367,7 +411,7 @@
     <p class="marca">✓ Tiky</p>
     <h2>¿Cómo vas a usar Tiky?</h2>
     <button class="pri ancho opcion-nube" id="btnCrearNegocio">Crear mi negocio con equipo<br><small>Sumás a tus empleados con un QR · todo cifrado 🔒</small></button>
-    <button class="sec ancho opcion-nube" id="btnSoloCelu">Usar solo en este celu<br><small>Privado: los datos no salen del celu</small></button>
+    <button class="sec ancho opcion-nube" id="btnSoloCelu">Usar solo en este celu<br><small>Tus clientes y cobros quedan en este celu (para la licencia solo se envía el código)</small></button>
     <!-- Planes viejos con planilla: ya no se ofrece, pero los links ?l=… siguen andando. -->
     <form id="formConectar" novalidate hidden>
       <label>Link del local<input name="link" autocomplete="off" placeholder="https://…"></label>
@@ -379,7 +423,7 @@
       <button class="link" id="btnTengoInvitacion">Me invitaron a un equipo</button> ·
       <button class="link" id="btnDemo">Solo quiero probar (demo)</button>
     </p>
-    <p style="text-align:center;margin:10px 0 0;font-size:12px"><a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--muted)">Privacidad</a></p>
+    <p style="text-align:center;margin:10px 0 0;font-size:12px;color:var(--muted)">Al usar Tiky aceptás los <a href="terminos.html" target="_blank" rel="noopener" style="color:var(--muted)">Términos</a> y la <a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--muted)">Privacidad</a>.</p>
   </div>
 </section>
 
@@ -428,6 +472,7 @@
       <button class="sec" id="btnAjustes">⚙ Ajustes</button>
       <input type="file" id="archivoCopia" hidden>
     </div>
+    <button class="sec excel" id="btnAjustesPrueba" hidden>⚙ Ajustes (probá Cobrar con QR)</button>
     <div class="celu dos-botones" id="accionesNube" hidden>
       <button class="sec" id="btnAjustesNube">⚙ Ajustes</button>
       <button class="sec" id="btnVerCodigo">🔑 Código de recuperación</button>
@@ -437,7 +482,7 @@
     <span id="lnkCompartir"><button class="link" id="btnCompartir">Compartir link de este local</button> · </span>
     <button class="link" id="btnCambiar">Cambiar de local</button> ·
     <button class="link" id="btnSalir">Cerrar sesión</button>
-    <p class="version"><span id="version"></span> · <a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></p>
+    <p class="version"><span id="version"></span> · <a href="terminos.html" target="_blank" rel="noopener">Términos</a> · <a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></p>
   </footer>
 
   <button class="fab" id="btnNueva">+ Agregar clienta</button>
@@ -447,16 +492,17 @@
   <form id="form" novalidate>
     <h2 id="dlgTitulo">Agregar clienta</h2>
     <div class="dos">
-      <label>Nombre<input name="nombre" autocomplete="off" autocapitalize="words"></label>
+      <label>Nombre <small>(opcional)</small><input name="nombre" autocomplete="off" autocapitalize="words"></label>
       <label>Apellido<input name="apellido" autocomplete="off" autocapitalize="words"></label>
     </div>
     <div class="dos">
       <label>Fecha<input name="fecha" type="date"></label>
-      <label>Monto<input name="monto" inputmode="decimal" placeholder="0"></label>
+      <label>Monto<input name="monto" class="monto-input" inputmode="decimal" placeholder="0" autocomplete="off"></label>
     </div>
     <fieldset>
       <legend>¿Con qué abonó?</legend>
       <div class="chips" id="medios"></div>
+      <button type="button" class="sec ancho" id="btnQrForm" hidden>📲 Cobrar con QR</button>
     </fieldset>
     <fieldset id="campoAtendio" hidden>
       <legend>¿Quién atendió?</legend>
@@ -495,6 +541,7 @@
     <p class="ayuda">Escribí el código que te pasaron (por ejemplo TKY-K7M3-Q9PX). Necesitás internet solo esta vez.</p>
     <label>Código de activación<input name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <p class="error" id="activarError" hidden></p>
+    <p class="ayuda legal">Al activar Tiky aceptás los <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a> y la <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>
     <button type="submit" class="pri ancho" id="btnActivar">Activar</button>
     <p style="text-align:center;margin:14px 0 0">
       <button type="button" class="link" id="btnActivarDemo">Probar la demo</button> ·
@@ -516,6 +563,37 @@
       <label>Cómo llamás a tus clientes<input name="persona" placeholder="Clienta" autocomplete="off"></label>
       <label>Moneda<input name="moneda" placeholder="$" autocomplete="off"></label>
     </div>
+    <fieldset class="bloque-qr">
+      <legend>📲 Cobrar con QR (opcional)</legend>
+      <div class="qr-cargado" id="qrCargado" hidden><span id="qrMini"></span><div><b id="qrNombre"></b><small id="qrDetalle"></small></div></div>
+      <p class="ayuda" id="qrAyuda"></p>
+      <a class="link" id="qrProbarLink" target="_blank" rel="noopener" style="display:block;text-align:center;margin:0 0 10px" hidden>Abrir mi link para comprobarlo</a>
+      <div id="qrOpciones">
+        <div class="qr-opcion">
+          <h3>1. Que Tiky arme el QR</h3>
+          <label>Pegá tu link de Mercado Pago<input name="linkMP" type="text" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="link.mercadopago.com.ar/tunegocio"></label>
+          <button type="button" class="sec ancho" id="btnArmarQr">Armar mi QR</button>
+          <details>
+            <summary>¿De dónde saco mi link?</summary>
+            <ol>
+              <li>En Mercado Pago entrá a <b>Link de pago</b> y después a <b>Link sin monto definido</b>.</li>
+              <li>Elegí el nombre de tu link. Pensalo bien: Mercado Pago no deja cambiarlo.</li>
+              <li>Copialo y pegalo acá.</li>
+            </ol>
+            <p class="ayuda">Tiky no cobra comisión, pero Mercado Pago sí puede cobrarte por cada pago. Mirá cuánto en su app, en Costos.</p>
+          </details>
+        </div>
+        <div class="qr-opcion">
+          <h3>2. Ya tengo mi QR</h3>
+          <p class="ayuda">Subí la imagen de tu QR fijo, o sacale una foto al cartelito del mostrador.</p>
+          <button type="button" class="sec ancho" id="btnSubirQr">Subir mi QR</button>
+        </div>
+      </div>
+      <button type="button" class="sec ancho" id="btnCambiarQr" hidden>Cambiar el QR</button>
+      <button type="button" class="borrar" id="btnSacarQr" style="margin-top:8px" hidden>Sacar el QR</button>
+      <input type="file" id="archivoQr" accept="image/*" hidden>
+      <p class="error" id="qrError" style="margin:10px 0 0" hidden></p>
+    </fieldset>
     <fieldset class="bloque-pin">
       <legend>🔒 PIN para abrir la app (opcional)</legend>
       <p class="ayuda" id="estadoPinApp"></p>
@@ -526,6 +604,37 @@
     <div class="acciones">
       <button type="button" class="sec" id="btnAjustesCancelar">Cancelar</button>
       <button type="submit" class="pri">Guardar</button>
+    </div>
+    <button type="button" class="borrar" id="btnBorrarNegocio" hidden>🗑 Borrar mi negocio</button>
+  </form>
+</dialog>
+
+<!-- Cobrar con QR: se le muestra a la clienta el QR del negocio (el de Mercado Pago u otra app) y cuánto tiene que pagar -->
+<dialog id="dlgCobrarQr">
+  <form novalidate>
+    <p class="a-quien" id="cobrarNegocio"></p>
+    <p class="paga" id="cobrarMonto"></p>
+    <div class="qr-grande" id="cobrarQr"></div>
+    <p class="paso"><span id="cobrarComo">Escaneá el QR</span> y poné <b id="cobrarMonto2"></b></p>
+    <p class="a-quien" id="cobrarTitular"></p>
+    <p class="ayuda" id="cobrarNota"></p>
+    <button type="button" class="pri ancho" id="btnQrPagado">✓ Ya pagó</button>
+    <button type="button" class="link cancelar" id="btnQrVolver">Volver</button>
+  </form>
+</dialog>
+
+<!-- Tiky Equipo: la dueña borra su negocio entero (ventas, equipo, ajustes y su cuenta) -->
+<dialog id="dlgBorrarNegocio">
+  <form id="formBorrarNegocio" novalidate>
+    <h2>🗑 Borrar mi negocio</h2>
+    <p class="ayuda">Se borra <b>todo y para siempre</b>: las ventas de todo el equipo, los empleados, los ajustes, los sueldos y tu cuenta. Los celus de tus empleados se desconectan solos. <b>No se puede deshacer.</b></p>
+    <p class="ayuda">Si querés guardar algo, antes bajá tu Excel (⬇ Descargar Excel o PDF, abajo de todo).</p>
+    <label>Para confirmar, escribí el nombre del negocio: <b id="nombreABorrar"></b><input name="nombre" autocomplete="off" spellcheck="false"></label>
+    <label>Tu contraseña<input name="clave" type="password" autocomplete="current-password"></label>
+    <p class="error" id="borrarNegocioError" hidden></p>
+    <div class="acciones">
+      <button type="button" class="sec" id="btnBorrarNegocioCancelar">Cancelar</button>
+      <button type="submit" class="pri peligro" id="btnBorrarNegocioOk">Borrar todo</button>
     </div>
   </form>
 </dialog>
@@ -541,12 +650,23 @@
     <label>Tu mail<input name="mail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
     <label>Contraseña<input name="clave" type="password" autocomplete="current-password" placeholder="Mínimo 6 letras o números"></label>
     <p class="error" id="cuentaError" hidden></p>
-    <p class="ayuda" id="notaPrivacidad" style="font-size:12px;margin:-4px 0 12px">Al crear tu negocio aceptás la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>: tus datos van cifrados y nadie de Tiky los puede leer.</p>
+    <p class="ayuda" id="notaPrivacidad" style="font-size:12px;margin:-4px 0 12px">Tus clientes, cobros y sueldos se guardan <b>cifrados</b> en Google Firebase: ni Tiky ni Google pueden leerlos. El servidor solo ve tu mail, quiénes forman tu equipo (sin nombres) y cuándo se carga cada venta. Al crear tu negocio aceptás los <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a> y la <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>, incluido que los datos se guarden (cifrados) en servidores de Google fuera de Argentina.</p>
     <button type="submit" class="pri ancho" id="btnCuentaOk">Crear</button>
     <p style="text-align:center;margin:14px 0 0">
       <button type="button" class="link" id="btnOlvideClave" hidden>Me olvidé la contraseña</button>
       <button type="button" class="link cancelar" id="btnCuentaCancelar">Volver</button>
     </p>
+  </form>
+</dialog>
+
+<!-- "Me olvidé la contraseña": aviso bien visible de que se mandó el mail -->
+<dialog id="dlgMailEnviado" class="cartel">
+  <form method="dialog">
+    <p class="icono-grande">📧</p>
+    <h2>Revisá tu correo</h2>
+    <p>Te mandamos un mail a <b id="mailEnviadoA"></b> para cambiar la contraseña.</p>
+    <p class="ayuda" style="margin:0 0 16px">Puede tardar unos minutos. Si no lo ves, fijate en <b>Spam</b> o <b>Promociones</b>. Abrí el link, poné tu contraseña nueva y volvé acá a entrar.</p>
+    <button class="pri ancho">Entendido</button>
   </form>
 </dialog>
 
@@ -655,8 +775,8 @@
   <form novalidate>
     <p class="marca">✓ Tiky</p>
     <h2 id="instalarTitulo">Antes de unirte</h2>
-    <p class="ayuda">En iPhone, Tiky funciona mejor como app. Hacelo así (es una sola vez):</p>
-    <ol class="pasos-instalar">
+    <p class="ayuda">En iPhone, Tiky funciona mejor como app. Ojo: Safari y la app instalada guardan cosas por separado, así que usá <b>siempre el ícono</b>. Hacelo así (es una sola vez):</p>
+    <ol class="pasos-instalar" id="pasosInstalar">
       <li>Tocá <b>📋 Copiar mi invitación</b> (acá abajo).</li>
       <li>Abajo en Safari tocá <b>Compartir</b> (el cuadrado con la flecha ↑) → <b>Agregar a inicio</b>.</li>
       <li>Abrí <b>Tiky</b> desde el ícono nuevo.</li>
@@ -675,6 +795,7 @@
     <p class="ayuda">Poné tu nombre. La dueña te va a aceptar y desde ahí cargás tus ventas en este celu. Vas a ver solo las tuyas.</p>
     <label>Tu nombre<input name="nombre" autocomplete="given-name" autocapitalize="words" placeholder="Ej: Pedro"></label>
     <p class="error" id="unirseError" hidden></p>
+    <p class="ayuda legal">Al unirte aceptás los <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a> y la <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>
     <button type="submit" class="pri ancho" id="btnUnirseOk">Unirme</button>
     <button type="button" class="link cancelar" id="btnUnirseCancelar">Ahora no</button>
   </form>
@@ -741,7 +862,13 @@
   /* ---------- Movimiento ---------- */
   const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Vibración cortita (en los celus que la tienen, sobre todo Android): se siente "app".
-  const vibrar = (ms = 12) => { try { if (navigator.vibrate && !sinMovimiento()) navigator.vibrate(ms); } catch (e) {} };
+  const vibrar = (ms = 12) => {
+    try {
+      if (!navigator.vibrate || sinMovimiento()) return;
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // sin un toque previo, el navegador no deja
+      navigator.vibrate(ms);
+    } catch (e) {}
+  };
   // Festejo al guardar: la tilde de Tiky se dibuja en el centro y se va.
   function festejar(texto) {
     if (sinMovimiento()) return;
@@ -777,14 +904,24 @@
      ========================================================= */
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    set(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); }
+      catch (e) {
+        // Se llenó el espacio del navegador: avisar (antes se perdía en silencio lo último cargado).
+        if (!LS.avisado) {
+          LS.avisado = true;
+          setTimeout(() => toast('⚠ Este celu se quedó sin espacio para Tiky y lo último puede no haberse guardado. Bajá el Excel o guardá una copia y avisale a quien te vendió Tiky.', true), 300);
+        }
+      }
+    },
     del(k) { try { localStorage.removeItem(k); } catch (e) {} },
   };
   // Cambiala cada vez que subas una versión nueva: se ve abajo de todo en la app,
   // y todos los celus que la tengan abierta reciben el aviso "Hay una versión nueva".
-  const VERSION = '5.0';
+  const VERSION = '5.3';
   // Lo que se muestra una vez después de actualizar. Escribí qué cambió (o dejalo vacío '').
-  const NOVEDADES = '¡Tiky 5.0! Elegí tu color y el modo noche tocando 🎨 arriba. Animaciones nuevas al guardar y al cambiar de pestaña. Y nuevo plan Tiky Equipo: cada empleado carga desde su celu, todo cifrado y en vivo.';
+  const NOVEDADES = 'Nuevo: cobrá con QR. En ⚙ Ajustes pegá tu link de Mercado Pago y Tiky arma el QR, o subí el que ya tenés, y te aparece "Cobrar con QR" en cada venta. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
+  const NOVEDADES_LEGALES = true; // agrega al aviso los links a Términos y Privacidad
 
   // Link /exec de tu planilla "Licencias Tiky". Vacío = "Tiky Solo" se usa sin código de activación.
   let LICENCIAS = 'https://script.google.com/macros/s/AKfycbzPpcYv0FqMDbwNguV_YAWKVI2fF-9v-ac3bAbThC6KdYIDOhdg8tdDFWW8IZf7hAJ-_A/exec';
@@ -907,14 +1044,17 @@
   // El demo muestra un local con equipo, para que se vea el panel del dueño/a.
   const CONFIG_DEMO = Object.assign({}, CONFIG_DEF, {
     negocio: 'Salón de prueba', rol: 'dueno', yo: 'Caro',
+    qrCobro: { n: 29, m: '/kVz/BCrUG6knrt08mXbq9AuwW/ZB/qqr+ANPABK/y2mrzrW+KPzc2AW+rY1LpD+FTFXHCaCKSlhqBqynBUg811Nn1oCK9fwrybE/IB0lFf5nWowRg8auqk/ndFECq6RJwcFSNq/5nTJAA==', nombre: '', ejemplo: true }, // QR de ejemplo: abre la página de Tiky, no cobra nada
     equipo: [{ nombre: 'Pedro', fijo: 0, comision: 40, porVenta: 0 }, { nombre: 'Juli', fijo: 0, comision: 0, porVenta: 5000 }],
   });
+  // Solo en la página de prueba: los ajustes que se cambian en la demo (por ej. un QR para cobrar) quedan en este celu.
+  let ajustesPrueba = PRUEBA ? LS.get('prueba:ajustes', null) : null;
   function demo(accion, [ops]) {
     if (!navigator.onLine) return Promise.reject(Object.assign(new Error('Sin conexión'), { red: true }));
     return new Promise(ok => setTimeout(() => {
       if (!planillaDemo) planillaDemo = datosDemo();
       (ops || []).forEach(op => aplicar(planillaDemo, op));
-      ok({ config: CONFIG_DEMO, registros: planillaDemo.map(r => Object.assign({}, r)), errores: [] });
+      ok({ config: Object.assign({}, CONFIG_DEMO, ajustesPrueba), registros: planillaDemo.map(r => Object.assign({}, r)), errores: [] });
     }, 400));
   }
 
@@ -957,7 +1097,7 @@
   // Si Firebase no contesta (internet que va y viene), no se queda colgado: se reintenta después.
   const conTiempo = (p, ms = 20000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(errorRed('No se pudo conectar')), ms))]);
   function errorNube(e) {
-    if (e && (e.red || e.sesion || e.llave)) return e;
+    if (e && (e.red || e.sesion || e.llave || e.sinNegocio)) return e;
     const c = (e && e.code) || '';
     if (/unavailable|deadline|network/.test(c)) return errorRed();
     if (/unauthenticated/.test(c)) return Object.assign(new Error('Tenés que volver a entrar'), { sesion: true });
@@ -1128,6 +1268,42 @@
     const ref = F.doc(db, 'negocios', negocioNube(), 'miembros', uid);
     try { await conTiempo(estado === 'rechazar' ? F.deleteDoc(ref) : F.updateDoc(ref, { estado })); } catch (e) { throw errorNube(e); }
   }
+  // "Borrar mi negocio": la dueña confirma con su contraseña y se borra TODO lo del negocio y su cuenta.
+  // (Los celus de los empleados, al ver que su lugar en el equipo ya no existe, se limpian solos.)
+  async function borrarNegocioNube(clave) {
+    const { U, F, auth, db } = await cargarFirebase();
+    const u = await usuarioNube(), n = negocioNube();
+    if (!u || u.isAnonymous || u.uid !== n) throw new Error('Tenés que volver a entrar con tu mail y contraseña.');
+    try { await conTiempo(U.reauthenticateWithCredential(u, U.EmailAuthProvider.credential(u.email || S.nube.mail, clave))); }
+    catch (e) { throw new Error(/invalid-credential|wrong-password/.test((e && e.code) || '') ? 'La contraseña no es correcta.' : msgCuenta(e)); }
+    try {
+      const refs = [];
+      const miembros = (await conTiempo(F.getDocs(F.collection(db, 'negocios', n, 'miembros')))).docs;
+      for (const m of miembros) {
+        for (const v of (await conTiempo(F.getDocs(F.collection(db, 'negocios', n, 'miembros', m.id, 'ventas')), 60000)).docs) refs.push(v.ref);
+      }
+      refs.push(F.doc(db, 'negocios', n, 'config', 'general'), F.doc(db, 'negocios', n, 'privado', 'ajustes'));
+      miembros.forEach(m => refs.push(m.ref));
+      refs.push(F.doc(db, 'negocios', n));
+      // De a tandas (Firebase acepta hasta 500 por vez).
+      for (let i = 0; i < refs.length; i += 400) {
+        const b = F.writeBatch(db);
+        refs.slice(i, i + 400).forEach(r => b.delete(r));
+        await conTiempo(b.commit(), 60000);
+      }
+    } catch (e) { throw errorNube(e); }
+    // Por último, la cuenta (el mail) de la dueña.
+    try { await conTiempo(U.deleteUser(u)); return true; }
+    catch (e) { try { await U.signOut(auth); } catch (er) {} return false; }
+  }
+  // Empleado cuyo negocio ya no existe (o que la dueña rechazó): borra su cuenta anónima, que ya no sirve.
+  async function borrarCuentaEmpleado() {
+    if (!fb) return;
+    const u = fb.auth.currentUser;
+    if (!u || !u.isAnonymous) return;
+    try { await conTiempo(fb.U.deleteUser(u), 10000); }
+    catch (e) { try { await fb.U.signOut(fb.auth); } catch (er) {} }
+  }
   async function usuarioNube() {
     const { auth } = await cargarFirebase();
     if (auth.authStateReady) await conTiempo(auth.authStateReady(), 10000).catch(() => {});
@@ -1153,7 +1329,10 @@
       // 0) Empleado: ¿ya lo aceptaron? (mientras tanto no sube ni baja nada)
       if (!soyDuena) {
         const m = await conTiempo(F.getDoc(F.doc(db, 'negocios', n, 'miembros', yo)));
-        S.nube.estado = m.exists() ? m.data().estado : 'baja';
+        // Ya no está en el equipo: la dueña borró el negocio, o rechazó el pedido para unirse.
+        if (!m.exists()) throw Object.assign(new Error('Ese negocio ya no existe'), { sinNegocio: true });
+        S.nube.estado = m.data().estado;
+        if (S.nube.estado === 'archivado') S.nube.estado = 'baja'; // para el empleado, "borrado de la lista" es lo mismo que de baja
         if (S.nube.estado !== 'activo') {
           // Dado de baja: se borra lo que tenía guardado en su celu (lo que cargó queda para la dueña).
           if (S.nube.estado === 'baja') { S.nube.marcas = {}; S.outbox = []; }
@@ -1165,11 +1344,17 @@
         try { await conTiempo(u.reload(), 8000); } catch (e) {}
         S.nube.verificado = !!(fb.auth.currentUser || u).emailVerified;
       }
+      // La dueña: ¿el negocio sigue existiendo? (si lo borró desde otro celu, este no tiene que volver a subir nada)
+      let neg = null;
+      if (soyDuena) {
+        neg = await conTiempo(F.getDoc(F.doc(db, 'negocios', n)));
+        if (!neg.exists()) throw Object.assign(new Error('Tu negocio ya no existe'), { sinNegocio: true });
+      }
 
       // Licencia del negocio: el código está guardado (cifrado) en el negocio. Así un empleado, o la dueña
       // en un celu nuevo, sabe qué código chequear sin tener que escribirlo.
       if (LICENCIAS && !S.licencia) {
-        const neg = await conTiempo(F.getDoc(F.doc(db, 'negocios', n)));
+        if (!neg) neg = await conTiempo(F.getDoc(F.doc(db, 'negocios', n)));
         const cod = neg.exists() && neg.data().licencia;
         if (cod) {
           try { S.licencia = { codigo: await descifrar(k, cod), negocio: '', vence: '', estado: 'activo', motivo: '', verificada: 0 }; } catch (e) {}
@@ -1182,7 +1367,7 @@
       if (c.exists() && c.data().datos) config = Object.assign({}, CONFIG_DEF, await descifrar(k, c.data().datos));
       if (soyDuena && ops.some(op => op.t === 'config')) { // la dueña cambió los ajustes: se suben (cifrados)
         const nueva = { negocio: S.config.negocio, medios: S.config.medios, moneda: S.config.moneda, persona: S.config.persona, dueno: S.config.dueno || '',
-          totalesEmpleados: !!S.config.totalesEmpleados };
+          totalesEmpleados: !!S.config.totalesEmpleados, qrCobro: limpiarQr(S.config.qrCobro) };
         await conTiempo(F.setDoc(F.doc(db, 'negocios', n, 'config', 'general'), { datos: await cifrar(k, nueva), actualizado: ahora(), borrado: false }));
         config = Object.assign({}, CONFIG_DEF, nueva);
       }
@@ -1323,12 +1508,13 @@
   window.addEventListener('offline', dejarDeEscuchar);
 
   // Sube los cambios pendientes y trae lo último de la planilla.
-  let enCurso = null, repetir = false;
+  let enCurso = null, repetir = false, borrandoNegocio = false;
   async function sincronizar() {
     if (!S.local || soloCelu()) return;
     // Si la planilla pidió PIN y no lo pusieron, no insistir: cada intento fallido suma para el
     // bloqueo de 15 minutos, y eso dejaría sin app a todos los celus del local.
     if (S.necesitaPin && !S.pin) { S.estado = 'error'; S.errorMsg = 'Falta el PIN'; pintarEstado(); pedirPin(); return; }
+    if (borrandoNegocio) return; // la dueña está borrando el negocio: no se sube ni se baja nada
     if (enCurso) { repetir = true; return enCurso; }
     enCurso = (async () => {
       const local = S.local;
@@ -1352,6 +1538,7 @@
         }
       } catch (e) {
         if (S.local !== local) return;
+        if (e.sinNegocio) { quedarSinNegocio(); return; }
         if (e.pin) { S.necesitaPin = true; S.estado = 'error'; S.errorMsg = 'Falta el PIN'; pedirPin(); }
         else if (e.sesion) { S.estado = 'error'; S.errorMsg = 'Tenés que volver a entrar'; abrirCuenta('entrar', S.nube && S.nube.mail); }
         else if (e.llave) { S.estado = 'error'; S.errorMsg = 'Falta el código de recuperación'; pedirCodigoLlave(); }
@@ -1411,7 +1598,7 @@
 
   // Acepta 12500 · 12.500 · 12500,50 · 12.500,50 · $ 12.500
   function parseMonto(s) {
-    s = String(s).replace(/[\s$]/g, '');
+    s = String(s).replace(/[\s$]/g, '').replace(/[.,]+$/, ''); // "3000." o "3000," también valen
     if (!s) return NaN;
     if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
     else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
@@ -1515,6 +1702,7 @@
     $('#negocio').textContent = negocio;
     $('#accionesCelu').hidden = !soloCelu();
     $('#accionesNube').hidden = !soyDuenaNube(); // ajustes y código: solo la dueña
+    $('#btnAjustesPrueba').hidden = !(PRUEBA && S.local === 'demo');
     $('#lnkCompartir').hidden = soloCelu() || esNube() || PRUEBA;
     $('#btnActualizar').hidden = soloCelu();
     $('#btnCambiar').textContent = soloCelu() ? 'Cambiar de modo' : 'Cambiar de local';
@@ -1538,7 +1726,9 @@
     const info = $('#infoLicencia');
     info.hidden = !(soloCelu() && S.licencia);
     if (soloCelu() && S.licencia) {
-      info.textContent = `Licencia ${S.licencia.codigo}` + (S.licencia.vence ? ` · vence el ${fmtDia(S.licencia.vence)}` : ' · sin vencimiento');
+      // El número de aparato (los primeros 8) es para comparar con la columna "Aparato" de la planilla de licencias.
+      info.textContent = `Licencia ${S.licencia.codigo}` + (S.licencia.vence ? ` · vence el ${fmtDia(S.licencia.vence)}` : ' · sin vencimiento')
+        + ` · aparato ${aparatoId().slice(0, 8)}`;
     }
     document.title = S.config.negocio ? S.config.negocio + ' · Tiky' : 'Tiky';
     const w = palabras();
@@ -1577,10 +1767,13 @@
     const viejos = S.filtro === 'hoy' ? l.filter(r => r.fecha !== hoy) : [];
     if (viejos.length) {
       const deHoyL = l.filter(r => r.fecha === hoy);
+      // Con el tiempo se pueden juntar muchos: en "Hoy" se ven los 3 más nuevos y el resto en "En espera".
+      const MAX_VIEJOS = 3, resto = viejos.length - MAX_VIEJOS;
       $('#lista').innerHTML = (deHoyL.length ? tarjetas(deHoyL, pendientes) : `<p class="vacio">Todavía no cargaste ${esc(w.pl)} hoy.</p>`)
-        + `<h2 class="titulo-viejos">⏳ Quedaron en espera de días anteriores</h2>`
+        + `<h2 class="titulo-viejos">⏳ Quedaron en espera de días anteriores${viejos.length > 1 ? ` (${viejos.length})` : ''}</h2>`
         + `<p class="sub-viejos">Siguen acá hasta que te paguen.${sinTotales ? '' : ` Falta cobrar ${esc(fmtMonto(sumar(viejos)))}.`}</p>`
-        + tarjetas(viejos, pendientes);
+        + tarjetas(viejos.slice(0, MAX_VIEJOS), pendientes)
+        + (resto > 0 ? `<button type="button" class="sec mas-lista" data-ir="espera">Ver ${resto === 1 ? 'el otro' : `los otros ${resto}`} en espera →</button>` : '');
       return;
     }
 
@@ -1599,21 +1792,28 @@
         <b>⏳ ${sinTotales ? 'En espera' : 'Falta cobrar ' + esc(fmtMonto(sumar(l)))}</b>
         Todavía no suma a lo cobrado. Cuando te muestren el comprobante, tocá el botón naranja y se suma solo.
       </div>` : '';
-    $('#lista').innerHTML = nota + tarjetas(l, pendientes);
+    // Listas largas ("Todos" con miles): se dibujan de a 150, así no se traba el celu. El buscador busca en todos.
+    const visibles = l.slice(0, cuantosVer);
+    $('#lista').innerHTML = nota + tarjetas(visibles, pendientes)
+      + (l.length > visibles.length ? `<button type="button" class="sec mas-lista" data-mas>Mostrar más (quedan ${l.length - visibles.length})</button>` : '');
   }
+  const DE_A = 150;
+  let cuantosVer = DE_A;
 
   function tarjetas(l, pendientes) {
+    const conQr = puedeCargar() && !!limpiarQr(S.config.qrCobro);
     return l.map(r => `
       <article class="item" data-id="${esc(r.id)}">
         <button class="cuerpo" data-act="editar" aria-label="Editar ${esc(r.nombre)}">
           <span class="fila"><span class="nombre">${esc(r.nombre)} ${esc(r.apellido)}</span>${r.comprobante
             ? `<span class="monto">${esc(fmtMonto(r.monto))}</span>`
             : `<span class="monto pendiente">${esc(fmtMonto(r.monto))}<small>no suma aún</small></span>`}</span>
-          <span class="meta">${esc(fmtFecha(r.fecha))}${horaDe(r) ? ' ' + esc(horaDe(r)) : ''}${r.medio ? ' · ' + esc(r.medio) : ''}${hayEquipo() && r.atendio ? ' · 👤 ' + esc(r.atendio) : ''}${pendientes.has(r.id) ? ' · <span class="pend">sin subir</span>' : ''}</span>
+          <span class="meta">${esc(fmtFecha(r.fecha))}${horaDe(r) ? ' ' + esc(horaDe(r)) : ''}${r.medio ? ' · ' + esc(r.medio) : ''}${hayEquipo() && r.atendio && !String(r.nombre).endsWith(' · ' + r.atendio) ? ' · 👤 ' + esc(r.atendio) : ''}${pendientes.has(r.id) ? ' · <span class="pend">sin subir</span>' : ''}</span>
         </button>
         <button class="badge ${r.comprobante ? 'ok' : 'wait'}" data-act="comprobante">
           ${r.comprobante ? '✓ Mostró comprobante' : '⏳ En espera — tocá cuando lo muestre'}
-        </button>
+        </button>${conQr && !r.comprobante && !esEfectivo(r.medio) && Number(r.monto) > 0 ? `
+        <button class="sec cobrar-qr" data-act="cobrar-qr">📲 Cobrar con QR</button>` : ''}
       </article>`).join('');
   }
 
@@ -1662,6 +1862,17 @@
 
   function mostrarError(t) { const p = $('#formError'); p.textContent = t; p.hidden = false; }
 
+  // "Clienta 1", "Clienta 2"… para las cargadas sin nombre ese día (sigue el número más alto que haya).
+  // Con equipo, cada uno numera lo suyo y va quién atendió: "Clienta 1 · Pedro", así no se repiten.
+  function nombreSinAnotar(fecha, id, quien) {
+    const sinRaros = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const base = palabras().s, cola = quien ? ` · ${String(quien).trim()}` : '';
+    const patron = new RegExp('^' + sinRaros(base) + ' (\\d+)' + sinRaros(cola) + '$', 'i');
+    const n = S.regs.filter(x => x.fecha === fecha && x.id !== id)
+      .map(x => (String(x.nombre).match(patron) || [])[1]).filter(Boolean).map(Number);
+    return `${base} ${n.length ? Math.max(...n) + 1 : 1}${cola}`;
+  }
+
   function abrirForm(r) {
     if (!puedeCargar()) { toast(msgLicencia(), true); return; }
     if (!r && topeDemo()) { toast(MSG_TOPE_DEMO, true); return; }
@@ -1671,7 +1882,8 @@
     F.nombre.value = r ? r.nombre : '';
     F.apellido.value = r ? r.apellido : '';
     F.fecha.value = r ? r.fecha : hoyISO();
-    F.monto.value = r ? String(r.monto).replace('.', ',') : '';
+    F.monto.value = r ? formatearMontoEscrito(String(r.monto).replace('.', ',')) : '';
+    F.monto._puntos = (F.monto.value.match(/\./g) || []).length;
     const medio = r ? r.medio : (S.config.medios[0] || MEDIOS_DEF[0]);
     pintarMedios(medio);
     marcarSiNo(r ? r.comprobante : esEfectivo(medio));
@@ -1679,13 +1891,48 @@
     // Nuevo: queda elegido el último que se usó en este celu (sirve para una tablet compartida).
     if (hayEquipo()) pintarAtendio(r ? (r.atendio || duenoNombre()) : LS.get(clave('atendio'), duenoNombre()));
     $('#btnEliminar').hidden = !r;
+    pintarBotonQr();
     $('#formError').hidden = true;
     $('#dlg').showModal();
     if (!r) setTimeout(() => F.nombre.focus(), 50);
   }
 
+  /* ---------- Monto con puntos automáticos ----------
+     Mientras se escribe: 1 → 15 → 150 → 1.500 → 15.000. Los centavos van con coma (15.000,50).
+     Los puntos los pone la app: si alguien los escribe, no se duplican. */
+  function formatearMontoEscrito(txt) {
+    const s = String(txt).replace(/[^\d,]/g, '');
+    const i = s.indexOf(',');
+    let ent = i >= 0 ? s.slice(0, i) : s;
+    const dec = i >= 0 ? s.slice(i + 1).replace(/,/g, '').slice(0, 2) : null;
+    ent = ent.replace(/^0+(?=\d)/, '').slice(0, 12); // sin ceros adelante ni montos absurdos
+    const conPuntos = ent.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return dec !== null ? (conPuntos || '0') + ',' + dec : conPuntos;
+  }
+  F.monto.addEventListener('input', e => {
+    const el = e.target;
+    let texto = el.value;
+    // Pegado de otro lado con punto decimal ("15000.50"): ese punto son los centavos.
+    if (e.inputType === 'insertFromPaste' && /^\s*\$?\s*\d+\.\d{1,2}\s*$/.test(texto)) texto = texto.replace('.', ',');
+    const caret = el.selectionStart == null ? texto.length : el.selectionStart;
+    const utilesAntes = texto.slice(0, caret).replace(/[^\d,]/g, '').length; // cuántos números había antes del cursor
+    const nuevo = formatearMontoEscrito(texto);
+    if (nuevo !== el.value) {
+      el.value = nuevo;
+      let pos = 0, cuenta = 0; // el cursor queda después del mismo número que antes
+      while (pos < nuevo.length && cuenta < utilesAntes) { if (/[\d,]/.test(nuevo[pos])) cuenta++; pos++; }
+      try { el.setSelectionRange(pos, pos); } catch (er) {}
+    }
+    // Se agregó o se sacó un punto: el casillero "late" para que se note que se acomodó.
+    const puntos = (nuevo.match(/\./g) || []).length;
+    if (puntos !== (el._puntos || 0) && !sinMovimiento()) { el.classList.remove('acomoda'); void el.offsetWidth; el.classList.add('acomoda'); }
+    el._puntos = puntos;
+  });
+  F.monto.addEventListener('animationend', () => F.monto.classList.remove('acomoda'));
+
   // En una carga nueva: efectivo → "Sí"; transferencia, etc. → "No" hasta que muestre.
   $('#medios').addEventListener('change', e => { if (!S.editId) marcarSiNo(esEfectivo(e.target.value)); });
+  F.addEventListener('change', () => pintarBotonQr()); // (después de lo de arriba: ya quedó marcado Sí o No)
 
   F.addEventListener('submit', e => {
     e.preventDefault();
@@ -1707,8 +1954,10 @@
       LS.set(clave('atendio'), r.atendio);
     } else if (esEmpleado()) r.atendio = S.config.yo;
     else if (r.atendio == null) delete r.atendio; // sin equipo: no se manda (la planilla deja lo que había)
-    const err = !r.nombre ? 'Poné el nombre.'
-      : !r.fecha ? 'Elegí la fecha.'
+    // Sin nombre (hora pico): queda "Clienta 1", "Clienta 2"… del día (o como se llame en Ajustes). Se puede editar después.
+    if (!r.nombre) { r.nombre = nombreSinAnotar(r.fecha, r.id, (hayEquipo() || esEmpleado()) ? r.atendio : ''); r.apellido = ''; }
+    const err = !r.fecha ? 'Elegí la fecha.'
+      : !F.monto.value.trim() ? 'Poné el monto.'
       : isNaN(r.monto) ? 'El monto no es válido (ej: 12500 o 12.500,50).'
       : !r.medio ? 'Elegí con qué abonó.' : '';
     if (err) return mostrarError(err);
@@ -1727,6 +1976,203 @@
     if (!confirm(`¿Eliminar el registro de ${r.nombre} ${r.apellido}? No se puede deshacer.`)) return;
     $('#dlg').close();
     if (cambio({ t: 'eliminar', id: r.id })) toast('Registro eliminado');
+  });
+
+  /* =========================================================
+     Cobrar con QR
+     Se carga UNA vez en Ajustes, de una de estas dos formas:
+     1. La dueña pega su "Link sin monto definido" de Mercado Pago y el celu arma el QR.
+     2. Sube la imagen de su QR fijo (Mercado Pago u otra app) y el celu la lee ahí mismo (no se manda a ningún lado).
+     Se guarda solo el dibujo del QR junto con los ajustes: en Tiky Solo, en el celu; en Tiky Equipo,
+     cifrado para todo el local (solo la dueña lo puede cambiar).
+     El pago va directo a la cuenta del negocio: Tiky no lo recibe ni se entera si llegó.
+     ========================================================= */
+  const LINK_MP = 'link.mercadopago.com.ar/';
+  const NOMBRE_LINK = /^[\w-](?:[\w.-]{0,58}[\w-])?$/;
+  // El QR guardado: n = cuadraditos por lado, m = el dibujo (un bit por cuadradito, en base64), nombre = a quién se le paga,
+  // link = si salió de un link de Mercado Pago, lo que va después de "link.mercadopago.com.ar/".
+  function limpiarQr(q) {
+    if (!q || !Number.isInteger(q.n) || q.n < 21 || q.n > 177 || typeof q.m !== 'string') return null;
+    const bytes = Math.ceil(q.n * q.n / 8);
+    if (q.m.length !== Math.ceil(bytes / 3) * 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(q.m)) return null;
+    const r = { n: q.n, m: q.m, nombre: String(q.nombre || '').slice(0, 60) };
+    if (q.ejemplo) r.ejemplo = true;
+    if (typeof q.link === 'string' && NOMBRE_LINK.test(q.link)) r.link = q.link;
+    return r;
+  }
+  function dibujarQr(q) {
+    const b = deB64(q.m), on = i => b[i >> 3] >> (7 - (i & 7)) & 1;
+    let d = '';
+    for (let y = 0; y < q.n; y++) for (let x = 0; x < q.n; x++) {
+      if (!on(y * q.n + x)) continue;
+      let largo = 1;
+      while (x + largo < q.n && on(y * q.n + x + largo)) largo++;
+      d += `M${x} ${y}h${largo}v1h-${largo}z`;
+      x += largo;
+    }
+    return `<svg viewBox="0 0 ${q.n} ${q.n}" shape-rendering="crispEdges" role="img" aria-label="QR para pagar"><path fill="#000" d="${d}"/></svg>`;
+  }
+
+  // Los QR de cobro traen adentro una ficha con casilleros numerados (norma EMV): 59 = a quién se le paga, 54 = monto.
+  function leerFichaQr(t) {
+    const o = {};
+    let i = 0;
+    while (i + 4 <= t.length) {
+      if (!/^\d{4}$/.test(t.slice(i, i + 4))) return null;
+      const largo = Number(t.slice(i + 2, i + 4));
+      if (i + 4 + largo > t.length) return null;
+      o[t.slice(i, i + 2)] = t.slice(i + 4, i + 4 + largo);
+      i += 4 + largo;
+    }
+    return i === t.length && o['00'] === '01' ? o : null;
+  }
+  // Busca el QR en la foto. Prueba en varios tamaños: según la imagen, en uno se lee y en otro no.
+  async function leerQrDeImagen(archivo) {
+    const jsQR = await cargarLib('jsQR', 'https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js',
+      'sha384-QMNK4cyu9oXkiYq/uZ7lMsBdwx/kWCskXplITSI6qUUsQE0sGt2yDJjAseRv3snh', 'Para cargar el QR necesitás internet (solo esta vez).');
+    const url = URL.createObjectURL(archivo);
+    try {
+      const img = new Image();
+      img.src = url;
+      try { await img.decode(); } catch (e) { throw new Error('No se pudo abrir esa imagen. Probá con una captura de pantalla de tu QR.'); }
+      const lado = Math.max(img.naturalWidth, img.naturalHeight);
+      for (const max of new Set([1000, 1600, Math.min(lado, 3000), 600, 350])) {
+        if (max > lado && max !== 1000) continue;
+        const esc = Math.min(1, max / lado), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * esc)); c.height = Math.max(1, Math.round(img.naturalHeight * esc));
+        const x = c.getContext('2d', { willReadFrequently: true });
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); // (por si la imagen tiene fondo transparente)
+        x.drawImage(img, 0, 0, c.width, c.height);
+        const r = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+        if (r && r.binaryData && r.binaryData.length) return r.binaryData;
+      }
+    } finally { URL.revokeObjectURL(url); }
+    throw new Error('No encontramos un QR en esa imagen. Probá con una captura donde se vea entero y nítido.');
+  }
+  async function qrDesdeImagen(archivo) {
+    const bytes = await leerQrDeImagen(archivo);
+    const t = bytes.map(b => String.fromCharCode(b)).join(''); // un carácter por byte, así se vuelve a armar idéntico
+    if (/[#&]k=[0-9A-Z]{20}/i.test(t) || t.toLowerCase().includes('tiky-co.github.io')) throw new Error('Ese es un QR de Tiky, no uno para cobrar. Subí el de tu app de cobros.');
+    const ficha = leerFichaQr(t);
+    if (ficha && ficha['54']) throw new Error('Ese QR ya viene con un monto: sirve para un solo cobro. Subí tu QR fijo, donde el cliente pone el monto.');
+    const deMP = /^https?:\/\/([\w-]+\.)*(mercadopago\.com(\.ar)?|mercadolibre\.com(\.ar)?|mpago\.la|mpago\.li)(\/|$)/i.test(t);
+    if (!ficha && !deMP && !confirm('Ese QR no parece uno para cobrar. ¿Usarlo igual?')) return null;
+    let nombre = '';
+    if (ficha && ficha['59']) try { nombre = new TextDecoder().decode(Uint8Array.from(ficha['59'], c => c.charCodeAt(0))).trim(); } catch (e) {}
+    return armarQr(t, { nombre, link: leerLinkMP(t) });
+  }
+  async function armarQr(texto, datos) {
+    const qrcode = await cargarQr();
+    const q = qrcode(0, 'M'); q.addData(texto); q.make();
+    const n = q.getModuleCount(), b = new Uint8Array(Math.ceil(n * n / 8));
+    for (let i = 0; i < n * n; i++) if (q.isDark(Math.floor(i / n), i % n)) b[i >> 3] |= 128 >> (i & 7);
+    return limpiarQr(Object.assign({ n, m: aB64(b) }, datos));
+  }
+  // Del texto pegado (puede venir con un mensaje alrededor) saca el nombre del link. El QR se arma siempre con la
+  // dirección de Mercado Pago escrita acá, así un link parecido pero trucho no puede colarse.
+  function leerLinkMP(txt) {
+    const r = String(txt).match(/(?:^|[\s"'<(:])(?:https?:\/\/)?(?:www\.)?link\.mercadopago\.com\.ar\/([\w.-]+)(?![^\s\/?#"'<>),;:!])/i);
+    const nombre = r ? r[1].replace(/\.+$/, '') : '';
+    return NOMBRE_LINK.test(nombre) ? nombre : '';
+  }
+  async function qrDesdeLink(txt) {
+    if (!txt) throw new Error('Primero pegá tu link de Mercado Pago en el casillero de arriba.');
+    const link = leerLinkMP(txt);
+    if (link) return armarQr('https://' + LINK_MP + link, { nombre: '', link });
+    if (/mpago\.(la|li)\//i.test(txt)) throw new Error('Ese link es para un solo cobro, con el monto ya puesto. Necesitás el "Link sin monto definido".');
+    throw new Error('Ese no parece tu link de Mercado Pago. Tiene que ser como ' + LINK_MP + 'tunegocio');
+  }
+
+  // En Ajustes: cargar, cambiar o sacar el QR. Recién se guarda al tocar "Guardar".
+  let qrAjustes = null, qrCambiando = false;
+  function pintarQrAjustes() {
+    $('#qrCargado').hidden = !qrAjustes;
+    $('#btnSacarQr').hidden = !qrAjustes;
+    $('#qrOpciones').hidden = !!qrAjustes && !qrCambiando;
+    $('#btnCambiarQr').hidden = !qrAjustes || qrCambiando;
+    $('#btnSubirQr').textContent = 'Subir mi QR';
+    const link = qrAjustes && qrAjustes.link, ver = $('#qrProbarLink');
+    ver.hidden = !link;
+    if (link) ver.href = 'https://' + LINK_MP + link; else ver.removeAttribute('href');
+    $('#qrMini').innerHTML = qrAjustes ? dibujarQr(qrAjustes) : '';
+    $('#qrNombre').textContent = !qrAjustes ? '' : link ? LINK_MP + '\u200b' + link : (qrAjustes.nombre || 'QR cargado ✓');
+    $('#qrDetalle').textContent = !qrAjustes ? '' : link ? 'Abrí tu link y fijate que aparezca tu nombre o el de tu negocio: ahí va la plata.'
+      : qrAjustes.nombre ? 'Fijate que sea tu nombre o el de tu negocio: ahí va la plata.' : 'Probalo con un pago chico para confirmar que la plata te llega a vos.';
+    $('#qrAyuda').textContent = qrAjustes ? 'En cada venta que no sea en efectivo te aparece "Cobrar con QR".'
+      : 'Tu cliente escanea, pone el monto y te paga directo a vos. Cargalo de una de estas dos formas, una sola vez.';
+  }
+  // Mientras se arma o se lee el QR no se puede guardar, para que no quede a mitad de camino. Devuelve si salió bien.
+  async function cargarQrAjustes(boton, espera, hacer) {
+    const err = $('#qrError'), guardar = FA.querySelector('button[type=submit]'), antes = boton.textContent;
+    err.hidden = true; boton.textContent = espera;
+    const botones = [boton, guardar, $('#btnSubirQr'), $('#btnArmarQr')];
+    botones.forEach(x => { x.disabled = true; });
+    let q = null;
+    try { q = await hacer(); }
+    catch (er) { err.textContent = er.message || 'No se pudo cargar el QR.'; err.hidden = false; }
+    botones.forEach(x => { x.disabled = false; });
+    boton.textContent = antes;
+    if (!q) return false;
+    qrAjustes = q; qrCambiando = false; FA.linkMP.value = '';
+    pintarQrAjustes();
+    $('#qrAyuda').innerHTML = '<b>QR listo ✓ Falta tocar Guardar, abajo de todo.</b>';
+    return true;
+  }
+  const armarDesdeLink = () => cargarQrAjustes($('#btnArmarQr'), 'Armando el QR…', () => qrDesdeLink(FA.linkMP.value.trim()));
+  $('#btnArmarQr').addEventListener('click', armarDesdeLink);
+  $('#formAjustes').linkMP.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!$('#btnArmarQr').disabled) armarDesdeLink(); } });
+  $('#btnCambiarQr').addEventListener('click', () => { qrCambiando = true; pintarQrAjustes(); });
+  $('#btnSubirQr').addEventListener('click', () => $('#archivoQr').click());
+  $('#btnSacarQr').addEventListener('click', () => { qrAjustes = null; qrCambiando = false; $('#qrError').hidden = true; pintarQrAjustes(); });
+  $('#archivoQr').addEventListener('change', async e => {
+    const archivo = e.target.files[0];
+    e.target.value = '';
+    if (archivo) await cargarQrAjustes($('#btnSubirQr'), 'Leyendo el QR…', () => qrDesdeImagen(archivo));
+  });
+
+  // La pantalla para mostrarle a la clienta. "alPagar" es lo que pasa al tocar "Ya pagó".
+  let alPagarQr = null, pantallaPrendida = null;
+  function mostrarQrCobro(monto, alPagar) {
+    const q = limpiarQr(S.config.qrCobro);
+    if (!q) return;
+    if (!puedeCargar()) { toast(msgLicencia(), true); return; }
+    alPagarQr = alPagar;
+    $('#cobrarNegocio').textContent = S.config.negocio || '';
+    $('#cobrarMonto').textContent = $('#cobrarMonto2').textContent = fmtMonto(Number(monto));
+    $('#cobrarQr').innerHTML = dibujarQr(q);
+    $('#cobrarComo').textContent = q.link ? 'Escaneá el QR con la cámara' : 'Escaneá el QR';
+    $('#cobrarTitular').textContent = q.nombre ? 'A nombre de ' + q.nombre : q.link ? LINK_MP + q.link : '';
+    $('#cobrarNota').textContent = q.ejemplo ? 'Es un QR de ejemplo: no cobra de verdad.'
+      : esEmpleado() ? 'Antes de marcarlo, mirá que en el comprobante diga el monto justo y la fecha de hoy.'
+      : 'Antes de marcarlo, fijate en tu app de cobros que la plata haya llegado.';
+    $('#dlgCobrarQr').showModal();
+    // Que no se apague la pantalla mientras la clienta escanea (en los celus que lo permiten).
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => {
+      if ($('#dlgCobrarQr').open) pantallaPrendida = w; else w.release();
+    }).catch(() => {});
+  }
+  $('#dlgCobrarQr').addEventListener('close', () => {
+    alPagarQr = null;
+    if (pantallaPrendida) { pantallaPrendida.release().catch(() => {}); pantallaPrendida = null; }
+  });
+  $('#btnQrVolver').addEventListener('click', () => $('#dlgCobrarQr').close());
+  $('#btnQrPagado').addEventListener('click', () => {
+    const hacer = alPagarQr; alPagarQr = null; // (un doble toque no lo marca dos veces)
+    $('#dlgCobrarQr').close();
+    if (hacer) hacer();
+  });
+
+  // En el formulario: el botón aparece si hay QR, no es efectivo y todavía no pagó.
+  function pintarBotonQr() {
+    const m = F.querySelector('input[name=medio]:checked'), si = F.querySelector('input[name=comprobante]:checked');
+    $('#btnQrForm').hidden = !(limpiarQr(S.config.qrCobro) && m && !esEfectivo(m.value) && si && si.value === 'no');
+  }
+  $('#btnQrForm').addEventListener('click', () => {
+    const monto = parseMonto(F.monto.value);
+    if (!(monto > 0)) { mostrarError('Primero poné el monto a cobrar.'); F.monto.focus(); return; }
+    $('#formError').hidden = true;
+    // "Ya pagó": queda marcado que sí y se guarda la venta, sin más toques.
+    mostrarQrCobro(monto, () => { marcarSiNo(true); pintarBotonQr(); F.querySelector('button[type=submit]').click(); });
   });
 
   /* =========================================================
@@ -1773,7 +2219,10 @@
     if (local === 'celu') {
       // Le pide al navegador que no borre estos datos para liberar espacio.
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-      if (LICENCIAS && !S.licencia) { pedirActivacion(); return; }
+      if (LICENCIAS && !S.licencia) {
+        if (esIOS() && !enModoApp()) mostrarInstalarSolo(); else pedirActivacion();
+        return;
+      }
       if ($('#dlgActivar').open) $('#dlgActivar').close();
       verificarLicencia();
       if (!S.config.negocio) abrirAjustes();
@@ -1840,13 +2289,70 @@
       if (!confirm('Vas a cerrar sesión en este aparato: se borran el PIN y la copia guardada acá.\nTus datos siguen seguros en la planilla.'
         + (pend ? `\n\n⚠ Hay ${pend} cambio${pend === 1 ? '' : 's'} sin subir que se van a perder.` : '') + '\n\n¿Seguir?')) return;
     }
+    salirDeEsteAparato();
+    toast('Sesión cerrada en este aparato');
+  });
+  function salirDeEsteAparato() {
     dejarDeEscuchar();
     borrarDelAparato(S.local);
     if (!PRUEBA) LS.del('ultimoLocal');
     S.local = null; S.licencia = null; S.regs = []; S.base = []; S.outbox = [];
     ponerLocalEnDireccion(null);
     mostrarConectar();
-    toast('Sesión cerrada en este aparato');
+  }
+  // El negocio ya no existe (la dueña lo borró, o no aceptó a este empleado): se limpia este celu.
+  // Un empleado borra además su cuenta anónima, que ya no sirve para nada.
+  let avisandoSinNegocio = false;
+  async function quedarSinNegocio() {
+    if (avisandoSinNegocio) return;
+    avisandoSinNegocio = true;
+    const negocio = S.config.negocio || 'ese negocio';
+    const duena = soyDuenaNube(), eraPendiente = !duena && S.nube && S.nube.estado === 'pendiente';
+    dejarDeEscuchar();
+    if (duena) { if (fb) try { await fb.U.signOut(fb.auth); } catch (e) {} }
+    else await borrarCuentaEmpleado();
+    salirDeEsteAparato();
+    avisandoSinNegocio = false;
+    alert(duena ? `${negocio} se borró (desde otro celu). Se cerró la sesión y se borró lo que había en este celu.`
+      : eraPendiente ? `La dueña de ${negocio} no aceptó tu pedido para unirte.\n\nSi es un error, pedile que te invite de nuevo.`
+      : `${negocio} ya no usa Tiky: la dueña borró el negocio.\n\nSe borró todo lo que había en este celu.`);
+  }
+
+  /* ---------- Borrar mi negocio (la dueña, Tiky Equipo) ---------- */
+  const FBN = $('#formBorrarNegocio');
+  $('#btnBorrarNegocio').addEventListener('click', () => {
+    if (!soyDuenaNube()) return;
+    FBN.reset();
+    $('#nombreABorrar').textContent = S.config.negocio || '';
+    $('#borrarNegocioError').hidden = true;
+    $('#dlgAjustes').close();
+    $('#dlgBorrarNegocio').showModal();
+  });
+  $('#btnBorrarNegocioCancelar').addEventListener('click', () => $('#dlgBorrarNegocio').close());
+  FBN.addEventListener('submit', async e => {
+    e.preventDefault();
+    const error = t => { const p = $('#borrarNegocioError'); p.textContent = t; p.hidden = false; };
+    if (!soyDuenaNube()) return;
+    if (!FBN.nombre.value.trim() || claveNombre(FBN.nombre.value) !== claveNombre(S.config.negocio))
+      return error('El nombre no coincide. Escribilo igual que como aparece arriba.');
+    if (!FBN.clave.value) return error('Poné tu contraseña.');
+    if (!navigator.onLine) return error('Para borrar el negocio necesitás internet.');
+    const btn = $('#btnBorrarNegocioOk');
+    btn.disabled = true; btn.textContent = 'Borrando…';
+    $('#borrarNegocioError').hidden = true;
+    borrandoNegocio = true; dejarDeEscuchar();
+    let cuentaBorrada;
+    try { cuentaBorrada = await borrarNegocioNube(FBN.clave.value); }
+    catch (er) {
+      borrandoNegocio = false; btn.disabled = false; btn.textContent = 'Borrar todo';
+      error(er.message); escucharNube();
+      return;
+    }
+    $('#dlgBorrarNegocio').close();
+    salirDeEsteAparato();
+    borrandoNegocio = false; btn.disabled = false; btn.textContent = 'Borrar todo';
+    alert('Listo: tu negocio se borró por completo' + (cuentaBorrada ? ', con tu cuenta.' : '.\n\n(Tu cuenta no se pudo borrar, pero quedó vacía.)')
+      + '\n\nLos celus de tus empleados se desconectan solos la próxima vez que abran Tiky.');
   });
 
   /* ---------- Tiky Equipo en la nube: crear el negocio / entrar / código de recuperación ---------- */
@@ -1857,8 +2363,10 @@
     F.reset(); if (mail) F.mail.value = mail;
     $('#cuentaTitulo').textContent = crear ? 'Crear mi negocio' : 'Entrar a mi negocio';
     $('#cuentaAyuda').textContent = crear
-      ? 'Con tu mail y una contraseña creás el negocio. Después sumás a tus empleados con un QR. Todo se guarda cifrado: nadie más puede ver tus datos, ni Tiky.'
+      ? 'Con tu mail, una contraseña y tu código creás el negocio. Después sumás a tus empleados con un QR. Lo que cargan se guarda cifrado: nadie de Tiky puede leerlo.'
       : 'Entrá con el mail y la contraseña con los que creaste tu negocio.';
+    // iPhone desde Safari: conviene hacerlo desde la app instalada (Safari y el ícono guardan por separado).
+    if (esIOS() && !enModoApp()) $('#cuentaAyuda').textContent += ' En iPhone: primero agregá Tiky a la pantalla de inicio (Compartir → Agregar a inicio) y hacé esto desde el ícono.';
     // Con licencias, el nombre del negocio viene con el código (como en Tiky Solo).
     $('#filaNegocio').hidden = !crear || !!LICENCIAS;
     $('#filaCodigoAct').hidden = !crear || !LICENCIAS;
@@ -1915,15 +2423,36 @@
     } catch (er) { fallo(er.message); }
   });
 
+  // Después de mandar el mail, el botón espera 1 minuto antes de poder mandar otro (así no llegan 6 mails).
+  let mailClaveHasta = 0, relojMailClave = null;
+  function pintarBotonOlvide() {
+    const b = $('#btnOlvideClave'), falta = Math.ceil((mailClaveHasta - Date.now()) / 1000);
+    if (falta > 0) { b.disabled = true; b.textContent = `Mail enviado ✓ (podés pedir otro en ${falta} s)`; return; }
+    clearInterval(relojMailClave); relojMailClave = null;
+    b.disabled = false; b.textContent = 'Me olvidé la contraseña';
+  }
+  function mostrarMailEnviado(mail) {
+    $('#mailEnviadoA').textContent = mail;
+    $('#dlgMailEnviado').showModal();
+  }
   $('#btnOlvideClave').addEventListener('click', async () => {
+    const b = $('#btnOlvideClave');
+    if (b.disabled) return;
     const mail = $('#formCuenta').mail.value.trim(), err = $('#cuentaError');
     if (!/^\S+@\S+\.\S+$/.test(mail)) { err.textContent = 'Escribí tu mail arriba y tocá de nuevo "Me olvidé la contraseña".'; err.hidden = false; return; }
+    b.disabled = true; b.textContent = 'Mandando el mail…';
     try {
       const { U, auth } = await cargarFirebase();
       await conTiempo(U.sendPasswordResetEmail(auth, mail));
       err.hidden = true;
-      toast('Te mandamos un mail para cambiar la contraseña. Fijate también en "spam".');
-    } catch (er) { err.textContent = msgCuenta(er); err.hidden = false; }
+      mailClaveHasta = Date.now() + 60000;
+      pintarBotonOlvide();
+      relojMailClave = relojMailClave || setInterval(pintarBotonOlvide, 1000);
+      mostrarMailEnviado(mail);
+    } catch (er) {
+      err.textContent = msgCuenta(er); err.hidden = false;
+      b.disabled = false; b.textContent = 'Me olvidé la contraseña';
+    }
   });
 
   // Muestra el código (al crear el negocio hay que confirmar que se guardó) o lo pide (celu nuevo).
@@ -2024,33 +2553,46 @@
     sincronizar().then(pintarMiembros); // trae lo último (por si alguien acaba de pedir unirse)
   }
   function pintarMiembros() {
-    const ms = (S.nube && S.nube.miembros || []).filter(m => m.rol === 'empleado');
-    const orden = { pendiente: 0, activo: 1, baja: 2 };
-    ms.sort((a, b) => orden[a.estado] - orden[b.estado] || a.nombre.localeCompare(b.nombre));
+    // Los "borrados" (archivados) no se muestran, pero sus ventas siguen siendo parte del negocio.
+    // (Abajo hay un link para verlos, por si alguno vuelve a trabajar.)
+    const todos = (S.nube && S.nube.miembros || []).filter(m => m.rol === 'empleado');
+    const archivados = todos.filter(m => m.estado === 'archivado');
+    const ms = todos.filter(m => m.estado !== 'archivado' || verArchivados);
+    const orden = { pendiente: 0, activo: 1, baja: 2, archivado: 3 };
+    ms.sort((a, b) => (orden[a.estado] ?? 9) - (orden[b.estado] ?? 9) || a.nombre.localeCompare(b.nombre));
     const fila = m => {
-      const txt = { pendiente: 'Quiere unirse', activo: 'En el equipo', baja: 'Dado de baja' }[m.estado] || m.estado;
+      const txt = { pendiente: 'Quiere unirse', activo: 'En el equipo', baja: 'Dado de baja', archivado: 'Borrado de la lista' }[m.estado] || m.estado;
+      if (m.estado === 'archivado') {
+        return `<div class="miembro archivado"><span class="quien-es"><b>${esc(m.nombre)}</b><small>${txt}</small></span>`
+          + `<button type="button" class="sec" data-m="${esc(m.uid)}" data-a="activo">Volver a sumar</button></div>`;
+      }
       const botones = m.estado === 'pendiente'
         ? `<button type="button" class="pri" data-m="${esc(m.uid)}" data-a="activo">Aceptar</button><button type="button" class="sec" data-m="${esc(m.uid)}" data-a="rechazar">✕</button>`
         : m.estado === 'activo' ? `<button type="button" class="sec" data-m="${esc(m.uid)}" data-a="sueldo">💲</button><button type="button" class="sec" data-m="${esc(m.uid)}" data-a="baja">Dar de baja</button>`
-        : `<button type="button" class="sec" data-m="${esc(m.uid)}" data-a="activo">Volver a sumar</button>`;
+        : `<button type="button" class="sec" data-m="${esc(m.uid)}" data-a="activo">Volver a sumar</button><button type="button" class="sec" data-m="${esc(m.uid)}" data-a="archivado" title="Sacar de la lista">🗑</button>`;
       const cobra = m.estado === 'activo' ? ' · ' + comoCobra(sueldoDe(m.uid)) : '';
       return `<div class="miembro ${esc(m.estado)}"><span class="quien-es"><b>${esc(m.nombre)}</b><small>${txt}${esc(cobra)}</small></span>${botones}</div>`;
     };
-    $('#miembrosLista').innerHTML = ms.length ? ms.map(fila).join('')
-      : '<p class="ayuda" style="margin:0 0 14px">Todavía no sumaste a nadie. Tocá "Sumar empleado" y que escaneen el QR con su celu.</p>';
+    $('#miembrosLista').innerHTML = (ms.length ? ms.map(fila).join('')
+      : '<p class="ayuda" style="margin:0 0 14px">Todavía no sumaste a nadie. Tocá "Sumar empleado" y que escaneen el QR con su celu.</p>')
+      + (archivados.length ? `<p style="text-align:center;margin:0 0 10px"><button type="button" class="link" data-ver-archivados>${verArchivados ? 'Ocultar los que borraste' : `Ver los que borraste (${archivados.length})`}</button></p>` : '');
   }
+  let verArchivados = false;
   $('#miembrosLista').addEventListener('click', async e => {
+    if (e.target.closest('[data-ver-archivados]')) { verArchivados = !verArchivados; pintarMiembros(); return; }
     const b = e.target.closest('[data-m]'); if (!b) return;
     const m = (S.nube.miembros || []).find(x => x.uid === b.dataset.m), a = b.dataset.a;
     if (!m) return;
     if (a === 'sueldo') { abrirSueldo(m); return; }
     if (a === 'baja' && !confirm(`¿Dar de baja a ${m.nombre}? Deja de poder cargar y de ver sus ventas. Lo que ya cargó queda guardado.`)) return;
     if (a === 'rechazar' && !confirm(`¿Rechazar a ${m.nombre}?`)) return;
+    if (a === 'archivado' && !confirm(`¿Sacar a ${m.nombre} de la lista?\n\nLo que vendió sigue en tus ventas, en el Excel y en el PDF.`)) return;
     if (!navigator.onLine) { toast('Para esto necesitás internet.', true); return; }
     b.disabled = true;
     try {
       await cambiarMiembro(m.uid, a);
-      toast(a === 'activo' ? `✓ ${m.nombre} ya está en tu equipo` : a === 'baja' ? `${m.nombre} quedó dado de baja` : 'Listo');
+      toast(a === 'activo' ? `✓ ${m.nombre} ya está en tu equipo` : a === 'baja' ? `${m.nombre} quedó dado de baja`
+        : a === 'archivado' ? `${m.nombre} salió de la lista` : 'Listo');
       await sincronizar(); pintarMiembros(); render();
     } catch (er) { b.disabled = false; const p = $('#miembrosError'); p.textContent = er.message; p.hidden = false; }
   });
@@ -2090,22 +2632,22 @@
   });
   $('#btnMiembrosCerrar').addEventListener('click', () => $('#dlgMiembros').close());
 
-  // QR: la librería (qrcode-generator) se baja recién al usarla y se verifica con su "huella" (integrity):
-  // si alguien la modificara en internet, el navegador no la ejecuta.
-  let cargaQr = null;
-  function cargarQr() {
-    if (window.qrcode) return Promise.resolve(window.qrcode);
-    if (!cargaQr) cargaQr = new Promise((ok, no) => {
+  // Las librerías de QR se bajan recién al usarlas y se verifican con su "huella" (integrity):
+  // si alguien las modificara en internet, el navegador no las ejecuta.
+  const cargasLib = {};
+  function cargarLib(nombre, src, huella, msgError) {
+    if (window[nombre]) return Promise.resolve(window[nombre]);
+    if (!cargasLib[nombre]) cargasLib[nombre] = new Promise((ok, no) => {
       const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
-      s.integrity = 'sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1';
-      s.crossOrigin = 'anonymous';
-      s.onload = () => ok(window.qrcode);
-      s.onerror = () => { cargaQr = null; no(new Error('No se pudo armar el QR (¿hay internet?). Mandale el link por WhatsApp.')); };
+      s.src = src; s.integrity = huella; s.crossOrigin = 'anonymous';
+      s.onload = () => ok(window[nombre]);
+      s.onerror = () => { delete cargasLib[nombre]; s.remove(); no(new Error(msgError)); };
       document.head.appendChild(s);
     });
-    return cargaQr;
+    return cargasLib[nombre];
   }
+  const cargarQr = () => cargarLib('qrcode', 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
+    'sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1', 'No se pudo armar el QR (¿hay internet?).');
   $('#btnSumarEmpleado').addEventListener('click', async () => {
     $('#btnSumarEmpleado').hidden = true; $('#invitacion').hidden = false;
     $('#qr').innerHTML = '<p class="ayuda" style="margin:0">Armando el QR…</p>';
@@ -2113,7 +2655,7 @@
       const qrcode = await cargarQr();
       const q = qrcode(0, 'M'); q.addData(linkInvitacion()); q.make();
       $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-    } catch (er) { $('#qr').innerHTML = `<p class="ayuda" style="margin:0;color:#7a1e1e">${esc(er.message)}</p>`; }
+    } catch (er) { $('#qr').innerHTML = `<p class="ayuda" style="margin:0;color:#7a1e1e">${esc(er.message)} Mandale el link por WhatsApp.</p>`; }
   });
   $('#btnMandarInvitacion').addEventListener('click', async () => {
     const texto = `Sumate al equipo de ${S.config.negocio || 'mi negocio'} en Tiky: abrí este link en tu celu y poné tu nombre. (Es solo para vos, no lo reenvíes.)`;
@@ -2152,12 +2694,28 @@
   });
 
   // iPhone desde Safari: primero instalar la app y unirse desde ahí (si no, la app instalada arranca vacía).
-  let invitacionPendiente = null;
+  let invitacionPendiente = null, pasosInvitacion = null;
   function mostrarInstalarPrimero(inv) {
     invitacionPendiente = inv;
     // Que el ícono nuevo abra la pantalla de inicio (no la de entrar como dueña).
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (pasosInvitacion) $('#pasosInstalar').innerHTML = pasosInvitacion;
+    $('#btnCopiarInvitacion').hidden = false;
+    $('#btnUnirseEnSafari').textContent = 'Prefiero usarla desde Safari';
     $('#instalarTitulo').textContent = inv.nombre ? `Unirte a ${inv.nombre}` : 'Antes de unirte';
+    $('#dlgInstalarPrimero').showModal();
+  }
+  // Tiky Solo en iPhone desde Safari: si se activa en Safari y después se instala el ícono, son
+  // "dos aparatos" y el código se traba en uno de los dos. Por eso: primero instalar, después activar.
+  function mostrarInstalarSolo() {
+    invitacionPendiente = null;
+    pasosInvitacion = pasosInvitacion || $('#pasosInstalar').innerHTML;
+    $('#instalarTitulo').textContent = 'Antes de activar';
+    $('#pasosInstalar').innerHTML = '<li>Abajo en Safari tocá <b>Compartir</b> (el cuadrado con la flecha ↑) → <b>Agregar a inicio</b>.</li>'
+      + '<li>Abrí <b>Tiky</b> desde el ícono nuevo.</li><li>Poné tu código de activación <b>ahí</b>.</li>'
+      + '<li>De ahora en más, usala siempre desde el ícono (no desde Safari).</li>';
+    $('#btnCopiarInvitacion').hidden = true;
+    $('#btnUnirseEnSafari').textContent = 'Prefiero usarla desde Safari';
     $('#dlgInstalarPrimero').showModal();
   }
   $('#btnCopiarInvitacion').addEventListener('click', async () => {
@@ -2165,7 +2723,10 @@
     try { await navigator.clipboard.writeText(link); toast('Invitación copiada ✓ Ahora agregá Tiky a inicio'); }
     catch (e) { prompt('Copiá tu invitación:', link); }
   });
-  $('#btnUnirseEnSafari').addEventListener('click', () => { $('#dlgInstalarPrimero').close(); mostrarUnirse(invitacionPendiente); });
+  $('#btnUnirseEnSafari').addEventListener('click', () => {
+    $('#dlgInstalarPrimero').close();
+    if (invitacionPendiente) mostrarUnirse(invitacionPendiente); else pedirActivacion();
+  });
   $('#formUnirse').addEventListener('submit', async e => {
     e.preventDefault();
     const nombre = e.target.nombre.value.trim().slice(0, 40), err = $('#unirseError'), b = $('#btnUnirseOk');
@@ -2441,7 +3002,7 @@
       const b = String.fromCharCode(c);
       out += (b === '(' || b === ')' || b === '\\') ? '\\' + b : b;
     }
-    return out.replace(/ {2,}/g, ' '); // si se omitió un emoji, que no quede un espacio doble
+    return out.replace(/ {2,}/g, ' ').replace(/^ +/, ''); // si se omitió un emoji, que no quede un espacio de más
   }
 
   // equipo: null (local sin equipo) o { conFijo } → agrega "Atendió" a la tabla y el resumen por persona.
@@ -2684,6 +3245,12 @@
     const resto = esNube()
       ? 'Vos y tu equipo pueden ver los datos y bajar el Excel. Para seguir cargando, hablá con quien te vendió Tiky.'
       : 'Podés ver tus datos, bajar el Excel y guardar copia. Para seguir cargando, hablá con quien te vendió Tiky.';
+    // El caso más común en la práctica: el código se activó en otro lado (en iPhone, Safari y la app
+    // instalada cuentan como dos aparatos) o se liberó. Se explica claro y cómo volver.
+    if (S.licencia.estado !== 'activo' && /otro aparato/.test(S.licencia.motivo || '') && !esNube()) {
+      return 'Tu código está activado en otro aparato (o lo liberaron). Ojo: en iPhone, Safari y la app instalada cuentan como aparatos distintos: usá siempre el mismo. '
+        + 'Para volver a cargar acá, pedile a quien te vendió Tiky que libere el código y tocá "Ingresar otro código" (ya viene escrito). Tus datos no se pierden.';
+    }
     if (S.licencia.estado !== 'activo') return `${esNube() ? 'Tu negocio' : 'Este aparato'} ya no tiene la licencia activa (${S.licencia.motivo || 'revisala'}). ${resto}`;
     return `Tu licencia venció el ${fmtDia(S.licencia.vence)}. ${resto}`;
   }
@@ -2713,6 +3280,8 @@
   function pedirActivacion() {
     const d = $('#dlgActivar'); if (d.open) return;
     $('#formActivar').reset(); $('#activarError').hidden = true;
+    // Si ya tenía un código (trabado), viene escrito: muchas veces es el mismo, recién liberado.
+    if (S.licencia && S.licencia.codigo) $('#formActivar').codigo.value = S.licencia.codigo;
     // Si ya tenía una licencia (trabada), puede cancelar y seguir viendo sus datos.
     $('#btnActivarSalir').textContent = S.licencia ? 'Cancelar' : 'Volver';
     d.showModal();
@@ -2743,7 +3312,8 @@
       toast('¡Tiky activada! ✓');
       abrirAjustes();
     } catch (er) {
-      err.textContent = er.red ? 'No hay conexión. Para activar necesitás internet (solo esta vez).' : er.message;
+      err.textContent = er.red ? 'No hay conexión. Para activar necesitás internet (solo esta vez).'
+        : er.message + (/otro aparato/.test(er.message) && esIOS() ? ' (En iPhone, Safari y la app del ícono cuentan como aparatos distintos.)' : '');
       err.hidden = false;
     } finally { b.disabled = false; b.textContent = 'Activar'; }
   });
@@ -2803,9 +3373,11 @@
     $('#filaTuNombre').hidden = !soyDuenaNube();
     FA.tuNombre.value = S.config.dueno || '';
     $('#filaTotales').hidden = !soyDuenaNube();
+    $('#btnBorrarNegocio').hidden = !soyDuenaNube();
     FA.totalesEmpleados.checked = !!S.config.totalesEmpleados;
     FA.querySelector('.ayuda').textContent = esNube() ? 'Se guardan cifrados y los usan todos los celus de tu negocio.' : 'Se guardan solo en este celu.';
     $('#ajustesError').hidden = true;
+    qrAjustes = limpiarQr(S.config.qrCobro); qrCambiando = false; FA.linkMP.value = ''; $('#qrError').hidden = true; pintarQrAjustes();
     $('#dlgAjustes').showModal();
   }
   FA.addEventListener('submit', async e => {
@@ -2815,12 +3387,15 @@
     if (!negocio) return error('Poné el nombre del negocio.');
     const nuevoPin = FA.pinApp.value.trim();
     if (nuevoPin && !FA.sacarPin.checked && !/^\d{4,8}$/.test(nuevoPin)) return error('El PIN tiene que tener entre 4 y 8 números.');
+    // Pegó el link y tocó Guardar sin "Armar mi QR": se arma ahora. Si el link está mal, no se guarda nada.
+    if (FA.linkMP.value.trim() && !$('#qrOpciones').hidden && !await armarDesdeLink()) { $('#qrError').scrollIntoView({ block: 'center' }); return; }
     const medios = FA.medios.value.split(',').map(s => s.trim().slice(0, 100)).filter(Boolean);
     S.config = Object.assign({}, S.config, {
       negocio,
       medios: medios.length ? medios : MEDIOS_DEF,
       moneda: FA.moneda.value.trim().slice(0, 5) || '$',
       persona: FA.persona.value.trim().slice(0, 40) || 'Clienta',
+      qrCobro: qrAjustes,
     });
     if (soyDuenaNube()) {
       S.config.dueno = FA.tuNombre.value.trim().slice(0, 40);
@@ -2834,6 +3409,11 @@
       msg = '🔒 PIN guardado: desde ahora la app lo pide al abrirse';
     }
     $('#dlgAjustes').close();
+    if (S.local === 'demo') { // (solo se llega acá en la página de prueba)
+      const { medios, moneda, persona, qrCobro } = S.config;
+      ajustesPrueba = { negocio, medios, moneda, persona, qrCobro };
+      LS.set('prueba:ajustes', ajustesPrueba); render(); toast(msg); return;
+    }
     if (esNube()) { cambio({ t: 'config' }); toast(msg); return; } // se sube (cifrado) para todos los celus del negocio
     guardarEnCelu(); render(); pintarEstado();
     toast(msg);
@@ -2891,6 +3471,7 @@
     else if (ocultaDesde && Date.now() - ocultaDesde > BLOQUEO_TRAS) bloquear();
   });
   $('#btnAjustes').addEventListener('click', abrirAjustes);
+  $('#btnAjustesPrueba').addEventListener('click', abrirAjustes);
   $('#btnAjustesCancelar').addEventListener('click', () => $('#dlgAjustes').close());
 
   // La copia es un Excel normal (se puede abrir y mirar) que además lleva adentro todo lo
@@ -2977,6 +3558,7 @@
       medios: Array.isArray(c.medios) && c.medios.length ? c.medios.map(m => String(m).slice(0, 100)) : MEDIOS_DEF,
       moneda: String(c.moneda || '$').slice(0, 5),
       persona: String(c.persona || 'Clienta').slice(0, 40),
+      qrCobro: limpiarQr(c.qrCobro),
     };
     if (S.licencia) S.config.negocio = S.licencia.negocio; // el nombre de la licencia no se pisa con el de la copia
     S.base = regs; S.outbox = []; S.ultimaCopia = Date.now();
@@ -3032,20 +3614,27 @@
   $('#btnCancelar').addEventListener('click', () => $('#dlg').close());
   $('#btnNueva').addEventListener('click', () => abrirForm(null));
   $('#btnActualizar').addEventListener('click', sincronizar);
-  $('#buscar').addEventListener('input', e => { S.q = e.target.value.trim(); render(); });
+  $('#buscar').addEventListener('input', e => { S.q = e.target.value.trim(); cuantosVer = DE_A; render(); });
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
     if (S.filtro === b.dataset.filtro) return;
     const orden = ['hoy', 'espera', 'todos'];
     $('#lista').dataset.dir = orden.indexOf(b.dataset.filtro) > orden.indexOf(S.filtro) ? 'der' : 'izq';
-    S.filtro = b.dataset.filtro; animarTodo = true; vibrar(8); render();
+    S.filtro = b.dataset.filtro; cuantosVer = DE_A; animarTodo = true; vibrar(8); render();
     setTimeout(() => { delete $('#lista').dataset.dir; }, 700);
   }));
   // Al bajar, la barra de arriba toma una sombrita (se nota que queda fija).
   addEventListener('scroll', () => $('header').classList.toggle('con-sombra', scrollY > 4), { passive: true });
   $('#lista').addEventListener('click', e => {
+    if (e.target.closest('[data-mas]')) { cuantosVer += DE_A; render(); return; } // "Mostrar más"
+    const ir = e.target.closest('[data-ir]');
+    if (ir) { document.querySelector(`.tab[data-filtro="${ir.dataset.ir}"]`).click(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const id = b.closest('.item').dataset.id;
     if (b.dataset.act === 'editar') abrirForm(S.regs.find(r => r.id === id));
+    else if (b.dataset.act === 'cobrar-qr') {
+      const r = S.regs.find(x => x.id === id);
+      if (r) mostrarQrCobro(r.monto, () => { const a = S.regs.find(x => x.id === id); if (a && !a.comprobante) alternarComprobante(id); });
+    }
     else alternarComprobante(id);
   });
 
@@ -3117,6 +3706,7 @@
       // Solo a quien ya la usaba (a alguien que recién la instala no le decimos "se actualizó").
       if (vista && NOVEDADES) {
         el.innerHTML = '✨ <b>Tiky se actualizó a la versión ' + esc(VERSION) + '</b><br>' + esc(NOVEDADES)
+          + (NOVEDADES_LEGALES ? '<br><a href="terminos.html" target="_blank" rel="noopener">Ver Términos</a> · <a href="privacidad.html" target="_blank" rel="noopener">Ver Privacidad</a>' : '')
           + '<div class="botones"><button type="button" data-act="cerrar-aviso">Entendido</button></div>';
         el.hidden = false; return;
       }
