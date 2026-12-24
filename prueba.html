@@ -99,10 +99,11 @@
   .bloque-pin { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
   .bloque-pin .ayuda { margin: 0 0 10px; font-size: 13px; }
   .bloque-qr, .bloque-serv { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+  .nota-todos { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
   .bloque-serv .ayuda { margin: 0 0 10px; font-size: 13px; }
   .servicio { display: grid; grid-template-columns: minmax(0, 1fr) 104px 40px; gap: 6px; padding: 0 0 10px; margin-bottom: 10px; border-bottom: 1px dashed var(--line); }
   .servicio [data-s=nombre] { grid-column: 1 / -1; }
-  .servicio input, .servicio select { margin: 0; }
+  .servicio [data-s] { margin: 0; }
   .servicio .quitar { border: 0; background: none; color: var(--danger); font-size: 18px; padding: 0; }
   /* Turnos */
   .dia-turnos { margin: 18px 0 8px; font-size: 15px; }
@@ -113,7 +114,8 @@
   .acciones-turno.tres { grid-template-columns: 1fr 1fr 1fr; }
   .acciones-turno > * { display: block; width: 100%; margin: 0; padding: 10px 4px; border-radius: 10px; font: inherit; font-size: 14px;
     font-weight: 700; text-align: center; text-decoration: none; }
-  .acciones-turno > .badge { text-align: center; }
+  .acciones-turno { align-items: stretch; }
+  .acciones-turno > .badge { margin: 0; text-align: center; border: 1px solid transparent; font-weight: 700; }
   .estado-turno { margin: 8px 0 0; font-size: 14px; font-weight: 700; }
   .estado-turno.ok { color: var(--ok); }
   .estado-turno.no { color: var(--danger); }
@@ -253,6 +255,13 @@
 
   dialog { border: 0; padding: 0; width: 100%; max-width: min(520px, 100%); max-height: 94vh;
     margin: auto auto 0; border-radius: 20px 20px 0 0; background: var(--card); color: var(--ink); }
+  /* En iPhone "vh" cuenta también lo que tapa la barra de Safari: con "dvh" la ventana nunca se corta arriba. */
+  @supports (height: 1dvh) { dialog { max-height: 94dvh; } .conectar { min-height: 100dvh; } }
+  dialog { overscroll-behavior: contain; }
+  dialog.cerrando { pointer-events: none; } /* un doble toque en "Guardar" no guarda dos veces */
+  /* Teclado abierto: la ventana se apoya arriba del teclado y se achica a lo que se ve (ver "Teclado" en el código). */
+  html.teclado dialog[open] { top: calc(var(--vv-arriba) + var(--vv-alto)); bottom: auto; translate: 0 -100%; max-height: calc(var(--vv-alto) - 8px); }
+  html.teclado dialog[open] form { padding-bottom: 16px; }
   dialog::backdrop { background: rgba(20, 10, 15, .45); }
   @media (min-width: 600px) { dialog { margin: auto; border-radius: 20px; } }
   /* Cartel en el medio de la pantalla (por ej. "Revisá tu correo") */
@@ -367,9 +376,12 @@
 
   /* Pestañas Hoy / En espera / Todos: una píldora que se desliza a la elegida. */
   .tabs { position: relative; gap: 0; padding: 3px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; }
-  .tabs::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n, 3));
-    border-radius: 999px; background: var(--ink); transform: translateX(calc(var(--t, 0) * 100%));
-    transition: transform .38s var(--suave); }
+  .tabs::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 0; width: var(--ancho, 0px);
+    border-radius: 999px; background: var(--ink); transform: translateX(var(--x, 0px));
+    transition: transform .38s var(--suave), width .38s var(--suave); }
+  .tabs .tab { flex: 1 1 auto; white-space: nowrap; }
+  /* Pantallas bajas (iPhone con Safari): al bajar, lo de arriba se va y quedan fijas solo las pestañas y el buscador. */
+  @media (max-height: 760px) { header { top: calc(8px + env(safe-area-inset-top) - var(--subir, 0px)); } }
   .tab, .tab[aria-pressed="true"] { position: relative; z-index: 1; background: transparent; border-color: transparent; transition: color .3s; }
   .tab[aria-pressed="true"] { color: var(--bg); }
   /* Cuántos hay en espera: una burbuja roja al lado, como las notificaciones. */
@@ -622,7 +634,7 @@
     <label class="tilde-check" id="filaTotales" hidden style="margin-bottom:14px"><input type="checkbox" name="totalesEmpleados"> Mostrarle a cada empleado el total de lo que cobró</label>
     <label>Medios de pago (separados por coma)<input name="medios" autocomplete="off"></label>
     <div class="dos">
-      <label>Cómo llamás a tus clientes<input name="persona" placeholder="Clienta" autocomplete="off"></label>
+      <label>Cómo le decís a cada uno<input name="persona" placeholder="Ej: Cliente" autocomplete="off"></label>
       <label>Moneda<input name="moneda" placeholder="$" autocomplete="off"></label>
     </div>
     <fieldset class="bloque-serv" id="bloqueServicios" hidden>
@@ -961,6 +973,40 @@
   // La animación de entrada se saca sola. Después, la app ya no espera al logo.
   setTimeout(() => { const i = $('#intro'); if (i) i.remove(); document.body.classList.remove('con-intro'); }, 1500);
 
+  // Teclado: en iPhone (y en Android) tapa la parte de abajo de la pantalla sin avisarle a la página.
+  // Acá se mide cuánto queda a la vista, la ventana se acomoda ahí y el casillero que se escribe queda visible.
+  (function () {
+    const vv = window.visualViewport, raiz = document.documentElement;
+    if (!vv) return;
+    const mostrarCasillero = () => {
+      const el = document.activeElement, d = el && el.closest && el.closest('dialog[open]');
+      if (!d || !/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+      const c = el.getBoundingClientRect(), v = d.getBoundingClientRect();
+      if (c.top < v.top + 40 || c.bottom > v.bottom - 24) d.scrollTop += c.top - v.top - (v.height - c.height) / 2;
+    };
+    let pedido = 0;
+    const medir = () => {
+      pedido = 0;
+      const abierto = vv.scale < 1.05 && raiz.clientHeight - vv.height > 120;
+      const cambio = abierto !== raiz.classList.contains('teclado');
+      raiz.classList.toggle('teclado', abierto);
+      if (!abierto) return;
+      raiz.style.setProperty('--vv-arriba', vv.offsetTop + 'px');
+      const alto = vv.height + 'px', otroAlto = raiz.style.getPropertyValue('--vv-alto') !== alto;
+      raiz.style.setProperty('--vv-alto', alto);
+      if (cambio || otroAlto) mostrarCasillero();
+    };
+    const pedir = () => { if (!pedido) pedido = requestAnimationFrame(medir); };
+    vv.addEventListener('resize', pedir);
+    vv.addEventListener('scroll', pedir);
+    document.addEventListener('focusin', () => { if (raiz.classList.contains('teclado')) setTimeout(mostrarCasillero, 60); });
+  })();
+  // Mientras una ventana se está cerrando, no se vuelve a guardar (doble toque o Enter dos veces).
+  document.addEventListener('submit', e => {
+    const d = e.target.closest('dialog');
+    if (d && d._cerrando) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+
   // Los menús (dialog) bajan antes de cerrarse, en vez de desaparecer de golpe.
   (function () {
     const cerrar = HTMLDialogElement.prototype.close, abrir = HTMLDialogElement.prototype.showModal;
@@ -1172,7 +1218,7 @@
   });
   // Solo en la página de prueba: los ajustes que se cambian en la demo (por ej. un QR para cobrar) quedan en este celu.
   let ajustesPrueba = PRUEBA ? LS.get('prueba:ajustes', null) : null;
-  // Turnos de ejemplo (en el demo, "Recordar" abre WhatsApp sin número: no le escribe a nadie de verdad).
+  // Turnos de ejemplo: su número es inventado (ceros) y "Recordar" no le escribe a nadie. En los que anotás vos, sí anda.
   let turnosDemo = null;
   function datosTurnosDemo() {
     const h = new Date(), dia = n => isoDe(new Date(h.getFullYear(), h.getMonth(), h.getDate() + n));
@@ -1775,9 +1821,15 @@
     const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`;
   }
   // Cómo se llama a la persona según el rubro (Config de la planilla): Clienta → Clientas, Paciente → Pacientes…
+  // Si lo escribieron en plural ("Clientes"), se pasa a singular: si no, quedaba "Clienteses".
+  function singular(x) {
+    x = String(x || '').trim();
+    if (/(or|al|on|ar|ed)es$/i.test(x)) return x.slice(0, -2); // Señores, Comensales, Huéspedes
+    return x.length > 3 && /[aeiouáéíóú]s$/i.test(x) ? x.slice(0, -1) : x;
+  }
   function palabras() {
-    const s = String(S.config.persona || 'Clienta').trim() || 'Clienta';
-    const p = /[aeiouáéíóú]$/i.test(s) ? s + 's' : s + 'es';
+    const base = singular(S.config.persona) || 'Clienta', s = base.charAt(0).toUpperCase() + base.slice(1);
+    const p = /[aeiouáéíóú]$/i.test(s) ? s + 's' : /z$/i.test(s) ? s.slice(0, -1) + 'ces' : s + 'es';
     return { s, p, sl: s.toLowerCase(), pl: p.toLowerCase() };
   }
   const nuevoId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
@@ -1830,7 +1882,7 @@
     if (S.estado === 'subiendo') { txt = n ? `Subiendo ${n} cambio${n > 1 ? 's' : ''}…` : 'Actualizando…'; cls = 'sync'; }
     else if (S.estado === 'offline') { txt = S.errorMsg + (n ? sinSubir : ' · usando lo guardado'); cls = 'off'; }
     else if (S.estado === 'error') { txt = S.errorMsg + sinSubir; cls = 'off'; }
-    else if (S.estado === 'ok') { txt = n ? `${n} sin subir` : esNube() ? 'Todo guardado y cifrado 🔒' : 'Todo guardado en la planilla'; cls = n ? 'off' : 'ok'; }
+    else if (S.estado === 'ok') { txt = n ? `${n} sin subir` : esNube() ? 'Todo guardado y cifrado 🔒' : S.local === 'demo' ? 'Demo: datos de ejemplo' : 'Todo guardado en la planilla'; cls = n ? 'off' : 'ok'; }
     else { txt = n ? `${n} sin subir` : ''; cls = n ? 'off' : ''; }
     const el = $('#estado'); el.textContent = txt; el.className = 'estado ' + cls; el.hidden = !txt;
     $('#btnActualizar').classList.toggle('girando', S.estado === 'subiendo');
@@ -1844,13 +1896,20 @@
 
   // Pinta la pantalla y después le pone el movimiento (lo nuevo entra, lo que cambió late).
   function render() { pintar(); efectos(); }
+  // La píldora oscura se pone justo detrás de la pestaña elegida (cada una mide lo que ocupa su texto).
+  function ubicarPildora() {
+    const tabs = $('.tabs'), t = tabs.querySelector('.tab[aria-pressed="true"]');
+    if (!t || !t.offsetWidth) return;
+    tabs.style.setProperty('--x', t.offsetLeft + 'px'); tabs.style.setProperty('--ancho', t.offsetWidth + 'px');
+    $('header').style.setProperty('--subir', tabs.offsetTop + 'px');
+  }
+  if (window.ResizeObserver) { const o = new ResizeObserver(() => ubicarPildora()); o.observe($('.tabs')); o.observe($('header')); }
   const ordenTabs = () => tieneTurnos() ? ['hoy', 'espera', 'turnos', 'todos'] : ['hoy', 'espera', 'todos'];
 
   let idsEnPantalla = new Set(), animarTodo = true, resaltar = null;
   function efectos() {
     const lista = $('#lista');
-    const orden = ordenTabs();
-    $('.tabs').style.setProperty('--t', orden.indexOf(S.filtro)); $('.tabs').style.setProperty('--n', orden.length);
+    ubicarPildora();
     if (sinMovimiento()) { idsEnPantalla = new Set(); return; }
     const antes = animarTodo ? new Set() : idsEnPantalla;
     const ahora = new Set();
@@ -1994,7 +2053,8 @@
       <div class="nota-espera">
         <b>⏳ ${sinTotales ? 'En espera' : 'Falta cobrar ' + esc(fmtMonto(sumar(l)))}</b>
         Todavía no suma a lo cobrado. Cuando te muestren el comprobante, tocá el botón naranja y se suma solo.
-      </div>` : '';
+      </div>` : S.filtro === 'todos' && !S.q && enEspera.length
+      ? `<p class="nota-todos">Este es tu historial completo. ${enEspera.length === 1 ? 'Hay 1 en espera (en naranja), que todavía no suma.' : `Hay ${enEspera.length} en espera (en naranja), que todavía no suman.`}</p>` : '';
     // Listas largas ("Todos" con miles): se dibujan de a 150, así no se traba el celu. El buscador busca en todos.
     const visibles = l.slice(0, cuantosVer);
     $('#lista').innerHTML = nota + tarjetas(visibles, pendientes)
@@ -2219,19 +2279,22 @@
   function telWhatsApp(tel) {
     let d = String(tel || '').replace(/\D/g, '');
     if (!d) return '';
+    if (/0{8}$/.test(d)) return ''; // los de ejemplo de la demo: no son de nadie
+    const deAfuera = String(tel).trim().startsWith('+') || d.startsWith('00');
     if (d.startsWith('00')) d = d.slice(2);
-    if (d.startsWith('54')) { d = d.slice(2); if (d.startsWith('9')) d = d.slice(1); }
-    else if (String(tel).trim().startsWith('+')) return d; // de otro país: tal cual
+    if (d.startsWith('54') && d.length > 10) d = d.slice(2);
+    else if (deAfuera) return d.length >= 8 ? d : ''; // de otro país: tal cual
     d = d.replace(/^0/, '');
+    if (d.length === 11 && d.startsWith('9')) d = d.slice(1);
     if (d.length === 12) { const p = [2, 3, 4].find(i => d.substr(i, 2) === '15'); if (p) d = d.slice(0, p) + d.slice(p + 2); }
-    return d.length === 10 ? '549' + d : '';
+    return /^(11|[23]\d)\d{8}$/.test(d) ? '549' + d : ''; // las características empiezan con 11, 2 o 3
   }
   function linkRecordar(t) {
     const cuando = t.fecha === hoyISO() ? 'hoy' : t.fecha === mananaISO() ? 'mañana' : 'el ' + nombreDia(t.fecha) + ' ' + fmtFecha(t.fecha).slice(0, 5);
     const primer = String(t.nombre || '').trim().split(/\s+/)[0];
     const msg = `¡Hola${primer ? ' ' + primer : ''}! Te recuerdo tu turno ${cuando}${t.hora ? ' a las ' + t.hora : ''}`
       + `${S.config.negocio ? ' en ' + S.config.negocio : ''}${t.servicio ? ' (' + t.servicio + ')' : ''}. ¡Te esperamos!`;
-    return `https://wa.me/${S.local === 'demo' ? '' : telWhatsApp(t.tel)}?text=${encodeURIComponent(msg)}`;
+    return `https://wa.me/${telWhatsApp(t.tel)}?text=${encodeURIComponent(msg)}`;
   }
 
   function tarjetaTurno(t, pendientes, conFecha) {
@@ -2241,8 +2304,9 @@
       + (ch.length ? ` · <span class="choque">⚠ Se pisa con ${esc(ch.map(o => o.nombre || o.hora).join(', '))}</span>` : '')
       + (pendientes.has(t.id) ? ' · <span class="pend">sin subir</span>' : '');
     const recordar = t.tel && t.fecha >= hoy;
+    const venta = t.venta && S.regs.find(r => r.id === t.venta); // (un empleado no ve la venta que cargó otro)
     const acciones = t.estado === 'vino'
-      ? `<p class="estado-turno ok">✓ Vino${t.venta ? ' · cobrado' : ''}<button type="button" class="link" data-tact="deshacer">Deshacer</button></p>`
+      ? `<p class="estado-turno ok">✓ Vino${venta ? (venta.comprobante ? ' · cobrado' : ' · pago en espera') : ''}<button type="button" class="link" data-tact="deshacer">Deshacer</button></p>`
       : t.estado === 'novino'
       ? `<p class="estado-turno no">✗ No vino<button type="button" class="link" data-tact="deshacer">Deshacer</button></p>`
       : `<div class="acciones-turno${recordar ? ' tres' : ''}"><button type="button" class="badge ok" data-tact="vino">✓ Vino</button>`
@@ -2281,7 +2345,10 @@
   function accionTurno(act, id) {
     const t = S.turnos.find(x => x.id === id); if (!t) return;
     if (act === 'editar') return abrirTurno(t);
-    if (act === 'recordar') return; // el link abre WhatsApp con el mensaje listo
+    if (act === 'recordar') { // el link abre WhatsApp con el mensaje listo
+      if (!telWhatsApp(t.tel)) toast(S.local === 'demo' ? 'Este turno es de ejemplo y no tiene un número real. Anotá uno con tu número para probarlo.' : 'No entendí el número: elegí el contacto en WhatsApp.', true);
+      return;
+    }
     if (!puedeCargar()) { toast(msgLicencia(), true); return; }
     if (act === 'vino') {
       const [nombre, ...resto] = String(t.nombre || '').trim().split(/\s+/);
@@ -2358,6 +2425,7 @@
     const err = !t.nombre ? 'Poné el nombre.'
       : !/^\d{4}-\d{2}-\d{2}$/.test(t.fecha) ? 'Elegí el día.'
       : !horaValida(t.hora) ? 'Elegí la hora.'
+      : t.tel && t.tel !== (antes || {}).tel && !telWhatsApp(t.tel) ? 'Revisá el WhatsApp: va con la característica, sin 0 ni 15 (ej: 11 2345 6789). Si es de otro país, empezá con +.'
       : precioTxt && isNaN(precio) ? 'El precio no es válido (ej: 8000 o 8.000).' : '';
     if (err) { const p = $('#turnoError'); p.textContent = err; p.hidden = false; return; }
     const ch = t.estado ? [] : choques(t);
@@ -3756,7 +3824,7 @@
   // Si cambia el rubro y no tocó cómo llama a sus clientes, se acomoda solo (Clienta ↔ Cliente).
   FA.tipo.addEventListener('change', () => {
     const antes = TIPOS[FA.tipo.dataset.antes], nuevo = TIPOS[FA.tipo.value];
-    if (nuevo && FA.persona.value.trim() === (antes ? antes.persona : 'Clienta')) FA.persona.value = nuevo.persona;
+    if (nuevo && singular(FA.persona.value) === (antes ? antes.persona : 'Clienta')) FA.persona.value = nuevo.persona;
     FA.tipo.dataset.antes = FA.tipo.value;
     verBloqueServicios();
   });
@@ -3800,7 +3868,7 @@
     FA.negocio.readOnly = !!S.licencia; // con licencia, el nombre viene fijo en el código
     $('#notaNegocio').hidden = !S.licencia;
     FA.medios.value = (S.config.medios && S.config.medios.length ? S.config.medios : MEDIOS_DEF).join(', ');
-    FA.persona.value = S.config.persona || 'Clienta';
+    FA.persona.value = palabras().s;
     FA.tipo.value = FA.tipo.dataset.antes = tipoValido(S.config.tipo);
     $('#listaServicios').replaceChildren(...limpiarServicios(S.config.servicios).map(filaServicio));
     verBloqueServicios();
@@ -3849,7 +3917,7 @@
       negocio,
       medios: medios.length ? medios : MEDIOS_DEF,
       moneda: FA.moneda.value.trim().slice(0, 5) || '$',
-      persona: FA.persona.value.trim().slice(0, 40) || 'Clienta',
+      persona: singular(FA.persona.value.trim().slice(0, 40)) || 'Clienta',
       tipo: tipoValido(FA.tipo.value),
       servicios: limpiarServicios(servicios),
       qrCobro: qrAjustes,
