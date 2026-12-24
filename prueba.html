@@ -98,7 +98,27 @@
   #equipoPeriodo { margin-bottom: 12px; }
   .bloque-pin { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
   .bloque-pin .ayuda { margin: 0 0 10px; font-size: 13px; }
-  .bloque-qr { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+  .bloque-qr, .bloque-serv { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+  .bloque-serv .ayuda { margin: 0 0 10px; font-size: 13px; }
+  .servicio { display: grid; grid-template-columns: minmax(0, 1fr) 104px 40px; gap: 6px; padding: 0 0 10px; margin-bottom: 10px; border-bottom: 1px dashed var(--line); }
+  .servicio [data-s=nombre] { grid-column: 1 / -1; }
+  .servicio input, .servicio select { margin: 0; }
+  .servicio .quitar { border: 0; background: none; color: var(--danger); font-size: 18px; padding: 0; }
+  /* Turnos */
+  .dia-turnos { margin: 18px 0 8px; font-size: 15px; }
+  #lista > .dia-turnos:first-child { margin-top: 4px; }
+  .item.turno .hora { font-variant-numeric: tabular-nums; font-weight: 800; margin-right: 4px; }
+  .item.turno.hecho { opacity: .75; }
+  .acciones-turno { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .acciones-turno.tres { grid-template-columns: 1fr 1fr 1fr; }
+  .acciones-turno > * { display: block; width: 100%; margin: 0; padding: 10px 4px; border-radius: 10px; font: inherit; font-size: 14px;
+    font-weight: 700; text-align: center; text-decoration: none; }
+  .acciones-turno > .badge { text-align: center; }
+  .estado-turno { margin: 8px 0 0; font-size: 14px; font-weight: 700; }
+  .estado-turno.ok { color: var(--ok); }
+  .estado-turno.no { color: var(--danger); }
+  .estado-turno .link { margin-left: 8px; font-size: 13px; font-weight: 600; }
+  .choque { color: var(--danger); font-weight: 600; }
   .bloque-qr .ayuda { margin: 0 0 10px; font-size: 13px; }
   .bloque-qr h3 { font-size: 15px; margin: 0 0 8px; }
   .bloque-qr details { font-size: 13px; margin: 10px 0 0; }
@@ -164,10 +184,10 @@
     border-radius: 999px; padding: 8px 4px; font: inherit; font-size: 14px; }
   .tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
-  input:not([type="radio"]) { display: block; width: 100%; margin-top: 4px; padding: 11px 12px;
+  input:not([type="radio"]), select { display: block; width: 100%; margin-top: 4px; padding: 11px 12px;
     border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px;
     background: var(--card); color: var(--ink); }
-  input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
   .buscar { margin-top: 10px !important; }
 
   .demo { background: var(--wait-bg); color: var(--wait); font-size: 13px; padding: 8px 16px; text-align: center; }
@@ -248,9 +268,9 @@
   .dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .dos label { min-width: 0; }
   /* iPhone: el campo de fecha tiene un ancho mínimo propio y se pisaba con "Monto" */
-  input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%;
+  input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%;
     min-height: 46px; text-align: left; }
-  input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+  input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
   fieldset { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
   legend { font-size: 13px; color: var(--muted); margin-bottom: 6px; padding: 0; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -347,11 +367,20 @@
 
   /* Pestañas Hoy / En espera / Todos: una píldora que se desliza a la elegida. */
   .tabs { position: relative; gap: 0; padding: 3px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; }
-  .tabs::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3);
+  .tabs::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n, 3));
     border-radius: 999px; background: var(--ink); transform: translateX(calc(var(--t, 0) * 100%));
     transition: transform .38s var(--suave); }
   .tab, .tab[aria-pressed="true"] { position: relative; z-index: 1; background: transparent; border-color: transparent; transition: color .3s; }
   .tab[aria-pressed="true"] { color: var(--bg); }
+  /* Cuántos hay en espera: una burbuja roja al lado, como las notificaciones. */
+  .burbuja { display: inline-block; min-width: 19px; height: 19px; padding: 0 5px; margin-left: 5px; border-radius: 999px;
+    background: #d93025; color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center; vertical-align: 1px; }
+  .burbuja.late { animation: burbujaPop .45s var(--rebote); }
+  .burbuja.suave { background: var(--accent); color: var(--accent-ink); }
+  /* Con la pestaña Turnos son 4: un poco más chicas para que entren en el celu. */
+  .tabs.cuatro .tab { font-size: 13px; padding-left: 2px; padding-right: 2px; }
+  .tabs.cuatro .burbuja { min-width: 17px; height: 17px; line-height: 17px; padding: 0 4px; margin-left: 3px; }
+  @keyframes burbujaPop { 0% { transform: scale(.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 
   /* Números de arriba: cuando cambian, la tarjetita late. */
   .stat.late { animation: pop .45s var(--rebote); }
@@ -449,7 +478,8 @@
       </div>
       <div class="tabs" role="group" aria-label="Filtro">
         <button class="tab" data-filtro="hoy" aria-pressed="true">Hoy</button>
-        <button class="tab" data-filtro="espera" aria-pressed="false">En espera</button>
+        <button class="tab" data-filtro="espera" aria-pressed="false">En espera<span class="burbuja" id="burbujaEspera" aria-hidden="true" hidden></span></button>
+        <button class="tab" data-filtro="turnos" aria-pressed="false" hidden>Turnos<span class="burbuja suave" id="burbujaTurnos" aria-hidden="true" hidden></span></button>
         <button class="tab" data-filtro="todos" aria-pressed="false">Todos</button>
       </div>
       <input id="buscar" class="buscar" type="search" placeholder="Buscar por nombre…" autocomplete="off">
@@ -472,7 +502,7 @@
       <button class="sec" id="btnAjustes">⚙ Ajustes</button>
       <input type="file" id="archivoCopia" hidden>
     </div>
-    <button class="sec excel" id="btnAjustesPrueba" hidden>⚙ Ajustes (probá Cobrar con QR)</button>
+    <button class="sec excel" id="btnAjustesPrueba" hidden>⚙ Ajustes (probá los turnos)</button>
     <div class="celu dos-botones" id="accionesNube" hidden>
       <button class="sec" id="btnAjustesNube">⚙ Ajustes</button>
       <button class="sec" id="btnVerCodigo">🔑 Código de recuperación</button>
@@ -524,6 +554,37 @@
   </form>
 </dialog>
 
+<dialog id="dlgTurno">
+  <form id="formTurno" novalidate>
+    <h2 id="tituloTurno">Nuevo turno</h2>
+    <label>Nombre<input name="nombre" autocomplete="off" autocapitalize="words" maxlength="80"></label>
+    <label>WhatsApp <small>(opcional, para recordarle el turno)</small><input name="tel" type="tel" inputmode="tel" autocomplete="off" maxlength="30" placeholder="Ej: 11 2345 6789"></label>
+    <div class="dos">
+      <label>Día<input name="fecha" type="date"></label>
+      <label>Hora<input name="hora" type="time" step="300"></label>
+    </div>
+    <fieldset id="campoServicio" hidden>
+      <legend>Servicio</legend>
+      <div class="chips" id="chipsServicio"></div>
+    </fieldset>
+    <div class="dos">
+      <label>Precio <small>(opcional)</small><input name="precio" class="monto-input" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+      <label>Cuánto dura<select name="dur"></select></label>
+    </div>
+    <fieldset id="campoCon" hidden>
+      <legend>¿Con quién?</legend>
+      <div class="chips" id="chipsCon"></div>
+    </fieldset>
+    <label>Nota <small>(opcional)</small><input name="nota" autocomplete="off" maxlength="200"></label>
+    <p class="error" id="turnoError" hidden></p>
+    <div class="acciones">
+      <button type="button" class="sec" id="btnTurnoCancelar">Cancelar</button>
+      <button type="submit" class="pri">Guardar</button>
+    </div>
+    <button type="button" class="borrar" id="btnBorrarTurno" hidden>Borrar turno (se canceló)</button>
+  </form>
+</dialog>
+
 <dialog id="dlgPin">
   <form id="formPin" novalidate>
     <h2>Ingresá el PIN</h2>
@@ -556,6 +617,7 @@
     <p class="ayuda">Se guardan solo en este celu.</p>
     <label>Nombre del negocio<input name="negocio" autocomplete="off"></label>
     <p class="ayuda" id="notaNegocio" hidden>El nombre viene con tu código de activación.</p>
+    <label>Tipo de negocio<select name="tipo"></select></label>
     <label id="filaTuNombre" hidden>Tu nombre (aparece en "¿Quién atendió?")<input name="tuNombre" autocomplete="given-name" autocapitalize="words" placeholder="Ej: Caro"></label>
     <label class="tilde-check" id="filaTotales" hidden style="margin-bottom:14px"><input type="checkbox" name="totalesEmpleados"> Mostrarle a cada empleado el total de lo que cobró</label>
     <label>Medios de pago (separados por coma)<input name="medios" autocomplete="off"></label>
@@ -563,6 +625,12 @@
       <label>Cómo llamás a tus clientes<input name="persona" placeholder="Clienta" autocomplete="off"></label>
       <label>Moneda<input name="moneda" placeholder="$" autocomplete="off"></label>
     </div>
+    <fieldset class="bloque-serv" id="bloqueServicios" hidden>
+      <legend>✂ Servicios y precios (para los turnos)</legend>
+      <p class="ayuda">Al anotar un turno elegís el servicio, y el precio y cuánto dura se ponen solos.</p>
+      <div id="listaServicios"></div>
+      <button type="button" class="sec ancho" id="btnAgregarServicio">+ Agregar servicio</button>
+    </fieldset>
     <fieldset class="bloque-qr">
       <legend>📲 Cobrar con QR (opcional)</legend>
       <div class="qr-cargado" id="qrCargado" hidden><span id="qrMini"></span><div><b id="qrNombre"></b><small id="qrDetalle"></small></div></div>
@@ -636,6 +704,16 @@
       <button type="button" class="sec" id="btnBorrarNegocioCancelar">Cancelar</button>
       <button type="submit" class="pri peligro" id="btnBorrarNegocioOk">Borrar todo</button>
     </div>
+  </form>
+</dialog>
+
+<!-- Al empezar un negocio nuevo: qué tipo de negocio es -->
+<dialog id="dlgTipo">
+  <form novalidate>
+    <p class="marca">✓ Tiky</p>
+    <h2>¿Qué tipo de negocio tenés?</h2>
+    <p class="ayuda">Así Tiky te muestra lo que te sirve. Lo podés cambiar cuando quieras en ⚙ Ajustes.</p>
+    <div id="opcionesTipo"></div>
   </form>
 </dialog>
 
@@ -920,7 +998,7 @@
   // y todos los celus que la tengan abierta reciben el aviso "Hay una versión nueva".
   const VERSION = '5.3';
   // Lo que se muestra una vez después de actualizar. Escribí qué cambió (o dejalo vacío '').
-  const NOVEDADES = 'Nuevo: cobrá con QR. En ⚙ Ajustes pegá tu link de Mercado Pago y Tiky arma el QR, o subí el que ya tenés, y te aparece "Cobrar con QR" en cada venta. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
+  const NOVEDADES = 'Nuevo: si tenés barbería, peluquería o un salón, ahora anotás los turnos en Tiky. Elegí tu tipo de negocio y cargá tus servicios en ⚙ Ajustes, y te aparece la pestaña Turnos. Y un numerito rojo te muestra cuántos hay en espera. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
   const NOVEDADES_LEGALES = true; // agrega al aviso los links a Términos y Privacidad
 
   // Link /exec de tu planilla "Licencias Tiky". Vacío = "Tiky Solo" se usa sin código de activación.
@@ -928,6 +1006,38 @@
 
   const MEDIOS_DEF = ['Efectivo', 'Transferencia', 'Mercado Pago', 'Tarjeta'];
   const CONFIG_DEF = { negocio: '', medios: MEDIOS_DEF, moneda: '$', persona: 'Clienta' };
+  // Tipo de negocio: según el rubro, Tiky muestra lo que le sirve (por ejemplo, los turnos) y cómo llama a sus clientes.
+  const TIPOS = {
+    barberia: { nombre: '💈 Barbería o peluquería', persona: 'Cliente', turnos: true },
+    unas: { nombre: '💅 Uñas, estética o belleza', persona: 'Clienta', turnos: true },
+    turnos: { nombre: '🗓 Otro servicio con turnos', persona: 'Cliente', turnos: true },
+    comercio: { nombre: '🛒 Comercio o almacén', persona: 'Cliente', turnos: false },
+    otro: { nombre: '✨ Otro', persona: 'Cliente', turnos: false },
+  };
+  const tipoValido = x => Object.prototype.hasOwnProperty.call(TIPOS, x) ? x : '';
+  // Turnos: solo para los rubros que los usan (y no con la planilla vieja de Google).
+  const tieneTurnos = () => !!(TIPOS[tipoValido(S.config.tipo)] || {}).turnos && (soloCelu() || esNube() || S.local === 'demo');
+  // "Cobrar con QR": apagado por ahora. El código queda listo: para prenderlo, poné true.
+  const QR_COBRO = false;
+  const qrDeCobro = () => QR_COBRO ? limpiarQr(S.config.qrCobro) : null;
+
+  // Los servicios del negocio (se cargan en Ajustes) y cuánto dura cada uno.
+  const DURACIONES = [15, 20, 30, 45, 60, 75, 90, 120, 150, 180, 240];
+  const fmtDur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) : '');
+  const durValida = d => DURACIONES.includes(Number(d)) ? Number(d) : 30;
+  const precioValido = p => (typeof p === 'number' && isFinite(p) && p >= 0) ? p : null;
+  const limpiarServicios = l => (Array.isArray(l) ? l : [])
+    .map(x => x && { nombre: String(x.nombre || '').trim().slice(0, 60), precio: precioValido(x.precio), dur: durValida(x.dur) })
+    .filter(x => x && x.nombre).slice(0, 30);
+  const horaValida = h => /^([01]\d|2[0-3]):[0-5]\d$/.test(h || '') ? h : '';
+  // Un turno: quién, cuándo, qué servicio y con quién. "estado": '' (por venir), 'vino' o 'novino'.
+  function limpiarTurno(t) {
+    if (!t || !t.id || !/^\d{4}-\d{2}-\d{2}$/.test(t.fecha || '')) return null;
+    return { id: String(t.id).slice(0, 60), nombre: String(t.nombre || '').trim().slice(0, 80), tel: String(t.tel || '').trim().slice(0, 30),
+      fecha: t.fecha, hora: horaValida(t.hora), servicio: String(t.servicio || '').trim().slice(0, 60), precio: precioValido(t.precio),
+      dur: durValida(t.dur), con: String(t.con || '').trim().slice(0, 60), nota: String(t.nota || '').trim().slice(0, 200),
+      estado: ['vino', 'novino'].includes(t.estado) ? t.estado : '', venta: String(t.venta || '').slice(0, 60), creado: String(t.creado || '').slice(0, 40) };
+  }
 
   const S = {
     local: null,      // código del local (la implementación de Apps Script) o 'demo'
@@ -936,6 +1046,8 @@
     base: [],         // registros como estaban en la planilla en la última sincronización
     outbox: [],       // cambios hechos en el celu que todavía no subieron a la planilla
     regs: [],         // base + cambios pendientes = lo que se ve en pantalla
+    turnosBase: [],   // turnos como estaban en la última sincronización (en Tiky Solo, todos)
+    turnos: [],       // turnosBase + cambios pendientes
     ultimaSync: 0,
     necesitaPin: false, // la planilla pidió PIN y todavía no lo pusieron
     ultimaCopia: 0,     // modo "solo en este celu": cuándo se guardó la última copia de seguridad
@@ -963,14 +1075,15 @@
   }
   function leerDelCelu() {
     if (S.local === 'demo') { // el demo no guarda nada en el celu: siempre arranca de cero
-      Object.assign(S, { pin: '', config: CONFIG_DEF, base: [], outbox: [], ultimaSync: 0, necesitaPin: false, ultimaCopia: 0, licencia: null });
-      planillaDemo = null;
+      Object.assign(S, { pin: '', config: CONFIG_DEF, base: [], turnosBase: [], outbox: [], ultimaSync: 0, necesitaPin: false, ultimaCopia: 0, licencia: null });
+      planillaDemo = null; turnosDemo = null;
       recalcular();
       return;
     }
     S.pin = LS.get(clave('pin'), '');
     S.config = LS.get(clave('config'), CONFIG_DEF);
     S.base = LS.get(clave('base'), []);
+    S.turnosBase = LS.get(clave('turnos'), []);
     S.outbox = LS.get(clave('outbox'), []);
     S.ultimaSync = LS.get(clave('ultimaSync'), 0);
     S.necesitaPin = LS.get(clave('necesitaPin'), false);
@@ -982,6 +1095,7 @@
   function guardarEnCelu() {
     if (S.local === 'demo') return; // el demo no guarda nada en el celu
     LS.set(clave('pin'), S.pin); LS.set(clave('config'), S.config); LS.set(clave('base'), S.base);
+    LS.set(clave('turnos'), S.turnosBase);
     LS.set(clave('outbox'), S.outbox); LS.set(clave('ultimaSync'), S.ultimaSync);
     LS.set(clave('necesitaPin'), S.necesitaPin); LS.set(clave('ultimaCopia'), S.ultimaCopia);
     LS.set(clave('licencia'), S.licencia);
@@ -995,10 +1109,18 @@
     else if (op.t === 'comprobante') { if (i >= 0) regs[i].comprobante = op.si; }
     else if (op.t === 'eliminar') { if (i >= 0) regs.splice(i, 1); }
   }
+  // Turnos: van en su propia lista. No son ventas: no suman plata hasta que la persona viene y se cobra.
+  const esOpTurno = op => op.t === 'turno' || op.t === 'sacarTurno';
+  function aplicarTurno(lista, op) {
+    const i = lista.findIndex(x => x.id === (op.t === 'turno' ? op.r.id : op.id));
+    if (op.t === 'turno') { if (i >= 0) lista[i] = Object.assign({}, op.r); else lista.push(Object.assign({}, op.r)); }
+    else if (op.t === 'sacarTurno') { if (i >= 0) lista.splice(i, 1); }
+  }
   function recalcular() {
     // Ignora registros sin nombre (filas vacías o borradas a mano en la planilla).
     S.regs = S.base.filter(r => r && r.id && String(r.nombre || '').trim()).map(r => Object.assign({}, r));
-    S.outbox.forEach(op => aplicar(S.regs, op));
+    S.turnos = (S.turnosBase || []).filter(t => t && t.id).map(t => Object.assign({}, t));
+    S.outbox.forEach(op => esOpTurno(op) ? aplicarTurno(S.turnos, op) : aplicar(S.regs, op));
   }
 
   /* =========================================================
@@ -1043,18 +1165,32 @@
   }
   // El demo muestra un local con equipo, para que se vea el panel del dueño/a.
   const CONFIG_DEMO = Object.assign({}, CONFIG_DEF, {
-    negocio: 'Salón de prueba', rol: 'dueno', yo: 'Caro',
+    negocio: 'Salón de prueba', rol: 'dueno', yo: 'Caro', tipo: 'unas',
+    servicios: [{ nombre: 'Semipermanente', precio: 9000, dur: 60 }, { nombre: 'Kapping', precio: 12000, dur: 90 }, { nombre: 'Esculpidas', precio: 15000, dur: 120 }],
     qrCobro: { n: 29, m: '/kVz/BCrUG6knrt08mXbq9AuwW/ZB/qqr+ANPABK/y2mrzrW+KPzc2AW+rY1LpD+FTFXHCaCKSlhqBqynBUg811Nn1oCK9fwrybE/IB0lFf5nWowRg8auqk/ndFECq6RJwcFSNq/5nTJAA==', nombre: '', ejemplo: true }, // QR de ejemplo: abre la página de Tiky, no cobra nada
     equipo: [{ nombre: 'Pedro', fijo: 0, comision: 40, porVenta: 0 }, { nombre: 'Juli', fijo: 0, comision: 0, porVenta: 5000 }],
   });
   // Solo en la página de prueba: los ajustes que se cambian en la demo (por ej. un QR para cobrar) quedan en este celu.
   let ajustesPrueba = PRUEBA ? LS.get('prueba:ajustes', null) : null;
+  // Turnos de ejemplo (en el demo, "Recordar" abre WhatsApp sin número: no le escribe a nadie de verdad).
+  let turnosDemo = null;
+  function datosTurnosDemo() {
+    const h = new Date(), dia = n => isoDe(new Date(h.getFullYear(), h.getMonth(), h.getDate() + n));
+    const t = (id, n, nombre, hora, servicio, precio, dur, con, tel) => ({ id, nombre, tel, fecha: dia(n), hora, servicio, precio, dur, con, nota: '', estado: '', venta: '', creado: '' });
+    return [
+      t('turno1', 0, 'Ana Torres', '15:00', 'Semipermanente', 9000, 60, 'Juli', '11 0000 0000'),
+      t('turno2', 0, 'Paula Ríos', '17:30', 'Kapping', 12000, 90, 'Pedro', ''),
+      t('turno3', 1, 'Romina Sosa', '10:00', 'Esculpidas', 15000, 120, '', '11 0000 0000'),
+    ];
+  }
   function demo(accion, [ops]) {
     if (!navigator.onLine) return Promise.reject(Object.assign(new Error('Sin conexión'), { red: true }));
     return new Promise(ok => setTimeout(() => {
       if (!planillaDemo) planillaDemo = datosDemo();
-      (ops || []).forEach(op => aplicar(planillaDemo, op));
-      ok({ config: Object.assign({}, CONFIG_DEMO, ajustesPrueba), registros: planillaDemo.map(r => Object.assign({}, r)), errores: [] });
+      if (!turnosDemo) turnosDemo = datosTurnosDemo();
+      (ops || []).forEach(op => esOpTurno(op) ? aplicarTurno(turnosDemo, op) : aplicar(planillaDemo, op));
+      ok({ config: Object.assign({}, CONFIG_DEMO, ajustesPrueba), registros: planillaDemo.map(r => Object.assign({}, r)),
+        turnos: turnosDemo.map(t => Object.assign({}, t)), errores: [] });
     }, 400));
   }
 
@@ -1282,6 +1418,8 @@
       for (const m of miembros) {
         for (const v of (await conTiempo(F.getDocs(F.collection(db, 'negocios', n, 'miembros', m.id, 'ventas')), 60000)).docs) refs.push(v.ref);
       }
+      // Los turnos. (Si las reglas de Firebase todavía no los permiten, no hay ninguno que borrar.)
+      try { for (const t of (await conTiempo(F.getDocs(F.collection(db, 'negocios', n, 'turnos')), 60000)).docs) refs.push(t.ref); } catch (e) {}
       refs.push(F.doc(db, 'negocios', n, 'config', 'general'), F.doc(db, 'negocios', n, 'privado', 'ajustes'));
       miembros.forEach(m => refs.push(m.ref));
       refs.push(F.doc(db, 'negocios', n));
@@ -1312,6 +1450,7 @@
 
   /* ---------- Sincronizar ---------- */
   // Lo que se guarda de cada venta (cifrado). "id" va aparte, como nombre del documento.
+  const paraSubirTurno = t => { const x = limpiarTurno(t); delete x.id; return x; };
   const paraSubir = r => ({ nombre: r.nombre, apellido: r.apellido, fecha: r.fecha, monto: r.monto, medio: r.medio,
     comprobante: !!r.comprobante, creado: r.creado, atendio: r.atendio });
   async function sincronizarNube(ops) {
@@ -1337,7 +1476,7 @@
           // Dado de baja: se borra lo que tenía guardado en su celu (lo que cargó queda para la dueña).
           if (S.nube.estado === 'baja') { S.nube.marcas = {}; S.outbox = []; }
           return { config: Object.assign({}, S.config, { rol: 'empleado', yo: S.nube.nombre, equipo: [] }),
-            registros: S.nube.estado === 'baja' ? [] : S.base, errores };
+            registros: S.nube.estado === 'baja' ? [] : S.base, turnos: S.nube.estado === 'baja' ? [] : S.turnosBase, errores };
         }
       } else if (!S.nube.verificado && u.reload) {
         // La dueña: ¿ya confirmó su mail?
@@ -1367,7 +1506,8 @@
       if (c.exists() && c.data().datos) config = Object.assign({}, CONFIG_DEF, await descifrar(k, c.data().datos));
       if (soyDuena && ops.some(op => op.t === 'config')) { // la dueña cambió los ajustes: se suben (cifrados)
         const nueva = { negocio: S.config.negocio, medios: S.config.medios, moneda: S.config.moneda, persona: S.config.persona, dueno: S.config.dueno || '',
-          totalesEmpleados: !!S.config.totalesEmpleados, qrCobro: limpiarQr(S.config.qrCobro) };
+          totalesEmpleados: !!S.config.totalesEmpleados, qrCobro: limpiarQr(S.config.qrCobro), tipo: tipoValido(S.config.tipo),
+          servicios: limpiarServicios(S.config.servicios) };
         await conTiempo(F.setDoc(F.doc(db, 'negocios', n, 'config', 'general'), { datos: await cifrar(k, nueva), actualizado: ahora(), borrado: false }));
         config = Object.assign({}, CONFIG_DEF, nueva);
       }
@@ -1403,7 +1543,7 @@
 
       // 2) Subir. De cada registro tocado se sube cómo quedó: reenviar no duplica nada.
       const tocados = new Set();
-      ops.forEach(op => { if (op.t === 'guardar') tocados.add(op.r.id); else if (op.id) tocados.add(op.id); });
+      ops.forEach(op => { if (esOpTurno(op)) return; if (op.t === 'guardar') tocados.add(op.r.id); else if (op.id) tocados.add(op.id); }); // (los turnos van aparte, en el paso 4)
       for (const id of tocados) {
         const r = S.regs.find(x => x.id === id), antes = S.base.find(x => x.id === id);
         const dondeEstaba = antes ? (antes._m || n) : null;
@@ -1434,13 +1574,34 @@
           catch (e) { errores.push('Hay un registro que no se pudo abrir (¿otro código de recuperación?)'); }
         }
       }
+      // 4) Turnos: una sola agenda para todo el local (la ven y la anotan la dueña y los empleados aceptados).
+      let turnos = S.turnosBase;
+      const opsTurno = ops.filter(esOpTurno);
+      if (opsTurno.length || (TIPOS[tipoValido(config.tipo)] || {}).turnos) {
+        for (const id of new Set(opsTurno.map(op => op.t === 'turno' ? op.r.id : op.id))) {
+          const t = S.turnos.find(x => x.id === id);
+          await conTiempo(F.setDoc(F.doc(db, 'negocios', n, 'turnos', id), t
+            ? { datos: await cifrar(k, paraSubirTurno(t)), actualizado: ahora(), borrado: false }
+            : { datos: null, actualizado: ahora(), borrado: true }));
+        }
+        const mapaT = new Map(S.turnosBase.map(t => [t.id, t]));
+        const qT = F.query(F.collection(db, 'negocios', n, 'turnos'), F.where('actualizado', '>=', F.Timestamp.fromMillis(marcas._turnos || 0)), F.orderBy('actualizado'));
+        for (const d of (await conTiempo(F.getDocs(qT))).docs) {
+          const v = d.data();
+          if (v.actualizado) marcas._turnos = Math.max(marcas._turnos || 0, v.actualizado.toMillis());
+          if (v.borrado || !v.datos) { mapaT.delete(d.id); continue; }
+          try { const t = limpiarTurno(Object.assign(await descifrar(k, v.datos), { id: d.id })); if (t) mapaT.set(d.id, t); }
+          catch (e) { errores.push('Hay un turno que no se pudo abrir (¿otro código de recuperación?)'); }
+        }
+        turnos = [...mapaT.values()];
+      }
       S.nube.marcas = marcas;
       // Los nombres al día (por si alguien cambió su nombre o la dueña puso el suyo en Ajustes).
       if (soyDuena) for (const r of mapa.values()) { r._m = r._m || n; r.atendio = nombreDe(r._m); }
       const equipo = soyDuena ? equipoNube() : [];
       return {
         config: Object.assign({}, config, { rol: soyDuena ? 'dueno' : 'empleado', yo: soyDuena ? nombreDuena : S.nube.nombre, equipo }),
-        registros: [...mapa.values()], errores,
+        registros: [...mapa.values()], turnos, errores,
       };
     } catch (e) { throw errorNube(e); }
   }
@@ -1482,13 +1643,32 @@
     }
     if (hubo) { recalcular(); guardarEnCelu(); render(); pintarEstado(); }
   }
+  // Llegó un turno nuevo o cambiado (lo anotó otro celu del local).
+  async function alCambiarTurnos(snap) {
+    if (!esNube() || !S.nube) return;
+    const k = await llaveActual();
+    let hubo = false;
+    for (const ch of snap.docChanges()) {
+      const d = ch.doc;
+      if (ch.type === 'removed' || (d.metadata && d.metadata.hasPendingWrites)) continue;
+      const v = d.data();
+      if (v.actualizado) S.nube.marcas._turnos = Math.max(S.nube.marcas._turnos || 0, v.actualizado.toMillis());
+      const i = S.turnosBase.findIndex(x => x.id === d.id);
+      if (v.borrado || !v.datos) { if (i >= 0) { S.turnosBase.splice(i, 1); hubo = true; } continue; }
+      try {
+        const t = limpiarTurno(Object.assign(await descifrar(k, v.datos), { id: d.id }));
+        if (t) { if (i >= 0) S.turnosBase[i] = t; else S.turnosBase.push(t); hubo = true; }
+      } catch (e) {}
+    }
+    if (hubo) { recalcular(); guardarEnCelu(); render(); pintarEstado(); }
+  }
   // La primera respuesta de cada escucha es "cómo está ahora": esa se saltea (ya se sincronizó).
   const alCambiar = fn => { let primera = true; return () => { if (primera) { primera = false; return; } fn(); }; };
   async function escucharNube() {
     if (!esNube() || !S.nube || !fb || !fb.F.onSnapshot || document.visibilityState !== 'visible' || !navigator.onLine) return;
     const n = negocioNube(), yo = S.nube.uid, soyDuena = yo === n, activo = soyDuena || S.nube.estado === 'activo';
     const de = soyDuena ? (S.nube.miembros || []).filter(m => m.estado !== 'pendiente').map(m => m.uid) : activo ? [yo] : [];
-    const firma = [n, yo, S.nube.estado, ...de].join('|');
+    const firma = [n, yo, S.nube.estado, tieneTurnos(), ...de].join('|');
     if (firma === firmaEscucha) return; // ya está escuchando lo mismo
     dejarDeEscuchar(); firmaEscucha = firma;
     const { F, db } = fb, sinError = () => {};
@@ -1503,6 +1683,10 @@
     if (soyDuena) escuchas.push(F.onSnapshot(F.doc(db, 'negocios', n, 'privado', 'ajustes'), alCambiar(() => sincronizar()), sinError));
     else escuchas.push(F.onSnapshot(F.doc(db, 'negocios', n, 'miembros', yo), alCambiar(() => sincronizar()), sinError));
     if (activo) escuchas.push(F.onSnapshot(F.doc(db, 'negocios', n, 'config', 'general'), alCambiar(() => sincronizar()), sinError));
+    if (activo && tieneTurnos()) {
+      const qT = F.query(F.collection(db, 'negocios', n, 'turnos'), F.where('actualizado', '>=', F.Timestamp.fromMillis(S.nube.marcas._turnos || 0)), F.orderBy('actualizado'));
+      escuchas.push(F.onSnapshot(qT, snap => alCambiarTurnos(snap), sinError));
+    }
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') dejarDeEscuchar(); });
   window.addEventListener('offline', dejarDeEscuchar);
@@ -1527,6 +1711,7 @@
         if (S.local !== local) return;
         S.outbox = S.outbox.slice(ops.length); // los cambios hechos mientras tanto quedan para la próxima
         S.base = d.registros; S.config = d.config; S.ultimaSync = Date.now();
+        if (Array.isArray(d.turnos)) S.turnosBase = d.turnos;
         S.necesitaPin = false; S.estado = 'ok'; S.errorMsg = '';
         recalcular(); guardarEnCelu(); render();
         if (d.errores && d.errores.length) toast('Algunos cambios no se guardaron: ' + d.errores.join(' · '), true);
@@ -1554,15 +1739,17 @@
 
   // Todo cambio se guarda primero en el celu y después se intenta subir.
   const MSG_TOPE_DEMO = `En la demo podés cargar hasta ${DEMO_MAX} registros. Para usarla de verdad, pedí tu Tiky.`;
-  const topeDemo = op => S.local === 'demo' && (!op || (op.t === 'guardar' && !S.regs.some(x => x.id === op.r.id)))
-    && S.regs.length >= DEMO_MAX;
+  const topeDemo = op => S.local === 'demo' && (op && esOpTurno(op)
+    ? op.t === 'turno' && !S.turnos.some(x => x.id === op.r.id) && S.turnos.length >= DEMO_MAX
+    : (!op || (op.t === 'guardar' && !S.regs.some(x => x.id === op.r.id))) && S.regs.length >= DEMO_MAX);
 
   // Devuelve false si no se pudo (licencia vencida, tope del demo): así no se muestra "Guardado ✓" de mentira.
   function cambio(op) {
     if (!puedeCargar()) { toast(msgLicencia(), true); return false; }
     if (topeDemo(op)) { toast(MSG_TOPE_DEMO, true); return false; }
     if (soloCelu()) { // sin planilla: se guarda directo en el celu
-      aplicar(S.base, op); recalcular(); guardarEnCelu(); render(); pintarEstado();
+      if (esOpTurno(op)) aplicarTurno(S.turnosBase, op); else aplicar(S.base, op);
+      recalcular(); guardarEnCelu(); render(); pintarEstado();
       return true;
     }
     S.outbox.push(op);
@@ -1657,11 +1844,13 @@
 
   // Pinta la pantalla y después le pone el movimiento (lo nuevo entra, lo que cambió late).
   function render() { pintar(); efectos(); }
+  const ordenTabs = () => tieneTurnos() ? ['hoy', 'espera', 'turnos', 'todos'] : ['hoy', 'espera', 'todos'];
 
   let idsEnPantalla = new Set(), animarTodo = true, resaltar = null;
   function efectos() {
     const lista = $('#lista');
-    $('.tabs').style.setProperty('--t', ['hoy', 'espera', 'todos'].indexOf(S.filtro));
+    const orden = ordenTabs();
+    $('.tabs').style.setProperty('--t', orden.indexOf(S.filtro)); $('.tabs').style.setProperty('--n', orden.length);
     if (sinMovimiento()) { idsEnPantalla = new Set(); return; }
     const antes = animarTodo ? new Set() : idsEnPantalla;
     const ahora = new Set();
@@ -1738,6 +1927,15 @@
     const hoy = hoyISO();
     const deHoy = S.regs.filter(r => r.fecha === hoy);
     const enEspera = S.regs.filter(r => !r.comprobante);
+    // Turnos: la pestaña aparece en los rubros con turnos. La burbuja dice cuántos quedan hoy.
+    const conTurnos = tieneTurnos();
+    if (!conTurnos && S.filtro === 'turnos') S.filtro = 'hoy';
+    const tabTurnos = document.querySelector('.tab[data-filtro=turnos]');
+    tabTurnos.hidden = !conTurnos; $('.tabs').classList.toggle('cuatro', conTurnos);
+    const quedanHoy = conTurnos ? S.turnos.filter(t => t.fecha === hoy && !t.estado).length : 0;
+    $('#burbujaTurnos').hidden = !quedanHoy; $('#burbujaTurnos').textContent = quedanHoy > 9 ? '9+' : String(quedanHoy);
+    tabTurnos.setAttribute('aria-label', quedanHoy ? `Turnos: quedan ${quedanHoy} hoy` : 'Turnos');
+    if (S.filtro === 'turnos') $('#btnNueva').textContent = '+ Nuevo turno';
     // Al cobrado solo suma lo confirmado. Lo que está en espera se muestra aparte, en naranja.
     const sumar = l => l.reduce((s, r) => s + (Number(r.monto) || 0), 0);
     const esperaDeHoy = sumar(deHoy.filter(r => !r.comprobante));
@@ -1749,9 +1947,14 @@
     $('#esperaHoy').textContent = esperaDeHoy ? '+ ' + fmtMonto(esperaDeHoy) + ' en espera' : '';
     ponerNumero($('#nHoy'), deHoy.length, String);
     ponerNumero($('#nEspera'), enEspera.length, String);
+    const burbuja = $('#burbujaEspera'), cuantos = enEspera.length, txt = cuantos > 9 ? '9+' : String(cuantos);
+    if (cuantos && burbuja.textContent !== txt && !sinMovimiento()) { burbuja.classList.remove('late'); void burbuja.offsetWidth; burbuja.classList.add('late'); }
+    burbuja.hidden = !cuantos; burbuja.textContent = txt;
+    burbuja.parentElement.setAttribute('aria-label', cuantos ? `En espera: ${cuantos}` : 'En espera');
     document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.filtro === S.filtro));
 
-    const pendientes = new Set(S.outbox.map(op => op.t === 'guardar' ? op.r.id : op.id));
+    const pendientes = new Set(S.outbox.map(op => op.t === 'guardar' || op.t === 'turno' ? op.r.id : op.id));
+    if (S.filtro === 'turnos') { $('#lista').innerHTML = htmlTurnos(pendientes); return; }
     // "Hoy" arranca limpio cada día a las 00 (nada se borra: está en "Todos" y en la planilla),
     // pero los que siguen en espera de días anteriores quedan a la vista, abajo, hasta que paguen.
     const esperaVieja = enEspera.filter(r => r.fecha !== hoy);
@@ -1801,7 +2004,7 @@
   let cuantosVer = DE_A;
 
   function tarjetas(l, pendientes) {
-    const conQr = puedeCargar() && !!limpiarQr(S.config.qrCobro);
+    const conQr = puedeCargar() && !!qrDeCobro();
     return l.map(r => `
       <article class="item" data-id="${esc(r.id)}">
         <button class="cuerpo" data-act="editar" aria-label="Editar ${esc(r.nombre)}">
@@ -1873,28 +2076,31 @@
     return `${base} ${n.length ? Math.max(...n) + 1 : 1}${cola}`;
   }
 
-  function abrirForm(r) {
+  // "pre": venta que viene de un turno ("✓ Vino"): ya trae nombre, precio y con quién.
+  const montoEscrito = n => formatearMontoEscrito(String(n).replace('.', ','));
+  function abrirForm(r, pre) {
     if (!puedeCargar()) { toast(msgLicencia(), true); return; }
     if (!r && topeDemo()) { toast(MSG_TOPE_DEMO, true); return; }
     S.editId = r ? r.id : null;
+    ventaDeTurno = (!r && pre && pre.turno) || null;
     F.reset();
-    $('#dlgTitulo').textContent = r ? 'Editar registro' : 'Agregar ' + palabras().sl;
-    F.nombre.value = r ? r.nombre : '';
-    F.apellido.value = r ? r.apellido : '';
-    F.fecha.value = r ? r.fecha : hoyISO();
-    F.monto.value = r ? formatearMontoEscrito(String(r.monto).replace('.', ',')) : '';
+    $('#dlgTitulo').textContent = r ? 'Editar registro' : pre ? 'Cobrar el turno' : 'Agregar ' + palabras().sl;
+    F.nombre.value = r ? r.nombre : pre ? pre.nombre : '';
+    F.apellido.value = r ? r.apellido : pre ? pre.apellido : '';
+    F.fecha.value = r ? r.fecha : (pre && pre.fecha) || hoyISO();
+    F.monto.value = r ? montoEscrito(r.monto) : pre && pre.monto != null ? montoEscrito(pre.monto) : '';
     F.monto._puntos = (F.monto.value.match(/\./g) || []).length;
     const medio = r ? r.medio : (S.config.medios[0] || MEDIOS_DEF[0]);
     pintarMedios(medio);
     marcarSiNo(r ? r.comprobante : esEfectivo(medio));
     $('#campoAtendio').hidden = !hayEquipo();
     // Nuevo: queda elegido el último que se usó en este celu (sirve para una tablet compartida).
-    if (hayEquipo()) pintarAtendio(r ? (r.atendio || duenoNombre()) : LS.get(clave('atendio'), duenoNombre()));
+    if (hayEquipo()) pintarAtendio(r ? (r.atendio || duenoNombre()) : (pre && pre.atendio) || LS.get(clave('atendio'), duenoNombre()));
     $('#btnEliminar').hidden = !r;
     pintarBotonQr();
     $('#formError').hidden = true;
     $('#dlg').showModal();
-    if (!r) setTimeout(() => F.nombre.focus(), 50);
+    if (!r && !pre) setTimeout(() => F.nombre.focus(), 50);
   }
 
   /* ---------- Monto con puntos automáticos ----------
@@ -1909,7 +2115,7 @@
     const conPuntos = ent.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     return dec !== null ? (conPuntos || '0') + ',' + dec : conPuntos;
   }
-  F.monto.addEventListener('input', e => {
+  function alEscribirMonto(e) {
     const el = e.target;
     let texto = el.value;
     // Pegado de otro lado con punto decimal ("15000.50"): ese punto son los centavos.
@@ -1927,7 +2133,8 @@
     const puntos = (nuevo.match(/\./g) || []).length;
     if (puntos !== (el._puntos || 0) && !sinMovimiento()) { el.classList.remove('acomoda'); void el.offsetWidth; el.classList.add('acomoda'); }
     el._puntos = puntos;
-  });
+  }
+  F.monto.addEventListener('input', alEscribirMonto);
   F.monto.addEventListener('animationend', () => F.monto.classList.remove('acomoda'));
 
   // En una carga nueva: efectivo → "Sí"; transferencia, etc. → "No" hasta que muestre.
@@ -1965,6 +2172,10 @@
     $('#dlg').close();
     resaltar = { id: r.id, clase: editando ? 'late' : 'resalta' };
     const guardado = cambio({ t: 'guardar', r });
+    // Venía de un turno: el turno queda "Vino" y anotado con esta venta.
+    const deTurno = !editando && ventaDeTurno && S.turnos.find(x => x.id === ventaDeTurno);
+    ventaDeTurno = null;
+    if (guardado && deTurno) cambio({ t: 'turno', r: Object.assign({}, deTurno, { estado: 'vino', venta: r.id }) });
     if (guardado && !editando) { festejar(); vibrar(15); }
     if (guardado) toast((editando ? 'Cambios guardados ✓' : 'Guardado ✓')
       + (r.comprobante ? '' : ' En espera: se suma a lo cobrado cuando lo muestre')
@@ -1976,6 +2187,194 @@
     if (!confirm(`¿Eliminar el registro de ${r.nombre} ${r.apellido}? No se puede deshacer.`)) return;
     $('#dlg').close();
     if (cambio({ t: 'eliminar', id: r.id })) toast('Registro eliminado');
+  });
+
+  /* =========================================================
+     Turnos (barbería, uñas y otros servicios con turnos)
+     Una agenda aparte de "En espera": un turno no suma plata. Cuando la persona viene,
+     "✓ Vino" abre la venta ya armada (nombre y precio) y el turno queda marcado.
+     ========================================================= */
+  const FT = $('#formTurno');
+  let turnoEdit = null, ventaDeTurno = null, verPasados = false;
+  const aMin = h => { const [a, b] = String(h || '').split(':').map(Number); return a * 60 + b; };
+  const mananaISO = () => { const h = new Date(); return isoDe(new Date(h.getFullYear(), h.getMonth(), h.getDate() + 1)); };
+  const nombreDia = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-AR', { weekday: 'long' }); };
+  function tituloDia(iso) {
+    const [y, m, d] = iso.split('-').map(Number), fecha = `${pad(d)}/${pad(m)}` + (y !== new Date().getFullYear() ? '/' + y : '');
+    if (iso === hoyISO()) return `Hoy · ${fecha}`;
+    if (iso === mananaISO()) return `Mañana · ${fecha}`;
+    const n = nombreDia(iso);
+    return n.charAt(0).toUpperCase() + n.slice(1) + ' ' + fecha;
+  }
+  const ordenTurno = (a, b) => a.fecha !== b.fecha ? (a.fecha < b.fecha ? -1 : 1) : (a.hora || '99') < (b.hora || '99') ? -1 : (a.hora || '99') > (b.hora || '99') ? 1 : 0;
+  // ¿Se pisa con otro turno del mismo día y con la misma persona? ("Cualquiera" se compara con "Cualquiera".)
+  function choques(t) {
+    if (!t.hora || t.estado === 'novino') return [];
+    const a = aMin(t.hora), b = a + durValida(t.dur);
+    return S.turnos.filter(o => o.id !== t.id && o.fecha === t.fecha && o.hora && o.estado !== 'novino'
+      && claveNombre(o.con) === claveNombre(t.con) && aMin(o.hora) < b && a < aMin(o.hora) + durValida(o.dur));
+  }
+  // WhatsApp necesita el número con el código del país (Argentina: 549 + característica + número, sin 0 ni 15).
+  // Si no se entiende el número, se abre WhatsApp igual y se elige el contacto a mano.
+  function telWhatsApp(tel) {
+    let d = String(tel || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.startsWith('54')) { d = d.slice(2); if (d.startsWith('9')) d = d.slice(1); }
+    else if (String(tel).trim().startsWith('+')) return d; // de otro país: tal cual
+    d = d.replace(/^0/, '');
+    if (d.length === 12) { const p = [2, 3, 4].find(i => d.substr(i, 2) === '15'); if (p) d = d.slice(0, p) + d.slice(p + 2); }
+    return d.length === 10 ? '549' + d : '';
+  }
+  function linkRecordar(t) {
+    const cuando = t.fecha === hoyISO() ? 'hoy' : t.fecha === mananaISO() ? 'mañana' : 'el ' + nombreDia(t.fecha) + ' ' + fmtFecha(t.fecha).slice(0, 5);
+    const primer = String(t.nombre || '').trim().split(/\s+/)[0];
+    const msg = `¡Hola${primer ? ' ' + primer : ''}! Te recuerdo tu turno ${cuando}${t.hora ? ' a las ' + t.hora : ''}`
+      + `${S.config.negocio ? ' en ' + S.config.negocio : ''}${t.servicio ? ' (' + t.servicio + ')' : ''}. ¡Te esperamos!`;
+    return `https://wa.me/${S.local === 'demo' ? '' : telWhatsApp(t.tel)}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function tarjetaTurno(t, pendientes, conFecha) {
+    const ch = t.estado ? [] : choques(t), nombre = t.nombre || 'Sin nombre', hoy = hoyISO();
+    const meta = [conFecha ? fmtFecha(t.fecha) : '', t.servicio, fmtDur(durValida(t.dur)), t.con ? '👤 ' + t.con : '', t.nota ? '📝 ' + t.nota : '']
+      .filter(Boolean).map(esc).join(' · ')
+      + (ch.length ? ` · <span class="choque">⚠ Se pisa con ${esc(ch.map(o => o.nombre || o.hora).join(', '))}</span>` : '')
+      + (pendientes.has(t.id) ? ' · <span class="pend">sin subir</span>' : '');
+    const recordar = t.tel && t.fecha >= hoy;
+    const acciones = t.estado === 'vino'
+      ? `<p class="estado-turno ok">✓ Vino${t.venta ? ' · cobrado' : ''}<button type="button" class="link" data-tact="deshacer">Deshacer</button></p>`
+      : t.estado === 'novino'
+      ? `<p class="estado-turno no">✗ No vino<button type="button" class="link" data-tact="deshacer">Deshacer</button></p>`
+      : `<div class="acciones-turno${recordar ? ' tres' : ''}"><button type="button" class="badge ok" data-tact="vino">✓ Vino</button>`
+        + `<button type="button" class="sec" data-tact="novino">No vino</button>`
+        + (recordar ? `<a class="sec" data-tact="recordar" href="${esc(linkRecordar(t))}" target="_blank" rel="noopener">💬 Recordar</a>` : '') + '</div>';
+    return `
+      <article class="item turno${t.estado ? ' hecho' : ''}" data-id="${esc(t.id)}">
+        <button class="cuerpo" data-tact="editar" aria-label="Editar el turno de ${esc(nombre)}">
+          <span class="fila"><span class="nombre"><span class="hora">${esc(t.hora || '--:--')}</span> ${esc(nombre)}</span>${t.precio != null ? `<span class="monto">${esc(fmtMonto(t.precio))}</span>` : ''}</span>
+          <span class="meta">${meta}</span>
+        </button>${acciones}
+      </article>`;
+  }
+  function htmlTurnos(pendientes) {
+    const hoy = hoyISO();
+    let l = S.turnos;
+    if (S.q) { const q = norm(S.q); l = l.filter(t => norm(`${t.nombre} ${t.servicio} ${t.con}`).includes(q)); }
+    const proximos = l.filter(t => t.fecha >= hoy).sort(ordenTurno);
+    const sinMarcar = l.filter(t => t.fecha < hoy && !t.estado).sort(ordenTurno);
+    const pasados = l.filter(t => t.fecha < hoy && t.estado).sort((a, b) => ordenTurno(b, a));
+    let h = '', dia = '';
+    if (!proximos.length) h += `<p class="vacio">${S.q ? 'No hay resultados.' : 'No tenés turnos anotados. Tocá <b>+ Nuevo turno</b> para agendar uno.'}</p>`;
+    for (const t of proximos) {
+      if (t.fecha !== dia) { dia = t.fecha; h += `<h2 class="dia-turnos">${esc(tituloDia(dia))}</h2>`; }
+      h += tarjetaTurno(t, pendientes);
+    }
+    if (sinMarcar.length) h += `<h2 class="titulo-viejos">⚠ Quedaron sin marcar (${sinMarcar.length})</h2>`
+      + `<p class="sub-viejos">Marcá si vinieron o no, así te queda todo al día.</p>` + sinMarcar.map(t => tarjetaTurno(t, pendientes, true)).join('');
+    if (pasados.length) h += verPasados
+      ? `<h2 class="dia-turnos">Turnos anteriores</h2>` + pasados.slice(0, 100).map(t => tarjetaTurno(t, pendientes, true)).join('')
+        + `<button type="button" class="sec mas-lista" data-pasados>Ocultar los turnos anteriores</button>`
+      : `<button type="button" class="sec mas-lista" data-pasados>Ver los turnos anteriores (${pasados.length})</button>`;
+    return h;
+  }
+
+  function accionTurno(act, id) {
+    const t = S.turnos.find(x => x.id === id); if (!t) return;
+    if (act === 'editar') return abrirTurno(t);
+    if (act === 'recordar') return; // el link abre WhatsApp con el mensaje listo
+    if (!puedeCargar()) { toast(msgLicencia(), true); return; }
+    if (act === 'vino') {
+      const [nombre, ...resto] = String(t.nombre || '').trim().split(/\s+/);
+      abrirForm(null, { turno: t.id, nombre: nombre || '', apellido: resto.join(' '), monto: t.precio,
+        fecha: t.fecha < hoyISO() ? t.fecha : hoyISO(), atendio: t.con });
+    } else if (act === 'novino') {
+      resaltar = { id, clase: 'late' };
+      if (cambio({ t: 'turno', r: Object.assign({}, t, { estado: 'novino' }) })) { vibrar(12); toast(t.nombre ? `Anotado: ${t.nombre} no vino` : 'Anotado: no vino'); }
+    } else if (act === 'deshacer') {
+      if (t.estado === 'vino' && t.venta && !confirm('¿Dejar el turno otra vez sin marcar? La venta que cargaste queda igual (si querés, la borrás desde "Todos").')) return;
+      resaltar = { id, clase: 'late' };
+      cambio({ t: 'turno', r: Object.assign({}, t, { estado: '', venta: '' }) });
+    }
+  }
+
+  FT.dur.innerHTML = DURACIONES.map(d => `<option value="${d}">${fmtDur(d)}</option>`).join('');
+  function pintarServiciosTurno(sel) {
+    const nombres = limpiarServicios(S.config.servicios).map(x => x.nombre);
+    if (sel && !nombres.includes(sel)) nombres.push(sel); // un servicio que ya no está en Ajustes
+    $('#campoServicio').hidden = !nombres.length;
+    $('#chipsServicio').innerHTML = nombres.map(n =>
+      `<label class="chip"><input type="radio" name="servicio" value="${esc(n)}"${n === sel ? ' checked' : ''}><span>${esc(n)}</span></label>`).join('');
+  }
+  // "¿Con quién?": solo la dueña de un local con equipo. (El empleado anota los turnos a su nombre.)
+  function pintarConTurno(sel) {
+    $('#campoCon').hidden = !hayEquipo();
+    if (!hayEquipo()) return;
+    const nombres = ['', duenoNombre()].concat(S.config.equipo.map(e => e.nombre));
+    if (sel && !nombres.some(n => claveNombre(n) === claveNombre(sel))) nombres.push(sel);
+    const elegido = nombres.find(n => claveNombre(n) === claveNombre(sel)) || '';
+    $('#chipsCon').innerHTML = nombres.map(n => `<label class="chip"><input type="radio" name="con" value="${esc(n)}"${n === elegido ? ' checked' : ''}>`
+      + `<span>${n ? esc(n) + (n === duenoNombre() ? ' (vos)' : '') : 'Cualquiera'}</span></label>`).join('');
+  }
+  function abrirTurno(t) {
+    if (!puedeCargar()) { toast(msgLicencia(), true); return; }
+    if (!t && topeDemo({ t: 'turno', r: { id: '' } })) { toast(MSG_TOPE_DEMO, true); return; }
+    turnoEdit = t ? t.id : null;
+    FT.reset();
+    $('#tituloTurno').textContent = t ? 'Editar turno' : 'Nuevo turno';
+    FT.nombre.value = t ? t.nombre : '';
+    FT.tel.value = t ? t.tel : '';
+    FT.fecha.value = t ? t.fecha : hoyISO();
+    FT.hora.value = t ? t.hora : '';
+    FT.precio.value = t && t.precio != null ? montoEscrito(t.precio) : '';
+    FT.dur.value = String(t ? durValida(t.dur) : 30);
+    FT.nota.value = t ? t.nota : '';
+    pintarServiciosTurno(t ? t.servicio : '');
+    pintarConTurno(t ? t.con : '');
+    $('#btnBorrarTurno').hidden = !t;
+    $('#turnoError').hidden = true;
+    $('#dlgTurno').showModal();
+    if (!t) setTimeout(() => FT.nombre.focus(), 50);
+  }
+  // Al elegir un servicio se ponen solos su precio y cuánto dura (se pueden cambiar).
+  $('#chipsServicio').addEventListener('change', e => {
+    const x = limpiarServicios(S.config.servicios).find(v => v.nombre === e.target.value); if (!x) return;
+    FT.precio.value = x.precio != null ? montoEscrito(x.precio) : '';
+    FT.dur.value = String(x.dur);
+  });
+  FT.precio.addEventListener('input', alEscribirMonto);
+  FT.addEventListener('submit', e => {
+    e.preventDefault();
+    const antes = turnoEdit ? S.turnos.find(x => x.id === turnoEdit) : null;
+    const serv = FT.querySelector('input[name=servicio]:checked'), con = FT.querySelector('input[name=con]:checked');
+    const precioTxt = FT.precio.value.trim(), precio = precioTxt ? parseMonto(precioTxt) : null;
+    const t = Object.assign({ estado: '', venta: '', creado: new Date().toISOString() }, antes, {
+      id: turnoEdit || nuevoId(),
+      nombre: FT.nombre.value.trim().slice(0, 80), tel: FT.tel.value.trim().slice(0, 30),
+      fecha: FT.fecha.value, hora: FT.hora.value.slice(0, 5),
+      servicio: serv ? serv.value : '', precio, dur: durValida(FT.dur.value),
+      con: hayEquipo() ? (con ? con.value : '') : esEmpleado() ? (antes ? antes.con : String(S.config.yo || '')) : '',
+      nota: FT.nota.value.trim().slice(0, 200),
+    });
+    const err = !t.nombre ? 'Poné el nombre.'
+      : !/^\d{4}-\d{2}-\d{2}$/.test(t.fecha) ? 'Elegí el día.'
+      : !horaValida(t.hora) ? 'Elegí la hora.'
+      : precioTxt && isNaN(precio) ? 'El precio no es válido (ej: 8000 o 8.000).' : '';
+    if (err) { const p = $('#turnoError'); p.textContent = err; p.hidden = false; return; }
+    const ch = t.estado ? [] : choques(t);
+    if (ch.length && !confirm(`Ojo: ese horario se pisa con ${ch.map(o => `${o.nombre} (${o.hora})`).join(', ')}.\n\n¿Guardarlo igual?`)) return;
+    $('#dlgTurno').close();
+    resaltar = { id: t.id, clase: turnoEdit ? 'late' : 'resalta' };
+    if (cambio({ t: 'turno', r: t })) {
+      if (!turnoEdit) vibrar(15);
+      toast(turnoEdit ? 'Turno guardado ✓' : `Turno anotado ✓ ${tituloDia(t.fecha).split(' ·')[0]} a las ${t.hora}`);
+    }
+  });
+  $('#btnTurnoCancelar').addEventListener('click', () => $('#dlgTurno').close());
+  $('#btnBorrarTurno').addEventListener('click', () => {
+    const t = S.turnos.find(x => x.id === turnoEdit); if (!t) return;
+    if (!confirm(`¿Borrar el turno de ${t.nombre || 'esta persona'}? Usalo si se canceló.`)) return;
+    $('#dlgTurno').close();
+    if (cambio({ t: 'sacarTurno', id: t.id })) toast('Turno borrado');
   });
 
   /* =========================================================
@@ -2133,7 +2532,7 @@
   // La pantalla para mostrarle a la clienta. "alPagar" es lo que pasa al tocar "Ya pagó".
   let alPagarQr = null, pantallaPrendida = null;
   function mostrarQrCobro(monto, alPagar) {
-    const q = limpiarQr(S.config.qrCobro);
+    const q = qrDeCobro();
     if (!q) return;
     if (!puedeCargar()) { toast(msgLicencia(), true); return; }
     alPagarQr = alPagar;
@@ -2165,7 +2564,7 @@
   // En el formulario: el botón aparece si hay QR, no es efectivo y todavía no pagó.
   function pintarBotonQr() {
     const m = F.querySelector('input[name=medio]:checked'), si = F.querySelector('input[name=comprobante]:checked');
-    $('#btnQrForm').hidden = !(limpiarQr(S.config.qrCobro) && m && !esEfectivo(m.value) && si && si.value === 'no');
+    $('#btnQrForm').hidden = !(qrDeCobro() && m && !esEfectivo(m.value) && si && si.value === 'no');
   }
   $('#btnQrForm').addEventListener('click', () => {
     const monto = parseMonto(F.monto.value);
@@ -2408,7 +2807,7 @@
         guardarNubeEnCelu(r.nube, r.config);
         if (r.licencia) LS.set('g:nube:licencia', r.licencia);
         $('#dlgCuenta').close();
-        mostrarCodigoLlave(r.nube.codigo, true, () => entrar('nube'));
+        mostrarCodigoLlave(r.nube.codigo, true, () => { entrar('nube'); preguntarTipo(); });
       } else {
         const r = await entrarNube(mail, clave);
         $('#dlgCuenta').close();
@@ -3310,7 +3709,7 @@
       guardarEnCelu(); render(); pintarEstado();
       $('#dlgActivar').close();
       toast('¡Tiky activada! ✓');
-      abrirAjustes();
+      if (tipoValido(S.config.tipo)) abrirAjustes(); else preguntarTipo(abrirAjustes);
     } catch (er) {
       err.textContent = er.red ? 'No hay conexión. Para activar necesitás internet (solo esta vez).'
         : er.message + (/otro aparato/.test(er.message) && esIOS() ? ' (En iPhone, Safari y la app del ícono cuentan como aparatos distintos.)' : '');
@@ -3353,12 +3752,58 @@
      Modo "solo en este celu": ajustes y copia de seguridad
      ========================================================= */
   const FA = $('#formAjustes');
+  FA.tipo.innerHTML = '<option value="">Elegí uno…</option>' + Object.entries(TIPOS).map(([k, v]) => `<option value="${k}">${esc(v.nombre)}</option>`).join('');
+  // Si cambia el rubro y no tocó cómo llama a sus clientes, se acomoda solo (Clienta ↔ Cliente).
+  FA.tipo.addEventListener('change', () => {
+    const antes = TIPOS[FA.tipo.dataset.antes], nuevo = TIPOS[FA.tipo.value];
+    if (nuevo && FA.persona.value.trim() === (antes ? antes.persona : 'Clienta')) FA.persona.value = nuevo.persona;
+    FA.tipo.dataset.antes = FA.tipo.value;
+    verBloqueServicios();
+  });
+  // Servicios y precios (para los turnos): una fila por servicio.
+  const verBloqueServicios = () => { $('#bloqueServicios').hidden = !(TIPOS[FA.tipo.value] || {}).turnos; };
+  function filaServicio(x) {
+    const d = document.createElement('div'); d.className = 'servicio';
+    d.innerHTML = `<input data-s="nombre" placeholder="Servicio (ej: Corte)" autocomplete="off" autocapitalize="sentences" maxlength="60" aria-label="Servicio">
+      <input data-s="precio" class="monto-input" inputmode="decimal" placeholder="Precio" autocomplete="off" aria-label="Precio">
+      <select data-s="dur" aria-label="Cuánto dura">${DURACIONES.map(v => `<option value="${v}">${fmtDur(v)}</option>`).join('')}</select>
+      <button type="button" class="quitar" aria-label="Quitar este servicio">✕</button>`;
+    d.querySelector('[data-s=nombre]').value = x ? x.nombre : '';
+    d.querySelector('[data-s=precio]').value = x && x.precio != null ? montoEscrito(x.precio) : '';
+    d.querySelector('[data-s=dur]').value = String(x ? x.dur : 30);
+    d.querySelector('[data-s=precio]').addEventListener('input', alEscribirMonto);
+    d.querySelector('.quitar').addEventListener('click', () => d.remove());
+    return d;
+  }
+  $('#btnAgregarServicio').addEventListener('click', () => {
+    const f = filaServicio(null); $('#listaServicios').append(f); f.querySelector('input').focus();
+  });
+
+  // Negocio nuevo: se pregunta una vez el tipo. Si la cierra sin elegir, no pasa nada (queda para Ajustes).
+  let alElegirTipo = null;
+  function preguntarTipo(alListo) { alElegirTipo = alListo || null; $('#dlgTipo').showModal(); }
+  $('#opcionesTipo').innerHTML = Object.entries(TIPOS).map(([k, v]) =>
+    `<button type="button" class="sec ancho opcion-nube" data-tipo="${k}">${esc(v.nombre)}</button>`).join('');
+  $('#opcionesTipo').addEventListener('click', e => {
+    const b = e.target.closest('[data-tipo]'), tipo = b && tipoValido(b.dataset.tipo);
+    if (!tipo) return;
+    S.config = Object.assign({}, S.config, { tipo, persona: TIPOS[tipo].persona });
+    if (esNube()) cambio({ t: 'config' }); else { guardarEnCelu(); render(); }
+    $('#dlgTipo').close();
+    seguirTrasTipo();
+  });
+  // (Con "atrás" o Esc también sigue, sin tipo. No se usa el evento "close": no todos los navegadores lo avisan igual.)
+  $('#dlgTipo').addEventListener('cancel', () => setTimeout(seguirTrasTipo, 0));
+  function seguirTrasTipo() { const listo = alElegirTipo; alElegirTipo = null; if (listo) listo(); }
   function abrirAjustes() {
     FA.negocio.value = (S.licencia && S.licencia.negocio) || S.config.negocio || '';
     FA.negocio.readOnly = !!S.licencia; // con licencia, el nombre viene fijo en el código
     $('#notaNegocio').hidden = !S.licencia;
     FA.medios.value = (S.config.medios && S.config.medios.length ? S.config.medios : MEDIOS_DEF).join(', ');
     FA.persona.value = S.config.persona || 'Clienta';
+    FA.tipo.value = FA.tipo.dataset.antes = tipoValido(S.config.tipo);
+    $('#listaServicios').replaceChildren(...limpiarServicios(S.config.servicios).map(filaServicio));
+    verBloqueServicios();
     FA.moneda.value = S.config.moneda || '$';
     // PIN para abrir: nunca se muestra (solo se guarda su "huella"); se puede poner, cambiar o sacar.
     const conPin = !!pinApp();
@@ -3378,6 +3823,7 @@
     FA.querySelector('.ayuda').textContent = esNube() ? 'Se guardan cifrados y los usan todos los celus de tu negocio.' : 'Se guardan solo en este celu.';
     $('#ajustesError').hidden = true;
     qrAjustes = limpiarQr(S.config.qrCobro); qrCambiando = false; FA.linkMP.value = ''; $('#qrError').hidden = true; pintarQrAjustes();
+    FA.querySelector('.bloque-qr').hidden = !QR_COBRO;
     $('#dlgAjustes').showModal();
   }
   FA.addEventListener('submit', async e => {
@@ -3388,13 +3834,24 @@
     const nuevoPin = FA.pinApp.value.trim();
     if (nuevoPin && !FA.sacarPin.checked && !/^\d{4,8}$/.test(nuevoPin)) return error('El PIN tiene que tener entre 4 y 8 números.');
     // Pegó el link y tocó Guardar sin "Armar mi QR": se arma ahora. Si el link está mal, no se guarda nada.
-    if (FA.linkMP.value.trim() && !$('#qrOpciones').hidden && !await armarDesdeLink()) { $('#qrError').scrollIntoView({ block: 'center' }); return; }
+    const servicios = [];
+    for (const f of $('#listaServicios').querySelectorAll('.servicio')) {
+      const nombre = f.querySelector('[data-s=nombre]').value.trim().slice(0, 60), pt = f.querySelector('[data-s=precio]').value.trim();
+      if (!nombre && !pt) continue; // fila vacía: no se guarda
+      if (!nombre) return error('A un servicio le falta el nombre.');
+      const precio = pt ? parseMonto(pt) : null;
+      if (pt && isNaN(precio)) return error(`El precio de "${nombre}" no es válido (ej: 8000 o 8.000).`);
+      servicios.push({ nombre, precio, dur: durValida(f.querySelector('[data-s=dur]').value) });
+    }
+    if (QR_COBRO && FA.linkMP.value.trim() && !$('#qrOpciones').hidden && !await armarDesdeLink()) { $('#qrError').scrollIntoView({ block: 'center' }); return; }
     const medios = FA.medios.value.split(',').map(s => s.trim().slice(0, 100)).filter(Boolean);
     S.config = Object.assign({}, S.config, {
       negocio,
       medios: medios.length ? medios : MEDIOS_DEF,
       moneda: FA.moneda.value.trim().slice(0, 5) || '$',
       persona: FA.persona.value.trim().slice(0, 40) || 'Clienta',
+      tipo: tipoValido(FA.tipo.value),
+      servicios: limpiarServicios(servicios),
       qrCobro: qrAjustes,
     });
     if (soyDuenaNube()) {
@@ -3410,8 +3867,8 @@
     }
     $('#dlgAjustes').close();
     if (S.local === 'demo') { // (solo se llega acá en la página de prueba)
-      const { medios, moneda, persona, qrCobro } = S.config;
-      ajustesPrueba = { negocio, medios, moneda, persona, qrCobro };
+      const { medios, moneda, persona, qrCobro, tipo, servicios } = S.config;
+      ajustesPrueba = { negocio, medios, moneda, persona, qrCobro, tipo, servicios };
       LS.set('prueba:ajustes', ajustesPrueba); render(); toast(msg); return;
     }
     if (esNube()) { cambio({ t: 'config' }); toast(msg); return; } // se sube (cifrado) para todos los celus del negocio
@@ -3477,7 +3934,7 @@
   // La copia es un Excel normal (se puede abrir y mirar) que además lleva adentro todo lo
   // necesario para recuperar la app: ajustes + registros.
   $('#btnCopia').addEventListener('click', async () => {
-    const datos = { app: 'Tiky', version: 1, creada: new Date().toISOString(), config: S.config, registros: S.regs };
+    const datos = { app: 'Tiky', version: 1, creada: new Date().toISOString(), config: S.config, registros: S.regs, turnos: S.turnos };
     const blob = crearXlsx(S.regs, JSON.stringify(datos));
     const nombre = `Tiky - copia de seguridad - ${nombreArchivo()} - ${isoDe(new Date())}.xlsx`;
     if (await bajarArchivo(blob, nombre, true)) {
@@ -3559,9 +4016,12 @@
       moneda: String(c.moneda || '$').slice(0, 5),
       persona: String(c.persona || 'Clienta').slice(0, 40),
       qrCobro: limpiarQr(c.qrCobro),
+      tipo: tipoValido(c.tipo),
+      servicios: limpiarServicios(c.servicios),
     };
     if (S.licencia) S.config.negocio = S.licencia.negocio; // el nombre de la licencia no se pisa con el de la copia
     S.base = regs; S.outbox = []; S.ultimaCopia = Date.now();
+    S.turnosBase = (Array.isArray(datos.turnos) ? datos.turnos : []).map(limpiarTurno).filter(Boolean);
     recalcular(); guardarEnCelu(); render(); pintarEstado();
     toast('Copia recuperada ✓');
   });
@@ -3612,12 +4072,12 @@
      Eventos generales
      ========================================================= */
   $('#btnCancelar').addEventListener('click', () => $('#dlg').close());
-  $('#btnNueva').addEventListener('click', () => abrirForm(null));
+  $('#btnNueva').addEventListener('click', () => S.filtro === 'turnos' ? abrirTurno(null) : abrirForm(null));
   $('#btnActualizar').addEventListener('click', sincronizar);
   $('#buscar').addEventListener('input', e => { S.q = e.target.value.trim(); cuantosVer = DE_A; render(); });
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
     if (S.filtro === b.dataset.filtro) return;
-    const orden = ['hoy', 'espera', 'todos'];
+    const orden = ordenTabs();
     $('#lista').dataset.dir = orden.indexOf(b.dataset.filtro) > orden.indexOf(S.filtro) ? 'der' : 'izq';
     S.filtro = b.dataset.filtro; cuantosVer = DE_A; animarTodo = true; vibrar(8); render();
     setTimeout(() => { delete $('#lista').dataset.dir; }, 700);
@@ -3628,6 +4088,9 @@
     if (e.target.closest('[data-mas]')) { cuantosVer += DE_A; render(); return; } // "Mostrar más"
     const ir = e.target.closest('[data-ir]');
     if (ir) { document.querySelector(`.tab[data-filtro="${ir.dataset.ir}"]`).click(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (e.target.closest('[data-pasados]')) { verPasados = !verPasados; render(); return; }
+    const ta = e.target.closest('[data-tact]');
+    if (ta) { const it = ta.closest('.item'); if (it) accionTurno(ta.dataset.tact, it.dataset.id); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const id = b.closest('.item').dataset.id;
     if (b.dataset.act === 'editar') abrirForm(S.regs.find(r => r.id === id));
