@@ -106,6 +106,24 @@
   .servicio [data-s] { margin: 0; }
   .servicio .quitar { border: 0; background: none; color: var(--danger); font-size: 18px; padding: 0; }
   /* Turnos */
+  .turnos-arriba { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0 0 12px; }
+  .turnos-arriba button { padding: 11px 6px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; }
+  #lista > .turnos-arriba + .dia-turnos { margin-top: 4px; }
+  .aviso-pedido { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--wait-bg); color: var(--wait); font-size: 14px; }
+  .aviso-pedido p { margin: 0; } .aviso-pedido p + p { margin-top: 6px; }
+  .dia-horario { padding: 6px 0 10px; border-bottom: 1px dashed var(--line); margin-bottom: 6px; }
+  .dia-horario .tilde-check { margin: 0; min-height: 36px; }
+  .rango { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-top: 6px; color: var(--muted); font-size: 14px; }
+  .rango select { margin: 0; }
+  .rango button { height: 44px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 20px; padding: 0; }
+  .libre { display: inline-flex; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; }
+  .libre button { border: 0; background: none; color: var(--danger); font: inherit; padding: 4px 8px; }
+  #listaLibres { margin-bottom: 14px; } #listaLibres:empty { display: none; }
+  textarea { display: block; width: 100%; margin-top: 4px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px;
+    background: var(--card); color: var(--ink); resize: vertical; }
+  textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  a.ancho { text-align: center; text-decoration: none; }
+  .junto { margin-top: 10px; }
   .dia-turnos { margin: 18px 0 8px; font-size: 15px; }
   #lista > .dia-turnos:first-child { margin-top: 4px; }
   .item.turno .hora { font-variant-numeric: tabular-nums; font-weight: 800; margin-right: 4px; }
@@ -569,6 +587,7 @@
 <dialog id="dlgTurno">
   <form id="formTurno" novalidate>
     <h2 id="tituloTurno">Nuevo turno</h2>
+    <div class="aviso-pedido" id="avisoPedido" hidden></div>
     <label>Nombre<input name="nombre" autocomplete="off" autocapitalize="words" maxlength="80"></label>
     <label>WhatsApp <small>(opcional, para recordarle el turno)</small><input name="tel" type="tel" inputmode="tel" autocomplete="off" maxlength="30" placeholder="Ej: 11 2345 6789"></label>
     <div class="dos">
@@ -594,6 +613,86 @@
       <button type="submit" class="pri">Guardar</button>
     </div>
     <button type="button" class="borrar" id="btnBorrarTurno" hidden>Borrar turno (se canceló)</button>
+  </form>
+</dialog>
+
+<!-- Turnos por link: el cliente elige en turno.html y el pedido llega por WhatsApp. -->
+<dialog id="dlgAgenda">
+  <form id="formAgenda" novalidate>
+    <h2>Mi link de turnos</h2>
+    <p class="ayuda">Tu cliente abre el link, elige servicio, día y hora, y el pedido te llega por WhatsApp. Vos lo anotás en Tiky con un toque.</p>
+    <label>WhatsApp del negocio (ahí te llegan los pedidos)<input name="tel" type="tel" inputmode="tel" autocomplete="off" maxlength="30" placeholder="Ej: 11 2345 6789"></label>
+    <fieldset>
+      <legend>¿Cuándo atendés? (con + sumás otro horario, si cortás al mediodía)</legend>
+      <div id="listaHorario"></div>
+      <button type="button" class="sec ancho" id="btnCopiarHorario">Usar el primer horario en todos los días</button>
+    </fieldset>
+    <fieldset>
+      <legend>Días que no atendés (feriados, vacaciones)</legend>
+      <div class="chips" id="listaLibres"></div>
+      <div class="dos">
+        <label>Desde<input name="libreDesde" type="date"></label>
+        <label>Hasta (si son varios)<input name="libreHasta" type="date"></label>
+      </div>
+      <button type="button" class="sec ancho" id="btnAgregarLibre">+ Agregar días</button>
+    </fieldset>
+    <label class="tilde-check" id="filaConQuien" hidden style="margin-bottom:14px"><input type="checkbox" name="con"> Que el cliente elija con quién (se ven los nombres del equipo)</label>
+    <p class="error" id="agendaError" hidden></p>
+    <div class="acciones">
+      <button type="button" class="sec" id="btnAgendaCancelar">Cancelar</button>
+      <button type="submit" class="pri">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgLink">
+  <form novalidate>
+    <h2>Tu link de turnos está listo</h2>
+    <p class="ayuda">Mandáselo por WhatsApp a quien quiera un turno.</p>
+    <button type="button" class="pri ancho" id="btnLinkCompartir">Compartir link</button>
+    <button type="button" class="sec ancho junto" id="btnLinkCopiar">Copiar link</button>
+    <a class="sec ancho junto" id="lnkVerLink" target="_blank" rel="noopener">Ver lo que ve tu cliente</a>
+    <button type="button" class="sec ancho junto" id="btnLinkCambiar">Cambiar horarios o días</button>
+    <p class="ayuda" style="margin:14px 0">El link lleva guardados tus horarios, servicios y precios de ahora. <b>Si cambiás algo, compartilo de nuevo.</b> Tu cliente no ve qué horarios ya están ocupados: si dos turnos se pisan, Tiky te avisa a vos.</p>
+    <button type="button" class="sec ancho" id="btnLinkCerrar">Cerrar</button>
+  </form>
+</dialog>
+
+<dialog id="dlgPegar">
+  <form id="formPegar" novalidate>
+    <h2>Pegar un pedido de turno</h2>
+    <p class="ayuda">En WhatsApp, mantené apretado el mensaje del cliente y tocá Copiar. Después pegalo acá, entero.</p>
+    <label>Mensaje<textarea name="texto" rows="4" autocomplete="off" spellcheck="false"></textarea></label>
+    <p class="error" id="pegarPedidoError" hidden></p>
+    <div class="acciones">
+      <button type="button" class="sec" id="btnPegarCancelar">Cancelar</button>
+      <button type="submit" class="pri">Seguir</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPedidoOtro">
+  <form novalidate>
+    <h2>Te pidieron un turno</h2>
+    <p class="resumen-pedido" id="pedidoOtroQuien"></p>
+    <p class="ayuda">En este navegador no está abierto tu Tiky. Para anotarlo:</p>
+    <ol class="pasos-instalar">
+      <li>Tocá <b>Copiar pedido</b>.</li>
+      <li>Abrí Tiky desde donde lo usás siempre (el ícono de tu pantalla).</li>
+      <li>Entrá a <b>Turnos</b> y tocá <b>Pegar pedido</b>.</li>
+    </ol>
+    <button type="button" class="pri ancho" id="btnCopiarPedido">Copiar pedido</button>
+    <button type="button" class="sec ancho junto" id="btnPedidoOtroCerrar">Cerrar</button>
+  </form>
+</dialog>
+
+<dialog id="dlgAnotado" class="cartel">
+  <form novalidate>
+    <div class="icono-grande">✅</div>
+    <h2>Turno anotado</h2>
+    <p id="anotadoQue"></p>
+    <a class="pri ancho" id="lnkConfirmar" target="_blank" rel="noopener">Confirmarle por WhatsApp</a>
+    <button type="button" class="sec ancho junto" id="btnAnotadoCerrar">Listo</button>
   </form>
 </dialog>
 
@@ -1044,7 +1143,7 @@
   // y todos los celus que la tengan abierta reciben el aviso "Hay una versión nueva".
   const VERSION = '5.3';
   // Lo que se muestra una vez después de actualizar. Escribí qué cambió (o dejalo vacío '').
-  const NOVEDADES = 'Nuevo: si tenés barbería, peluquería o un salón, ahora anotás los turnos en Tiky. Elegí tu tipo de negocio y cargá tus servicios en ⚙ Ajustes, y te aparece la pestaña Turnos. Y un numerito rojo te muestra cuántos hay en espera. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
+  const NOVEDADES = 'Nuevo: si tenés barbería, peluquería o un salón, ahora anotás los turnos en Tiky. Elegí tu tipo de negocio y cargá tus servicios en ⚙ Ajustes, y te aparece la pestaña Turnos. Ahí también armás tu link para que tus clientes pidan turno por WhatsApp. Y un numerito rojo te muestra cuántos hay en espera. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
   const NOVEDADES_LEGALES = true; // agrega al aviso los links a Términos y Privacidad
 
   // Link /exec de tu planilla "Licencias Tiky". Vacío = "Tiky Solo" se usa sin código de activación.
@@ -1075,6 +1174,25 @@
   const limpiarServicios = l => (Array.isArray(l) ? l : [])
     .map(x => x && { nombre: String(x.nombre || '').trim().slice(0, 60), precio: precioValido(x.precio), dur: durValida(x.dur) })
     .filter(x => x && x.nombre).slice(0, 30);
+  const fechaValida = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '');
+  // Agenda del link de turnos: horario[0] es domingo; cada día tiene hasta 2 tramos [desde, hasta] en minutos.
+  const HORARIO_DEF = [[], [[540, 1200]], [[540, 1200]], [[540, 1200]], [[540, 1200]], [[540, 1200]], [[540, 1200]]];
+  function limpiarAgenda(a) {
+    if (!a || typeof a !== 'object') return null;
+    const dia = d => {
+      const l = []; let fin = 0;
+      (Array.isArray(d) ? d : []).slice(0, 2).forEach(r => {
+        const [x, y] = Array.isArray(r) ? r : [];
+        if (Number.isInteger(x) && Number.isInteger(y) && x >= fin && y > x && y <= 1440) { l.push([x, y]); fin = y; }
+      });
+      return l;
+    };
+    const hoy = hoyISO(), h = Array.isArray(a.horario) ? a.horario : [];
+    return { tel: String(a.tel || '').trim().slice(0, 30), horario: Array.from({ length: 7 }, (_, i) => dia(h[i])),
+      libres: (Array.isArray(a.libres) ? a.libres : []).filter(r => Array.isArray(r) && fechaValida(r[0]) && fechaValida(r[1]) && r[0] <= r[1] && r[1] >= hoy)
+        .map(r => [r[0], r[1]]).sort((x, y) => x[0] < y[0] ? -1 : 1).slice(0, 40),
+      con: a.con !== false };
+  }
   const horaValida = h => /^([01]\d|2[0-3]):[0-5]\d$/.test(h || '') ? h : '';
   // Un turno: quién, cuándo, qué servicio y con quién. "estado": '' (por venir), 'vino' o 'novino'.
   function limpiarTurno(t) {
@@ -1553,7 +1671,7 @@
       if (soyDuena && ops.some(op => op.t === 'config')) { // la dueña cambió los ajustes: se suben (cifrados)
         const nueva = { negocio: S.config.negocio, medios: S.config.medios, moneda: S.config.moneda, persona: S.config.persona, dueno: S.config.dueno || '',
           totalesEmpleados: !!S.config.totalesEmpleados, qrCobro: limpiarQr(S.config.qrCobro), tipo: tipoValido(S.config.tipo),
-          servicios: limpiarServicios(S.config.servicios) };
+          servicios: limpiarServicios(S.config.servicios), agenda: limpiarAgenda(S.config.agenda) };
         await conTiempo(F.setDoc(F.doc(db, 'negocios', n, 'config', 'general'), { datos: await cifrar(k, nueva), actualizado: ahora(), borrado: false }));
         config = Object.assign({}, CONFIG_DEF, nueva);
       }
@@ -2327,7 +2445,8 @@
     const proximos = l.filter(t => t.fecha >= hoy).sort(ordenTurno);
     const sinMarcar = l.filter(t => t.fecha < hoy && !t.estado).sort(ordenTurno);
     const pasados = l.filter(t => t.fecha < hoy && t.estado).sort((a, b) => ordenTurno(b, a));
-    let h = '', dia = '';
+    let h = !puedeCargar() ? '' : `<div class="turnos-arriba">${esEmpleado() ? '' : '<button type="button" class="sec" data-link>🔗 Mi link de turnos</button>'}<button type="button" class="sec" data-pegar>📋 Pegar pedido</button></div>`;
+    let dia = '';
     if (!proximos.length) h += `<p class="vacio">${S.q ? 'No hay resultados.' : 'No tenés turnos anotados. Tocá <b>+ Nuevo turno</b> para agendar uno.'}</p>`;
     for (const t of proximos) {
       if (t.fecha !== dia) { dia = t.fecha; h += `<h2 class="dia-turnos">${esc(tituloDia(dia))}</h2>`; }
@@ -2382,12 +2501,17 @@
     $('#chipsCon').innerHTML = nombres.map(n => `<label class="chip"><input type="radio" name="con" value="${esc(n)}"${n === elegido ? ' checked' : ''}>`
       + `<span>${n ? esc(n) + (n === duenoNombre() ? ' (vos)' : '') : 'Cualquiera'}</span></label>`).join('');
   }
-  function abrirTurno(t) {
+  let pedidoAbierto = null; // el pedido del cliente que se está por anotar
+  function abrirTurno(t, pedido, avisos) {
     if (!puedeCargar()) { toast(msgLicencia(), true); return; }
     if (!t && topeDemo({ t: 'turno', r: { id: '' } })) { toast(MSG_TOPE_DEMO, true); return; }
     turnoEdit = t ? t.id : null;
+    pedidoAbierto = pedido || null;
     FT.reset();
-    $('#tituloTurno').textContent = t ? 'Editar turno' : 'Nuevo turno';
+    $('#tituloTurno').textContent = t ? 'Editar turno' : pedido ? 'Te pidieron un turno' : 'Nuevo turno';
+    $('#avisoPedido').hidden = !(avisos && avisos.length);
+    $('#avisoPedido').innerHTML = (avisos || []).map(x => `<p>⚠ ${esc(x)}</p>`).join('');
+    t = t || pedido;
     FT.nombre.value = t ? t.nombre : '';
     FT.tel.value = t ? t.tel : '';
     FT.fecha.value = t ? t.fecha : hoyISO();
@@ -2397,7 +2521,7 @@
     FT.nota.value = t ? t.nota : '';
     pintarServiciosTurno(t ? t.servicio : '');
     pintarConTurno(t ? t.con : '');
-    $('#btnBorrarTurno').hidden = !t;
+    $('#btnBorrarTurno').hidden = !turnoEdit;
     $('#turnoError').hidden = true;
     $('#dlgTurno').showModal();
     if (!t) setTimeout(() => FT.nombre.focus(), 50);
@@ -2415,11 +2539,11 @@
     const serv = FT.querySelector('input[name=servicio]:checked'), con = FT.querySelector('input[name=con]:checked');
     const precioTxt = FT.precio.value.trim(), precio = precioTxt ? parseMonto(precioTxt) : null;
     const t = Object.assign({ estado: '', venta: '', creado: new Date().toISOString() }, antes, {
-      id: turnoEdit || nuevoId(),
+      id: turnoEdit || (pedidoAbierto ? pedidoAbierto.id : nuevoId()),
       nombre: FT.nombre.value.trim().slice(0, 80), tel: FT.tel.value.trim().slice(0, 30),
       fecha: FT.fecha.value, hora: FT.hora.value.slice(0, 5),
       servicio: serv ? serv.value : '', precio, dur: durValida(FT.dur.value),
-      con: hayEquipo() ? (con ? con.value : '') : esEmpleado() ? (antes ? antes.con : String(S.config.yo || '')) : '',
+      con: hayEquipo() ? (con ? con.value : '') : esEmpleado() ? (antes ? antes.con : (pedidoAbierto && pedidoAbierto.con) || String(S.config.yo || '')) : '',
       nota: FT.nota.value.trim().slice(0, 200),
     });
     const err = !t.nombre ? 'Poné el nombre.'
@@ -2434,6 +2558,7 @@
     resaltar = { id: t.id, clase: turnoEdit ? 'late' : 'resalta' };
     if (cambio({ t: 'turno', r: t })) {
       if (!turnoEdit) vibrar(15);
+      if (pedidoAbierto) { pedidoAbierto = null; mostrarAnotado(t); return; }
       toast(turnoEdit ? 'Turno guardado ✓' : `Turno anotado ✓ ${tituloDia(t.fecha).split(' ·')[0]} a las ${t.hora}`);
     }
   });
@@ -2444,6 +2569,205 @@
     $('#dlgTurno').close();
     if (cambio({ t: 'sacarTurno', id: t.id })) toast('Turno borrado');
   });
+
+  /* ---------- Turnos por link ----------
+     1. La dueña comparte su link (turno.html#a=…). Adentro van sus horarios, servicios y WhatsApp.
+     2. El cliente elige y manda el pedido por WhatsApp. El mensaje trae un link (#turno=…) con el pedido.
+     3. Al tocarlo (o pegarlo), Tiky abre el turno ya completo. Nunca se anota solo: siempre se revisa y se guarda.
+     Lo que va después del # no viaja a ningún servidor. */
+  const codificarLink = o => {
+    let b = ''; new TextEncoder().encode(JSON.stringify(o)).forEach(x => { b += String.fromCharCode(x); });
+    return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + 'Z'; // la Z del final avisa si el link llegó cortado
+  };
+  function linkTurnos() {
+    const a = limpiarAgenda(S.config.agenda);
+    const equipo = a.con && hayEquipo() ? [S.config.yo === 'Dueño/a' ? '' : S.config.yo].concat(S.config.equipo.map(e => e.nombre)).filter(Boolean) : [];
+    const u = new URL('turno.html', location.origin + location.pathname);
+    u.hash = 'a=' + codificarLink({ n: S.config.negocio, t: telWhatsApp(a.tel), m: S.config.moneda, s: limpiarServicios(S.config.servicios).map(x => [x.nombre, x.precio, x.dur]),
+      h: a.horario, x: a.libres, c: equipo, p: !PRUEBA ? 0 : S.local === 'demo' ? 2 : 1, k: colorGuardado() });
+    return u.href;
+  }
+  const agendaLista = () => { const a = limpiarAgenda(S.config.agenda); return !!a && !!telWhatsApp(a.tel) && a.horario.some(d => d.length); };
+  function abrirLink() {
+    if (!agendaLista()) return abrirAgenda();
+    $('#lnkVerLink').href = linkTurnos();
+    $('#dlgLink').showModal();
+  }
+  const copiar = async (txt, listo) => { try { await navigator.clipboard.writeText(txt); toast(listo); } catch (e) { prompt('Copialo desde acá:', txt); } };
+  $('#btnLinkCompartir').addEventListener('click', async () => {
+    const url = linkTurnos(), text = `Pedí tu turno en ${S.config.negocio}:`;
+    if (navigator.share) { try { await navigator.share({ text, url }); $('#dlgLink').close(); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    $('#dlgLink').close(); copiar(text + '\n' + url, 'Link copiado ✓ Pegalo en WhatsApp');
+  });
+  $('#btnLinkCopiar').addEventListener('click', () => { $('#dlgLink').close(); copiar(linkTurnos(), 'Link copiado ✓'); });
+  $('#btnLinkCambiar').addEventListener('click', () => { $('#dlgLink').close(); abrirAgenda(); });
+  $('#btnLinkCerrar').addEventListener('click', () => $('#dlgLink').close());
+
+  // Horarios, días libres y WhatsApp del negocio.
+  const FG = $('#formAgenda'), DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const fmtMin = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  let libresEdit = [];
+  function filaRango(r, segundo) {
+    const d = document.createElement('div'); d.className = 'rango';
+    const opciones = v => { const l = []; for (let m = 360; m <= 1440; m += 30) l.push(m); if (!l.includes(v)) l.push(v); return l.sort((a, b) => a - b).map(m => `<option value="${m}"${m === v ? ' selected' : ''}>${fmtMin(m)}</option>`).join(''); };
+    d.innerHTML = `<select aria-label="Desde">${opciones(r[0])}</select>a<select aria-label="Hasta">${opciones(r[1])}</select><button type="button" aria-label="${segundo ? 'Sacar este horario' : 'Sumar otro horario'}">${segundo ? '✕' : '+'}</button>`;
+    d.querySelector('button').addEventListener('click', () => {
+      const caja = d.parentElement;
+      if (segundo) d.remove();
+      else if (caja.children.length < 2) { const fin = Number(d.querySelectorAll('select')[1].value); caja.append(filaRango(fin < 960 ? [960, 1200] : [Math.min(fin, 1380), Math.min(fin + 120, 1440)], true)); }
+    });
+    return d;
+  }
+  function pintarHorario(horario) {
+    $('#listaHorario').replaceChildren(...[1, 2, 3, 4, 5, 6, 0].map(i => {
+      const d = document.createElement('div'); d.className = 'dia-horario'; d.dataset.dia = i;
+      d.innerHTML = `<label class="tilde-check"><input type="checkbox"${horario[i].length ? ' checked' : ''}> ${DIAS[i]}</label><div class="rangos"></div>`;
+      const caja = d.querySelector('.rangos'), tilde = d.querySelector('input');
+      caja.append(...(horario[i].length ? horario[i] : [[540, 1200]]).map((r, j) => filaRango(r, j > 0)));
+      caja.hidden = !tilde.checked;
+      tilde.addEventListener('change', () => { caja.hidden = !tilde.checked; });
+      return d;
+    }));
+  }
+  const leerHorario = () => {
+    const h = [[], [], [], [], [], [], []];
+    $('#listaHorario').querySelectorAll('.dia-horario').forEach(d => {
+      if (d.querySelector('input').checked) h[d.dataset.dia] = [...d.querySelectorAll('.rango')].map(r => [...r.querySelectorAll('select')].map(x => Number(x.value)));
+    });
+    return h;
+  };
+  function pintarLibres() {
+    const dm = f => f.slice(8) + '/' + f.slice(5, 7);
+    $('#listaLibres').innerHTML = libresEdit.map((r, i) => `<span class="libre">${r[0] === r[1] ? dm(r[0]) : dm(r[0]) + ' al ' + dm(r[1])}<button type="button" data-i="${i}" aria-label="Sacar">✕</button></span>`).join('');
+  }
+  $('#listaLibres').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { libresEdit.splice(Number(b.dataset.i), 1); pintarLibres(); } });
+  const errorAgenda = t => { $('#agendaError').textContent = t; $('#agendaError').hidden = !t; return !t; };
+  function agregarLibre() {
+    const d = FG.libreDesde.value, h = FG.libreHasta.value || d;
+    if (!d && !h) return true;
+    if (!fechaValida(d) || !fechaValida(h)) return errorAgenda('Elegí desde qué día no atendés.');
+    if (h < d) return errorAgenda('En los días que no atendés, "Hasta" tiene que ser después de "Desde".');
+    if (h < hoyISO()) return errorAgenda('Esos días ya pasaron.');
+    if (!libresEdit.some(r => r[0] === d && r[1] === h)) libresEdit.push([d, h]);
+    FG.libreDesde.value = FG.libreHasta.value = ''; pintarLibres();
+    return errorAgenda('');
+  }
+  $('#btnAgregarLibre').addEventListener('click', () => { if (!FG.libreDesde.value && !FG.libreHasta.value) errorAgenda('Elegí el día y tocá Agregar.'); else agregarLibre(); });
+  $('#btnCopiarHorario').addEventListener('click', () => {
+    const h = leerHorario(), primero = [1, 2, 3, 4, 5, 6, 0].map(i => h[i]).find(d => d.length);
+    if (!primero) { errorAgenda('Marcá primero un día.'); return; }
+    pintarHorario(h.map(d => d.length ? primero : [])); toast('Listo ✓');
+  });
+  function abrirAgenda() {
+    if (!puedeCargar()) { toast(msgLicencia(), true); return; }
+    const a = limpiarAgenda(S.config.agenda) || { tel: '', horario: HORARIO_DEF, libres: [], con: true };
+    FG.reset(); FG.tel.value = a.tel; FG.con.checked = a.con;
+    $('#filaConQuien').hidden = !hayEquipo();
+    libresEdit = a.libres.slice(); pintarLibres(); pintarHorario(a.horario); errorAgenda('');
+    $('#dlgAgenda').showModal();
+  }
+  $('#btnAgendaCancelar').addEventListener('click', () => $('#dlgAgenda').close());
+  FG.addEventListener('submit', e => {
+    e.preventDefault();
+    const horario = leerHorario();
+    if (!telWhatsApp(FG.tel.value)) return errorAgenda('Revisá el WhatsApp: va con la característica, sin 0 ni 15 (ej: 11 2345 6789).');
+    if (!horario.some(d => d.length)) return errorAgenda('Marcá al menos un día.');
+    const mal = [1, 2, 3, 4, 5, 6, 0].find(i => horario[i].some((r, j) => r[1] <= r[0] || (j && r[0] < horario[i][j - 1][1])));
+    if (mal !== undefined) return errorAgenda(`Revisá el horario del ${DIAS[mal].toLowerCase()}: tiene que terminar después de empezar, y los dos horarios no se pueden pisar.`);
+    if (!agregarLibre()) return; // eligió un día y se olvidó de tocar "Agregar"
+    const agenda = limpiarAgenda({ tel: FG.tel.value, horario, libres: libresEdit, con: FG.con.checked });
+    S.config = Object.assign({}, S.config, { agenda });
+    if (S.local === 'demo') { ajustesPrueba = Object.assign({}, ajustesPrueba, { agenda }); LS.set('prueba:ajustes', ajustesPrueba); }
+    else if (esNube()) { if (!cambio({ t: 'config' })) return; }
+    else guardarEnCelu();
+    $('#dlgAgenda').close();
+    abrirLink();
+  });
+
+  // Lee un pedido de un link o de un mensaje entero de WhatsApp. null: no hay pedido; { mal }: llegó cortado.
+  function leerPedido(texto) {
+    const m = /[#&]turno=([\w-]*)/.exec(String(texto || ''));
+    if (!m) return null;
+    try {
+      if (!m[1].endsWith('Z')) return { mal: true };
+      const x = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].slice(0, -1).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+      if (!Array.isArray(x) || x[0] !== 1 || !/^[a-z0-9]{8,24}$/.test(x[1])) return { mal: true };
+      const t = limpiarTurno({ id: 'pedido-' + x[1], nombre: x[2], tel: x[3], fecha: x[4], hora: x[5], servicio: x[6], precio: x[7], dur: x[8], con: x[9], nota: x[10] });
+      return t && t.nombre && t.hora ? { t, negocio: String(x[11] || '').slice(0, 100), codigo: m[1] } : { mal: true };
+    } catch (e) { return { mal: true }; }
+  }
+  const MSG_CORTADO = 'Ese pedido llegó cortado. Pedile que te lo mande de nuevo.';
+  function abrirPedido(p) {
+    if (S.filtro !== 'turnos') document.querySelector('.tab[data-filtro=turnos]').click();
+    if (S.turnos.some(x => x.id === p.t.id)) { resaltar = { id: p.t.id, clase: 'resalta' }; render(); toast('Ese pedido ya está anotado ✓'); return; }
+    const t = Object.assign({}, p.t), avisos = [], ahora = new Date();
+    if (claveNombre(p.negocio) !== claveNombre(S.config.negocio)) avisos.push(`El pedido dice ser para "${p.negocio}", no para ${S.config.negocio}.`);
+    // El precio y la duración salen de tus Ajustes de hoy, no de lo que diga el mensaje.
+    const s = limpiarServicios(S.config.servicios).find(x => claveNombre(x.nombre) === claveNombre(t.servicio));
+    if (s) {
+      if (s.precio !== t.precio) avisos.push(`El cliente vio otro precio (${t.precio === null ? 'sin precio' : fmtMonto(t.precio)}): pidió con un link viejo.`);
+      Object.assign(t, { servicio: s.nombre, precio: s.precio, dur: s.dur });
+    } else if (t.servicio) avisos.push(`"${t.servicio}" no está en tus servicios. Revisá el precio.`);
+    const [y, m, d] = t.fecha.split('-').map(Number), a = limpiarAgenda(S.config.agenda), desde = aMin(t.hora), hasta = desde + durValida(t.dur);
+    if (new Date(y, m - 1, d, Math.floor(desde / 60), desde % 60) < ahora) avisos.push('Ese día y hora ya pasaron.');
+    if (a && a.libres.some(r => t.fecha >= r[0] && t.fecha <= r[1])) avisos.push('Ese día no atendés.');
+    else if (a && a.horario.some(x => x.length) && !a.horario[new Date(y, m - 1, d).getDay()].some(r => desde >= r[0] && hasta <= r[1])) avisos.push('Está fuera de tu horario.');
+    const ch = choques(t);
+    if (ch.length) avisos.push(`Se pisa con ${ch.map(o => `${o.nombre} (${o.hora})`).join(', ')}.`);
+    abrirTurno(null, t, avisos);
+  }
+  function mostrarAnotado(t) {
+    const cuando = `${nombreDia(t.fecha)} ${t.fecha.slice(8)}/${t.fecha.slice(5, 7)} a las ${t.hora}`;
+    $('#anotadoQue').textContent = `${t.nombre} · ${cuando}`;
+    const msg = `¡Hola ${t.nombre.split(/\s+/)[0]}! Tu turno en ${S.config.negocio} está confirmado: ${cuando}${t.servicio ? ` (${t.servicio})` : ''}. ¡Te esperamos!`;
+    $('#lnkConfirmar').href = `https://wa.me/${telWhatsApp(t.tel)}?text=${encodeURIComponent(msg)}`;
+    $('#dlgAnotado').showModal();
+  }
+  $('#lnkConfirmar').addEventListener('click', () => $('#dlgAnotado').close());
+  $('#btnAnotadoCerrar').addEventListener('click', () => $('#dlgAnotado').close());
+
+  // "Pegar pedido": primero prueba con lo que ya está copiado; si no hay un pedido, deja pegarlo a mano.
+  async function pegarPedido() {
+    let txt = '';
+    try { txt = await navigator.clipboard.readText(); } catch (e) {}
+    const p = leerPedido(txt);
+    if (p && !p.mal) return abrirPedido(p);
+    $('#formPegar').reset(); $('#pegarPedidoError').hidden = true;
+    $('#dlgPegar').showModal();
+  }
+  $('#btnPegarCancelar').addEventListener('click', () => $('#dlgPegar').close());
+  $('#formPegar').addEventListener('submit', e => {
+    e.preventDefault();
+    const p = leerPedido(e.target.texto.value), err = $('#pegarPedidoError');
+    if (!p || p.mal) { err.textContent = p ? MSG_CORTADO : 'Ahí no hay un pedido de turno. Copiá el mensaje entero, con el link del final.'; err.hidden = false; return; }
+    $('#dlgPegar').close(); abrirPedido(p);
+  });
+
+  // Tocaron el link de un pedido: se guarda y se saca de la dirección. Se abre cuando Tiky terminó de cargar.
+  let pedidoLink = null, vueltasPedido = 0;
+  function leerPedidoDeLaDireccion() {
+    const p = leerPedido(location.hash); if (!p) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    pedidoLink = p; vueltasPedido = 0;
+  }
+  function atenderPedido() {
+    if (!pedidoLink || $('#intro') || $('#dlgBloqueo').open || $('#dlgPin').open) return; // con PIN, primero se desbloquea
+    const p = pedidoLink;
+    if (p.mal) { pedidoLink = null; toast(MSG_CORTADO, true); return; }
+    if (S.local && S.config.negocio && puedeCargar() && tieneTurnos()) {
+      if (document.querySelector('dialog[open]')) return; // hay algo abierto: espera a que lo cierren
+      pedidoLink = null; abrirPedido(p); return;
+    }
+    if (++vueltasPedido < 8) return; // todavía puede estar cargando
+    pedidoLink = null;
+    $('#pedidoOtroQuien').textContent = `${p.t.nombre} · ${p.t.fecha.slice(8)}/${p.t.fecha.slice(5, 7)} a las ${p.t.hora}${p.t.servicio ? ' · ' + p.t.servicio : ''}`;
+    $('#btnCopiarPedido').onclick = async () => { await copiar(location.origin + location.pathname + '#turno=' + p.codigo, 'Pedido copiado ✓'); $('#btnCopiarPedido').textContent = 'Copiado ✓'; };
+    $('#btnCopiarPedido').textContent = 'Copiar pedido';
+    $('#dlgPedidoOtro').showModal();
+  }
+  $('#btnPedidoOtroCerrar').addEventListener('click', () => $('#dlgPedidoOtro').close());
+  setInterval(atenderPedido, 400);
+  addEventListener('hashchange', leerPedidoDeLaDireccion);
 
   /* =========================================================
      Cobrar con QR
@@ -3935,8 +4259,8 @@
     }
     $('#dlgAjustes').close();
     if (S.local === 'demo') { // (solo se llega acá en la página de prueba)
-      const { medios, moneda, persona, qrCobro, tipo, servicios } = S.config;
-      ajustesPrueba = { negocio, medios, moneda, persona, qrCobro, tipo, servicios };
+      const { medios, moneda, persona, qrCobro, tipo, servicios, agenda } = S.config;
+      ajustesPrueba = { negocio, medios, moneda, persona, qrCobro, tipo, servicios, agenda };
       LS.set('prueba:ajustes', ajustesPrueba); render(); toast(msg); return;
     }
     if (esNube()) { cambio({ t: 'config' }); toast(msg); return; } // se sube (cifrado) para todos los celus del negocio
@@ -4086,6 +4410,7 @@
       qrCobro: limpiarQr(c.qrCobro),
       tipo: tipoValido(c.tipo),
       servicios: limpiarServicios(c.servicios),
+      agenda: limpiarAgenda(c.agenda),
     };
     if (S.licencia) S.config.negocio = S.licencia.negocio; // el nombre de la licencia no se pisa con el de la copia
     S.base = regs; S.outbox = []; S.ultimaCopia = Date.now();
@@ -4156,6 +4481,8 @@
     if (e.target.closest('[data-mas]')) { cuantosVer += DE_A; render(); return; } // "Mostrar más"
     const ir = e.target.closest('[data-ir]');
     if (ir) { document.querySelector(`.tab[data-filtro="${ir.dataset.ir}"]`).click(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (e.target.closest('[data-link]')) { abrirLink(); return; }
+    if (e.target.closest('[data-pegar]')) { pegarPedido(); return; }
     if (e.target.closest('[data-pasados]')) { verPasados = !verPasados; render(); return; }
     const ta = e.target.closest('[data-tact]');
     if (ta) { const it = ta.closest('.item'); if (it) accionTurno(ta.dataset.tact, it.dataset.id); return; }
@@ -4275,6 +4602,7 @@
 
   /* ---------- Arranque ---------- */
   $('#version').textContent = 'Tiky · versión ' + VERSION + (PRUEBA ? ' · página de prueba' : '');
+  leerPedidoDeLaDireccion(); // ¿Tocaron un pedido de turno que llegó por WhatsApp?
   // ¿Abrieron una invitación al equipo (QR o link)?
   const inv = leerInvitacion();
   const yaEnNube = LS.get('g:nube:nube', null);

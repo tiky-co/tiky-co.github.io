@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Esta página no puede mandar datos a ningún lado: lo único que hace es abrir WhatsApp. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf6f4">
+<title>Pedir turno</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #faf6f4; --card: #ffffff; --ink: #2b2226; --muted: #7a6b70; --line: #eadfdb; --danger: #b3261e;
+    --a-claro: #b8487a; --a-noche: #e07aa8; --accent: var(--a-claro); --accent-ink: #ffffff; color-scheme: light;
+  }
+  :root[data-color="lila"] { --a-claro: #7c4dbd; --a-noche: #b593ec; }
+  :root[data-color="azul"] { --a-claro: #2c6bd1; --a-noche: #82b2ff; }
+  :root[data-color="menta"] { --a-claro: #1b8268; --a-noche: #5fd3b0; }
+  :root[data-color="coral"] { --a-claro: #c9512f; --a-noche: #ff9a7e; }
+  :root[data-color="grafito"] { --a-claro: #3d3a40; --a-noche: #cfc8d2; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1719; --card: #262023; --ink: #f3ecee; --muted: #a8999e; --line: #3a3135; --danger: #f2948c;
+      --accent: var(--a-noche); --accent-ink: #1b1719; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent; }
+  main { max-width: 480px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); }
+  h1 { margin: 0; font-size: 26px; line-height: 1.2; overflow-wrap: anywhere; }
+  .bajada { margin: 6px 0 24px; color: var(--muted); }
+  fieldset { border: 0; margin: 0 0 26px; padding: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 10px; font-size: 17px; font-weight: 700; }
+  .op { position: relative; display: block; cursor: pointer; }
+  .op input { position: absolute; opacity: 0; pointer-events: none; }
+  .op > span { display: block; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow-wrap: anywhere; }
+  .op input:checked + span { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .op input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .servicios { display: grid; gap: 8px; }
+  .servicios .op > span { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; }
+  .servicios b { display: block; font-weight: 600; }
+  .servicios small { color: var(--muted); font-size: 13px; }
+  .servicios .precio { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .personas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .personas .op > span { padding: 10px 16px; border-radius: 999px; }
+  .dias { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .dias .op > span { padding: 8px 2px; text-align: center; font-size: 12px; color: var(--muted); }
+  .dias b { display: block; font-size: 20px; line-height: 1.2; color: var(--ink); }
+  .horas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .horas .op > span { padding: 11px 2px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 12px; }
+  .dias .op input:checked + span, .horas .op input:checked + span, .personas .op input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .dias .op input:checked + span b { color: inherit; }
+  .parte { margin: 14px 0 8px; font-size: 13px; color: var(--muted); }
+  .parte:first-child { margin-top: 0; }
+  .campo { display: block; margin-bottom: 14px; font-size: 14px; color: var(--muted); }
+  .campo input { display: block; width: 100%; margin-top: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 12px;
+    font: inherit; font-size: 16px; background: var(--card); color: var(--ink); }
+  .campo input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .pri, .sec { display: block; width: 100%; padding: 16px; border-radius: 14px; font: inherit; font-size: 17px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+  .pri { border: 0; background: var(--accent); color: var(--accent-ink); }
+  .sec { margin-top: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .link { display: block; margin: 12px auto 0; padding: 8px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; }
+  .resumen { margin: 0 0 14px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); white-space: pre-line; overflow-wrap: anywhere; }
+  .error { margin: 0 0 12px; color: var(--danger); font-size: 15px; }
+  .nota { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+  .pie { margin: 32px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
+  .pie a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <section id="roto" hidden>
+    <h1>Este link no está completo</h1>
+    <p class="bajada">Pedile al negocio que te lo mande de nuevo.</p>
+  </section>
+
+  <form id="pedir" novalidate hidden>
+    <h1 id="negocio"></h1>
+    <p class="bajada">Elegí tu turno y mandalo por WhatsApp. Queda confirmado cuando te respondan.</p>
+    <fieldset id="cServicio"><legend>¿Qué servicio querés?</legend><div class="servicios" id="servicios"></div></fieldset>
+    <fieldset id="cCon"><legend>¿Con quién?</legend><div class="personas" id="personas"></div></fieldset>
+    <fieldset id="cDia"><legend>¿Qué día?</legend><div class="dias" id="dias"></div>
+      <button type="button" class="link" id="masDias">Ver más días</button></fieldset>
+    <fieldset id="cHora"><legend>¿A qué hora?</legend><div id="horas"></div></fieldset>
+    <fieldset id="cDatos"><legend>Tus datos</legend>
+      <label class="campo">Nombre y apellido<input name="nombre" autocomplete="name" autocapitalize="words" maxlength="80"></label>
+      <label class="campo">Tu WhatsApp (opcional, para recordarte el turno)<input name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Ej: 11 2345 6789"></label>
+      <label class="campo">Algo que quieras aclarar (opcional)<input name="nota" autocomplete="off" maxlength="120"></label>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button type="submit" class="pri">Pedir turno por WhatsApp</button>
+    </fieldset>
+  </form>
+
+  <section id="listo" hidden>
+    <h1>Falta un paso: tocá enviar en WhatsApp</h1>
+    <p class="bajada">El turno se pide recién cuando mandás el mensaje, y queda confirmado cuando te respondan.</p>
+    <p class="resumen" id="resumen"></p>
+    <a class="pri" id="abrirWa" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+    <button type="button" class="sec" id="cambiar">Cambiar algo</button>
+  </section>
+
+  <p class="pie">Tiky no guarda lo que escribís acá: va por WhatsApp directo al negocio. · <a href="privacidad.html">Privacidad</a></p>
+</main>
+
+<script>
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const hhmm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  const isoDe = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const texto = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n);
+
+  // Los datos viajan dentro del link, después del # (esa parte nunca llega a ningún servidor).
+  // Terminan con "Z": si falta, el link llegó cortado.
+  const codificar = o => {
+    let b = ''; new TextEncoder().encode(JSON.stringify(o)).forEach(x => { b += String.fromCharCode(x); });
+    return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + 'Z';
+  };
+  const decodificar = t => {
+    if (!/^[\w-]+Z$/.test(t)) throw new Error('cortado');
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(0, -1).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+  };
+
+  // Igual que en la app: Argentina va como 549 + característica + número.
+  function telWhatsApp(tel) {
+    let d = String(tel || '').replace(/\D/g, '');
+    if (!d) return '';
+    const deAfuera = String(tel).trim().startsWith('+') || d.startsWith('00');
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.startsWith('54') && d.length > 10) d = d.slice(2);
+    else if (deAfuera) return d.length >= 8 ? d : '';
+    d = d.replace(/^0/, '');
+    if (d.length === 11 && d.startsWith('9')) d = d.slice(1);
+    if (d.length === 12) { const p = [2, 3, 4].find(i => d.substr(i, 2) === '15'); if (p) d = d.slice(0, p) + d.slice(p + 2); }
+    return /^(11|[23]\d)\d{8}$/.test(d) ? '549' + d : '';
+  }
+
+  // Todo lo que trae el link se revisa: nadie puede meter otra cosa que textos y números.
+  function leerLink() {
+    try {
+      const x = decodificar(new URLSearchParams(location.hash.slice(1)).get('a') || '');
+      const n = v => typeof v === 'number' && isFinite(v) && v >= 0 ? v : null;
+      const a = {
+        negocio: texto(x.n, 100), tel: String(x.t || ''), moneda: texto(x.m, 5) || '$',
+        servicios: (Array.isArray(x.s) ? x.s : []).slice(0, 30).map(s => ({ nombre: texto(s[0], 60), precio: n(s[1]), dur: Math.min(480, Math.max(10, n(s[2]) || 30)) })).filter(s => s.nombre),
+        horario: Array.from({ length: 7 }, (_, i) => ((x.h || [])[i] || []).slice(0, 2).map(r => [n(r[0]), n(r[1])]).filter(r => r[0] !== null && r[1] !== null && r[1] > r[0] && r[1] <= 1440)),
+        libres: (Array.isArray(x.x) ? x.x : []).slice(0, 40).map(r => [String(r[0]), String(r[1])]),
+        personas: (Array.isArray(x.c) ? x.c : []).slice(0, 20).map(p => texto(p, 60)).filter(Boolean),
+        prueba: [1, 2].includes(x.p) ? x.p : 0, color: String(x.k || ''),
+      };
+      return a.negocio && /^\d{8,15}$/.test(a.tel) && a.horario.some(d => d.length) ? a : null;
+    } catch (e) { return null; }
+  }
+
+  const A = leerLink(), P = $('#pedir');
+  const elegido = n => { const i = P.querySelector(`input[name=${n}]:checked`); return i ? i.value : ''; };
+  const plata = v => A.moneda + new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(v);
+  const fmtDur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) : '');
+  const servicio = () => A.servicios[Number(elegido('servicio'))] || null;
+  const faltaServicio = () => A.servicios.length > 0 && elegido('servicio') === '';
+  let verDias = 10;
+
+  // Horarios de un día: cada media hora (cada 15 min si el servicio es cortito), y que entre antes de cerrar.
+  function horasDe(fecha) {
+    const iso = isoDe(fecha), ahora = new Date();
+    if (A.libres.some(r => iso >= r[0] && iso <= r[1])) return [];
+    const dur = servicio() ? servicio().dur : 30, paso = dur < 30 ? 15 : 30;
+    const desde = iso === isoDe(ahora) ? ahora.getHours() * 60 + ahora.getMinutes() + 30 : 0;
+    const l = [];
+    for (const [a, b] of A.horario[fecha.getDay()]) for (let m = a; m + dur <= b; m += paso) if (m >= desde) l.push(m);
+    return l;
+  }
+  function pintarDias() {
+    const antes = elegido('dia'), h = new Date(), dias = [];
+    for (let i = 0; i < 90 && dias.length <= verDias; i++) {
+      const d = new Date(h.getFullYear(), h.getMonth(), h.getDate() + i);
+      if (horasDe(d).length) dias.push([d, i]);
+    }
+    $('#masDias').hidden = dias.length <= verDias || verDias >= 40;
+    $('#dias').innerHTML = dias.slice(0, verDias).map(([d, i]) => {
+      const dia = i === 0 ? 'hoy' : i === 1 ? 'mañana' : d.toLocaleDateString('es-AR', { weekday: 'short' }).replace('.', '');
+      return `<label class="op"><input type="radio" name="dia" value="${isoDe(d)}"${isoDe(d) === antes ? ' checked' : ''}><span>${esc(dia)}<b>${d.getDate()}</b>${esc(d.toLocaleDateString('es-AR', { month: 'short' }).replace('.', ''))}</span></label>`;
+    }).join('') || '<p class="nota" style="grid-column:1/-1">No hay horarios para este servicio. Escribile al negocio.</p>';
+    pintarHoras();
+  }
+  function pintarHoras() {
+    const antes = elegido('hora'), dia = elegido('dia');
+    $('#cHora').hidden = $('#cDatos').hidden = !dia;
+    if (!dia) { $('#horas').innerHTML = ''; return; }
+    const [y, m, d] = dia.split('-').map(Number), l = horasDe(new Date(y, m - 1, d));
+    const grupo = (t, x) => x.length ? `<p class="parte">${t}</p><div class="horas">` + x.map(v =>
+      `<label class="op"><input type="radio" name="hora" value="${hhmm(v)}"${hhmm(v) === antes ? ' checked' : ''}><span>${hhmm(v)}</span></label>`).join('') + '</div>' : '';
+    $('#horas').innerHTML = grupo('A la mañana', l.filter(v => v < 780)) + grupo('A la tarde', l.filter(v => v >= 780));
+  }
+  const irA = el => { if (!el.hidden) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+
+  function enviar(e) {
+    e.preventDefault();
+    const s = servicio(), hora = elegido('hora'), dia = elegido('dia'), con = elegido('con');
+    const nombre = texto(P.nombre.value, 80), tel = texto(P.tel.value, 30), nota = texto(P.nota.value, 120);
+    const err = !hora ? 'Elegí la hora.' : !nombre ? 'Poné tu nombre.'
+      : tel && !telWhatsApp(tel) ? 'Revisá tu WhatsApp: va con la característica, sin 0 ni 15 (ej: 11 2345 6789).' : '';
+    $('#error').textContent = err; $('#error').hidden = !err;
+    if (err) return;
+    const [y, m, d] = dia.split('-').map(Number), f = new Date(y, m - 1, d);
+    const cuando = `${f.toLocaleDateString('es-AR', { weekday: 'long' })} ${pad(d)}/${pad(m)} a las ${hora}`;
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => (x % 36).toString(36)).join('');
+    const datos = [1, id, nombre, tel, dia, hora, s ? s.nombre : '', s ? s.precio : null, s ? s.dur : 30, con, nota, A.negocio];
+    const app = new URL(A.prueba ? 'prueba.html' : './', location.href);
+    app.search = A.prueba === 2 ? '?l=demo' : ''; app.hash = 'turno=' + codificar(datos);
+    const detalle = [`📅 ${cuando}`, s ? `✂ ${s.nombre}${s.precio !== null ? ` (${plata(s.precio)})` : ''}` : '', con ? `Con ${con}` : '', `👤 ${nombre}`, nota ? `📝 ${nota}` : ''].filter(Boolean).join('\n');
+    const msg = `¡Hola! Quiero un turno en ${A.negocio}:\n${detalle}\n\nPara anotarlo en Tiky (lo toca el negocio):\n${app.href}`;
+    const wa = `https://wa.me/${A.tel}?text=${encodeURIComponent(msg)}`;
+    $('#resumen').textContent = detalle; $('#abrirWa').href = wa;
+    P.hidden = true; $('#listo').hidden = false; scrollTo(0, 0);
+    window.open(wa, '_blank', 'noopener'); // si el navegador no lo deja, queda el botón "Abrir WhatsApp"
+  }
+
+  addEventListener('hashchange', () => location.reload()); // abrieron otro link en la misma pestaña
+  if (!A) $('#roto').hidden = false;
+  else {
+    if (['lila', 'azul', 'menta', 'coral', 'grafito'].includes(A.color)) document.documentElement.dataset.color = A.color;
+    document.title = 'Pedir turno · ' + A.negocio;
+    $('#negocio').textContent = A.negocio;
+    $('#cServicio').hidden = !A.servicios.length;
+    $('#servicios').innerHTML = A.servicios.map((s, i) => `<label class="op"><input type="radio" name="servicio" value="${i}"><span><span><b>${esc(s.nombre)}</b><small>${fmtDur(s.dur)}</small></span>${s.precio !== null ? `<span class="precio">${esc(plata(s.precio))}</span>` : ''}</span></label>`).join('');
+    $('#cCon').hidden = !A.personas.length;
+    $('#personas').innerHTML = [''].concat(A.personas).map(p => `<label class="op"><input type="radio" name="con" value="${esc(p)}"${p ? '' : ' checked'}><span>${esc(p || 'Cualquiera')}</span></label>`).join('');
+    $('#cDia').hidden = faltaServicio(); $('#cHora').hidden = $('#cDatos').hidden = true;
+    if (!faltaServicio()) pintarDias();
+    P.hidden = false;
+    P.addEventListener('change', e => {
+      if (e.target.name === 'servicio') { const primera = $('#cDia').hidden; $('#cDia').hidden = false; pintarDias(); if (primera) irA(A.personas.length ? $('#cCon') : $('#cDia')); }
+      else if (e.target.name === 'dia') { pintarHoras(); irA($('#cHora')); }
+      else if (e.target.name === 'hora' && !P.nombre.value) irA($('#cDatos'));
+    });
+    $('#masDias').addEventListener('click', () => { verDias += 10; pintarDias(); });
+    P.addEventListener('submit', enviar);
+    $('#cambiar').addEventListener('click', () => { $('#listo').hidden = true; P.hidden = false; scrollTo(0, 0); });
+  }
+</script>
+</body>
+</html>
