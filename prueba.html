@@ -1221,7 +1221,10 @@
     filtro: 'hoy', q: '', editId: null,
   };
 
-  const clave = n => 'g:' + S.local + ':' + n;
+  // Tiky Solo en la página de prueba guarda todo aparte ("celu-prueba"): nunca lee ni pisa el Solo de verdad,
+  // que comparte la memoria de este navegador.
+  const prefijo = local => 'g:' + (PRUEBA && local === 'celu' ? 'celu-prueba' : local) + ':';
+  const clave = n => prefijo(S.local) + n;
   // Modo "solo en este celu": sin planilla, los datos no salen del teléfono.
   const soloCelu = () => S.local === 'celu';
   const copiaVieja = () => S.regs.length > 0 && (!S.ultimaCopia || Date.now() - S.ultimaCopia > 7 * 864e5);
@@ -2998,20 +3001,21 @@
     if (local === 'nube' && !LS.get('g:nube:nube', null)) { mostrarConectar(); abrirCuenta('entrar'); return; }
     dejarDeEscuchar();
     S.local = local;
-    if (PRUEBA) {} // la página de prueba no toca el local que recuerda la app de verdad
+    if (PRUEBA) { if (local !== 'demo') LS.set('prueba:ultimo', local); } // la prueba no toca el local que recuerda la app de verdad
     else if (local === 'demo') LS.del('ultimoLocal'); else LS.set('ultimoLocal', local); // el demo no queda "recordado"
     try { LS.del('demo:planilla'); LS.del('demo:config'); } catch (e) {} // restos de versiones viejas del demo
     ponerLocalEnDireccion(local);
     S.estado = ''; S.errorMsg = '';
     $('#conectar').hidden = true; $('#app').hidden = false;
-    $('#demo').hidden = local !== 'demo';
+    $('#demo').hidden = !(local === 'demo' || (PRUEBA && local === 'celu'));
+    if (PRUEBA) $('#demo').textContent = local === 'celu' ? '🧪 Página de prueba · Tiky Solo aparte (no toca tu Tiky de verdad)' : '🧪 Página de prueba · datos de ejemplo (no toca tus datos reales)';
     leerDelCelu(); render(); pintarEstado();
     sincronizar();
     if (local === 'celu') {
       // Le pide al navegador que no borre estos datos para liberar espacio.
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
       if (LICENCIAS && !S.licencia) {
-        if (esIOS() && !enModoApp()) mostrarInstalarSolo(); else pedirActivacion();
+        if (esIOS() && !enModoApp() && !PRUEBA) mostrarInstalarSolo(); else pedirActivacion();
         return;
       }
       if ($('#dlgActivar').open) $('#dlgActivar').close();
@@ -3026,8 +3030,7 @@
   function mostrarConectar() {
     $('#app').hidden = true; $('#conectar').hidden = false;
     $('#formConectar').reset(); $('#conectarError').hidden = true;
-    // En la página de prueba solo se ofrece lo que no toca datos reales: la nube (nueva) y el demo.
-    $('#btnSoloCelu').hidden = PRUEBA;
+    $('#btnSoloCelu').hidden = false;
     // Tiky Equipo en la nube se ofrece en la app oficial recién cuando esté terminado (NUBE_LISTA).
     $('#btnCrearNegocio').hidden = !(PRUEBA || NUBE_LISTA);
     $('#btnEntrarNegocio').hidden = !(PRUEBA || NUBE_LISTA);
@@ -3047,7 +3050,7 @@
     const n = S.outbox.length;
     if (n && !confirm(`Este local tiene ${n} cambio${n > 1 ? 's' : ''} sin subir. Quedan guardados en este celu y se suben cuando vuelvas a entrar. ¿Cambiar igual?`)) return;
     dejarDeEscuchar();
-    if (!PRUEBA) LS.del('ultimoLocal'); // (la página de prueba no toca lo que recuerda la app de verdad)
+    LS.del(PRUEBA ? 'prueba:ultimo' : 'ultimoLocal'); // (la página de prueba no toca lo que recuerda la app de verdad)
     S.local = null; ponerLocalEnDireccion(null);
     mostrarConectar();
   });
@@ -3056,7 +3059,7 @@
   //  - Tiky Solo: datos, ajustes y licencia (no hay otra copia: por eso pide confirmar dos veces).
   //  - Planes Equipo: PIN y copia local. La planilla no se toca.
   function borrarDelAparato(local) {
-    const pref = 'g:' + local + ':';
+    const pref = prefijo(local);
     try { Object.keys(localStorage).filter(k => k.startsWith(pref)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
     if (local === 'demo') { LS.del('demo:planilla'); LS.del('demo:config'); }
   }
@@ -3086,7 +3089,7 @@
   function salirDeEsteAparato() {
     dejarDeEscuchar();
     borrarDelAparato(S.local);
-    if (!PRUEBA) LS.del('ultimoLocal');
+    LS.del(PRUEBA ? 'prueba:ultimo' : 'ultimoLocal');
     S.local = null; S.licencia = null; S.regs = []; S.base = []; S.outbox = [];
     ponerLocalEnDireccion(null);
     mostrarConectar();
@@ -4047,8 +4050,10 @@
   }
   // Número al azar que identifica a este aparato (no dice nada de la persona).
   function aparatoId() {
-    let a = LS.get('aparato', '');
-    if (!/^[\w-]{8,64}$/.test(a)) { a = nuevoId(); LS.set('aparato', a); }
+    // La página de prueba cuenta como otro aparato: así no puede tocar la licencia del Tiky de verdad de este celu.
+    const k = PRUEBA ? 'prueba:aparato' : 'aparato';
+    let a = LS.get(k, '');
+    if (!/^[\w-]{8,64}$/.test(a)) { a = nuevoId(); LS.set(k, a); }
     return a;
   }
 
@@ -4112,7 +4117,7 @@
   $('#btnActivarSalir').addEventListener('click', () => {
     $('#dlgActivar').close();
     if (S.licencia) return; // tenía una licencia trabada: se queda viendo sus datos
-    if (!PRUEBA) LS.del('ultimoLocal');
+    LS.del(PRUEBA ? 'prueba:ultimo' : 'ultimoLocal');
     S.local = null; ponerLocalEnDireccion(null); mostrarConectar();
   });
 
@@ -4613,12 +4618,12 @@
     mostrarConectar();
     if (esIOS() && !enModoApp()) mostrarInstalarPrimero(inv); else mostrarUnirse(inv);
   } else if (PRUEBA) {
-    // Página de prueba: si ya entraste a un negocio en la nube, abre ese; si no, la pantalla de inicio.
+    // Página de prueba: abre lo último que usaste acá (Solo o Equipo); si no hay nada, la pantalla de inicio.
     // La demo, solo si la elegís (o con ?l=demo). Nunca toca el local que recuerda la app de verdad.
-    $('#demo').innerHTML = '🧪 Página de prueba · datos de ejemplo (no toca tus datos reales)';
-    const pedido = extraerLocal(location.search);
-    if (pedido === 'demo') entrar('demo');
-    else if (pedido === 'nube' || LS.get('g:nube:nube', null)) entrar('nube');
+    const pedido = extraerLocal(location.search), ultimo = LS.get('prueba:ultimo', null);
+    if (['demo', 'celu', 'nube'].includes(pedido)) entrar(pedido);
+    else if (ultimo === 'celu') entrar('celu');
+    else if (LS.get('g:nube:nube', null)) entrar('nube');
     else mostrarConectar();
   } else {
     const desdeLink = extraerLocal(location.search);
