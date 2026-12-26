@@ -152,7 +152,8 @@
         libres: (Array.isArray(x.x) ? x.x : []).slice(0, 40).map(r => [String(r[0]), String(r[1])]),
         personas: (Array.isArray(x.c) ? x.c : []).slice(0, 20).map(p => texto(p, 60)).filter(Boolean),
         unico: x.u === 1, // el link de un barbero en particular: no se elige con quién
-        prueba: [1, 2].includes(x.p) ? x.p : 0, color: String(x.k || ''),
+        prueba: [1, 2, 3].includes(x.p) ? x.p : 0, // 1: página de prueba · 2: su demo · 3: la demo de la app
+        color: String(x.k || ''),
       };
       return a.negocio && /^\d{8,15}$/.test(a.tel) && a.horario.some(d => d.length) ? a : null;
     } catch (e) { return null; }
@@ -212,8 +213,8 @@
     const cuando = `${f.toLocaleDateString('es-AR', { weekday: 'long' })} ${pad(d)}/${pad(m)} a las ${hora}`;
     const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => (x % 36).toString(36)).join('');
     const datos = [1, id, nombre, tel, dia, hora, s ? s.nombre : '', s ? s.precio : null, s ? s.dur : 30, con, nota, A.negocio];
-    const app = new URL(A.prueba ? 'prueba.html' : './', location.href);
-    app.search = A.prueba === 2 ? '?l=demo' : ''; app.hash = 'turno=' + codificar(datos);
+    const app = new URL(A.prueba === 1 || A.prueba === 2 ? 'prueba.html' : './', location.href);
+    app.search = A.prueba >= 2 ? '?l=demo' : ''; app.hash = 'turno=' + codificar(datos);
     const detalle = [`📅 ${cuando}`, s ? `✂ ${s.nombre}${s.precio !== null ? ` (${plata(s.precio)})` : ''}` : '', con ? `Con ${con}` : '', `👤 ${nombre}`, nota ? `📝 ${nota}` : ''].filter(Boolean).join('\n');
     const msg = `¡Hola! Quiero un turno en ${A.negocio}:\n${detalle}\n\nPara anotarlo en Tiky (lo toca el negocio):\n${app.href}`;
     const wa = `https://wa.me/${A.tel}?text=${encodeURIComponent(msg)}`;

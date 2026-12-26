@@ -1156,7 +1156,7 @@
   };
   // Cambiala cada vez que subas una versión nueva: se ve abajo de todo en la app,
   // y todos los celus que la tengan abierta reciben el aviso "Hay una versión nueva".
-  const VERSION = '5.3';
+  const VERSION = '6.0';
   // Lo que se muestra una vez después de actualizar. Escribí qué cambió (o dejalo vacío '').
   const NOVEDADES = 'Nuevo: si tenés barbería, peluquería o un salón, ahora anotás los turnos en Tiky. Elegí tu tipo de negocio y cargá tus servicios en ⚙ Ajustes, y te aparece la pestaña Turnos. Ahí también armás tu link para que tus clientes pidan turno por WhatsApp, y cada empleado puede tener el suyo. Y un numerito rojo te muestra cuántos hay en espera. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
   const NOVEDADES_LEGALES = true; // agrega al aviso los links a Términos y Privacidad
@@ -2603,7 +2603,7 @@
     const equipo = mio ? [S.config.yo] : a.con && hayEquipo() ? [S.config.yo === 'Dueño/a' ? '' : S.config.yo].concat(S.config.equipo.map(e => e.nombre)).filter(Boolean) : [];
     const u = new URL('turno.html', location.origin + location.pathname);
     u.hash = 'a=' + codificarLink({ n: S.config.negocio, t: telWhatsApp(mio ? miTel() : a.tel), m: S.config.moneda, s: limpiarServicios(S.config.servicios).map(x => [x.nombre, x.precio, x.dur]),
-      h: a.horario, x: a.libres, c: equipo, u: mio ? 1 : 0, p: !PRUEBA ? 0 : S.local === 'demo' ? 2 : 1, k: colorGuardado() });
+      h: a.horario, x: a.libres, c: equipo, u: mio ? 1 : 0, p: S.local === 'demo' ? (PRUEBA ? 2 : 3) : PRUEBA ? 1 : 0, k: colorGuardado() });
     return u.href;
   }
   const agendaLista = () => { const a = limpiarAgenda(S.config.agenda); return !!a && !!telWhatsApp(a.tel) && a.horario.some(d => d.length); };
@@ -2720,7 +2720,7 @@
     if (!agregarLibre()) return; // eligió un día y se olvidó de tocar "Agregar"
     const agenda = limpiarAgenda({ tel: FG.tel.value, horario, libres: libresEdit, con: FG.con.checked });
     S.config = Object.assign({}, S.config, { agenda });
-    if (S.local === 'demo') { ajustesPrueba = Object.assign({}, ajustesPrueba, { agenda }); LS.set('prueba:ajustes', ajustesPrueba); }
+    if (S.local === 'demo') { ajustesPrueba = Object.assign({}, ajustesPrueba, { agenda }); if (PRUEBA) LS.set('prueba:ajustes', ajustesPrueba); }
     else if (esNube()) { if (!cambio({ t: 'config' })) return; }
     else guardarEnCelu();
     $('#dlgAgenda').close();

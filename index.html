@@ -98,6 +98,71 @@
   #equipoPeriodo { margin-bottom: 12px; }
   .bloque-pin { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
   .bloque-pin .ayuda { margin: 0 0 10px; font-size: 13px; }
+  .bloque-qr, .bloque-serv { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+  .nota-todos { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+  .bloque-serv .ayuda { margin: 0 0 10px; font-size: 13px; }
+  .servicio { display: grid; grid-template-columns: minmax(0, 1fr) 104px 40px; gap: 6px; padding: 0 0 10px; margin-bottom: 10px; border-bottom: 1px dashed var(--line); }
+  .servicio [data-s=nombre] { grid-column: 1 / -1; }
+  .servicio [data-s] { margin: 0; }
+  .servicio .quitar { border: 0; background: none; color: var(--danger); font-size: 18px; padding: 0; }
+  /* Turnos */
+  .turnos-arriba { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0 0 12px; }
+  .turnos-arriba button { padding: 11px 6px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; }
+  #lista > .turnos-arriba + .dia-turnos { margin-top: 4px; }
+  .aviso-pedido { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--wait-bg); color: var(--wait); font-size: 14px; }
+  .aviso-pedido p { margin: 0; } .aviso-pedido p + p { margin-top: 6px; }
+  .dia-horario { padding: 6px 0 10px; border-bottom: 1px dashed var(--line); margin-bottom: 6px; }
+  .dia-horario .tilde-check { margin: 0; min-height: 36px; }
+  .rango { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-top: 6px; color: var(--muted); font-size: 14px; }
+  .rango select { margin: 0; }
+  .rango button { height: 44px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 20px; padding: 0; }
+  .libre { display: inline-flex; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; }
+  .libre button { border: 0; background: none; color: var(--danger); font: inherit; padding: 4px 8px; }
+  #listaLibres { margin-bottom: 14px; } #listaLibres:empty { display: none; }
+  textarea { display: block; width: 100%; margin-top: 4px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px;
+    background: var(--card); color: var(--ink); resize: vertical; }
+  textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  a.ancho { text-align: center; text-decoration: none; }
+  .junto { margin-top: 10px; }
+  .dia-turnos { margin: 18px 0 8px; font-size: 15px; }
+  #lista > .dia-turnos:first-child { margin-top: 4px; }
+  .item.turno .hora { font-variant-numeric: tabular-nums; font-weight: 800; margin-right: 4px; }
+  .item.turno.hecho { opacity: .75; }
+  .acciones-turno { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .acciones-turno.tres { grid-template-columns: 1fr 1fr 1fr; }
+  .acciones-turno > * { display: block; width: 100%; margin: 0; padding: 10px 4px; border-radius: 10px; font: inherit; font-size: 14px;
+    font-weight: 700; text-align: center; text-decoration: none; }
+  .acciones-turno { align-items: stretch; }
+  .acciones-turno > .badge { margin: 0; text-align: center; border: 1px solid transparent; font-weight: 700; }
+  .estado-turno { margin: 8px 0 0; font-size: 14px; font-weight: 700; }
+  .estado-turno.ok { color: var(--ok); }
+  .estado-turno.no { color: var(--danger); }
+  .estado-turno .link { margin-left: 8px; font-size: 13px; font-weight: 600; }
+  .choque { color: var(--danger); font-weight: 600; }
+  .bloque-qr .ayuda { margin: 0 0 10px; font-size: 13px; }
+  .bloque-qr h3 { font-size: 15px; margin: 0 0 8px; }
+  .bloque-qr details { font-size: 13px; margin: 10px 0 0; }
+  .bloque-qr summary { color: var(--accent); cursor: pointer; padding: 6px 0; }
+  .bloque-qr ol { margin: 4px 0 8px; padding-left: 20px; line-height: 1.5; }
+  .qr-opcion + .qr-opcion { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 14px; }
+  .qr-cargado { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+  .qr-cargado > span { flex: none; width: 84px; height: 84px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .qr-cargado b { display: block; overflow-wrap: anywhere; }
+  .qr-cargado small { color: var(--muted); }
+  .qr-cargado svg, .qr-grande svg { display: block; width: 100%; height: 100%; }
+  .item .cobrar-qr { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; }
+  #btnQrForm { margin-top: 10px; padding: 11px; }
+  /* Pantalla "Cobrar con QR": ocupa todo el celu, para mostrársela a la clienta. */
+  #dlgCobrarQr { text-align: center; }
+  #dlgCobrarQr .a-quien { margin: 0; font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
+  #dlgCobrarQr .paga { margin: 0; font-size: 44px; line-height: 1.15; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  #dlgCobrarQr .qr-grande { width: min(300px, 72vw, 40vh); aspect-ratio: 1; margin: 14px auto 12px; padding: 24px; box-sizing: content-box; background: #fff; border: 1px solid var(--line); border-radius: 20px; }
+  #dlgCobrarQr .paso { margin: 0 0 4px; font-size: 16px; }
+  #dlgCobrarQr .ayuda { margin: 10px 0 14px; font-size: 13px; }
+  @media (max-width: 599px) {
+    #dlgCobrarQr { height: 100%; max-height: none; border-radius: 0; }
+    #dlgCobrarQr form { min-height: 100%; display: flex; flex-direction: column; justify-content: center; padding-top: calc(20px + env(safe-area-inset-top)); }
+  }
   .tilde-check { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; }
   .tilde-check input[type="checkbox"] { display: inline-block; width: 20px; height: 20px; margin: 0; padding: 0; }
   #dlgBloqueo { margin: auto; border-radius: 20px; max-width: min(400px, calc(100% - 32px)); }
@@ -139,10 +204,10 @@
     border-radius: 999px; padding: 8px 4px; font: inherit; font-size: 14px; }
   .tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
-  input:not([type="radio"]) { display: block; width: 100%; margin-top: 4px; padding: 11px 12px;
+  input:not([type="radio"]), select { display: block; width: 100%; margin-top: 4px; padding: 11px 12px;
     border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px;
     background: var(--card); color: var(--ink); }
-  input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
   .buscar { margin-top: 10px !important; }
 
   .demo { background: var(--wait-bg); color: var(--wait); font-size: 13px; padding: 8px 16px; text-align: center; }
@@ -208,6 +273,13 @@
 
   dialog { border: 0; padding: 0; width: 100%; max-width: min(520px, 100%); max-height: 94vh;
     margin: auto auto 0; border-radius: 20px 20px 0 0; background: var(--card); color: var(--ink); }
+  /* En iPhone "vh" cuenta también lo que tapa la barra de Safari: con "dvh" la ventana nunca se corta arriba. */
+  @supports (height: 1dvh) { dialog { max-height: 94dvh; } .conectar { min-height: 100dvh; } }
+  dialog { overscroll-behavior: contain; }
+  dialog.cerrando { pointer-events: none; } /* un doble toque en "Guardar" no guarda dos veces */
+  /* Teclado abierto: la ventana se apoya arriba del teclado y se achica a lo que se ve (ver "Teclado" en el código). */
+  html.teclado dialog[open] { top: calc(var(--vv-arriba) + var(--vv-alto)); bottom: auto; translate: 0 -100%; max-height: calc(var(--vv-alto) - 8px); }
+  html.teclado dialog[open] form { padding-bottom: 16px; }
   dialog::backdrop { background: rgba(20, 10, 15, .45); }
   @media (min-width: 600px) { dialog { margin: auto; border-radius: 20px; } }
   /* Cartel en el medio de la pantalla (por ej. "Revisá tu correo") */
@@ -223,9 +295,9 @@
   .dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .dos label { min-width: 0; }
   /* iPhone: el campo de fecha tiene un ancho mínimo propio y se pisaba con "Monto" */
-  input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%;
+  input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%;
     min-height: 46px; text-align: left; }
-  input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+  input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
   fieldset { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
   legend { font-size: 13px; color: var(--muted); margin-bottom: 6px; padding: 0; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -322,11 +394,23 @@
 
   /* Pestañas Hoy / En espera / Todos: una píldora que se desliza a la elegida. */
   .tabs { position: relative; gap: 0; padding: 3px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; }
-  .tabs::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3);
-    border-radius: 999px; background: var(--ink); transform: translateX(calc(var(--t, 0) * 100%));
-    transition: transform .38s var(--suave); }
+  .tabs::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 0; width: var(--ancho, 0px);
+    border-radius: 999px; background: var(--ink); transform: translateX(var(--x, 0px));
+    transition: transform .38s var(--suave), width .38s var(--suave); }
+  .tabs .tab { flex: 1 1 auto; white-space: nowrap; }
+  /* Pantallas bajas (iPhone con Safari): al bajar, lo de arriba se va y quedan fijas solo las pestañas y el buscador. */
+  @media (max-height: 760px) { header { top: calc(8px + env(safe-area-inset-top) - var(--subir, 0px)); } }
   .tab, .tab[aria-pressed="true"] { position: relative; z-index: 1; background: transparent; border-color: transparent; transition: color .3s; }
   .tab[aria-pressed="true"] { color: var(--bg); }
+  /* Cuántos hay en espera: una burbuja roja al lado, como las notificaciones. */
+  .burbuja { display: inline-block; min-width: 19px; height: 19px; padding: 0 5px; margin-left: 5px; border-radius: 999px;
+    background: #d93025; color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center; vertical-align: 1px; }
+  .burbuja.late { animation: burbujaPop .45s var(--rebote); }
+  .burbuja.suave { background: var(--accent); color: var(--accent-ink); }
+  /* Con la pestaña Turnos son 4: un poco más chicas para que entren en el celu. */
+  .tabs.cuatro .tab { font-size: 13px; padding-left: 2px; padding-right: 2px; }
+  .tabs.cuatro .burbuja { min-width: 17px; height: 17px; line-height: 17px; padding: 0 4px; margin-left: 3px; }
+  @keyframes burbujaPop { 0% { transform: scale(.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 
   /* Números de arriba: cuando cambian, la tarjetita late. */
   .stat.late { animation: pop .45s var(--rebote); }
@@ -424,7 +508,8 @@
       </div>
       <div class="tabs" role="group" aria-label="Filtro">
         <button class="tab" data-filtro="hoy" aria-pressed="true">Hoy</button>
-        <button class="tab" data-filtro="espera" aria-pressed="false">En espera</button>
+        <button class="tab" data-filtro="espera" aria-pressed="false">En espera<span class="burbuja" id="burbujaEspera" aria-hidden="true" hidden></span></button>
+        <button class="tab" data-filtro="turnos" aria-pressed="false" hidden>Turnos<span class="burbuja suave" id="burbujaTurnos" aria-hidden="true" hidden></span></button>
         <button class="tab" data-filtro="todos" aria-pressed="false">Todos</button>
       </div>
       <input id="buscar" class="buscar" type="search" placeholder="Buscar por nombre…" autocomplete="off">
@@ -447,6 +532,7 @@
       <button class="sec" id="btnAjustes">⚙ Ajustes</button>
       <input type="file" id="archivoCopia" hidden>
     </div>
+    <button class="sec excel" id="btnAjustesPrueba" hidden>⚙ Ajustes (probá los turnos)</button>
     <div class="celu dos-botones" id="accionesNube" hidden>
       <button class="sec" id="btnAjustesNube">⚙ Ajustes</button>
       <button class="sec" id="btnVerCodigo">🔑 Código de recuperación</button>
@@ -476,6 +562,7 @@
     <fieldset>
       <legend>¿Con qué abonó?</legend>
       <div class="chips" id="medios"></div>
+      <button type="button" class="sec ancho" id="btnQrForm" hidden>📲 Cobrar con QR</button>
     </fieldset>
     <fieldset id="campoAtendio" hidden>
       <legend>¿Quién atendió?</legend>
@@ -494,6 +581,133 @@
       <button type="submit" class="pri">Guardar</button>
     </div>
     <button type="button" class="borrar" id="btnEliminar" hidden>Eliminar registro</button>
+  </form>
+</dialog>
+
+<dialog id="dlgTurno">
+  <form id="formTurno" novalidate>
+    <h2 id="tituloTurno">Nuevo turno</h2>
+    <div class="aviso-pedido" id="avisoPedido" hidden></div>
+    <label>Nombre<input name="nombre" autocomplete="off" autocapitalize="words" maxlength="80"></label>
+    <label>WhatsApp <small>(opcional, para recordarle el turno)</small><input name="tel" type="tel" inputmode="tel" autocomplete="off" maxlength="30" placeholder="Ej: 11 2345 6789"></label>
+    <div class="dos">
+      <label>Día<input name="fecha" type="date"></label>
+      <label>Hora<input name="hora" type="time" step="300"></label>
+    </div>
+    <fieldset id="campoServicio" hidden>
+      <legend>Servicio</legend>
+      <div class="chips" id="chipsServicio"></div>
+    </fieldset>
+    <div class="dos">
+      <label>Precio <small>(opcional)</small><input name="precio" class="monto-input" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+      <label>Cuánto dura<select name="dur"></select></label>
+    </div>
+    <fieldset id="campoCon" hidden>
+      <legend>¿Con quién?</legend>
+      <div class="chips" id="chipsCon"></div>
+    </fieldset>
+    <label>Nota <small>(opcional)</small><input name="nota" autocomplete="off" maxlength="200"></label>
+    <p class="error" id="turnoError" hidden></p>
+    <div class="acciones">
+      <button type="button" class="sec" id="btnTurnoCancelar">Cancelar</button>
+      <button type="submit" class="pri">Guardar</button>
+    </div>
+    <button type="button" class="borrar" id="btnBorrarTurno" hidden>Borrar turno (se canceló)</button>
+  </form>
+</dialog>
+
+<!-- Turnos por link: el cliente elige en turno.html y el pedido llega por WhatsApp. -->
+<dialog id="dlgAgenda">
+  <form id="formAgenda" novalidate>
+    <h2>Mi link de turnos</h2>
+    <p class="ayuda">Tu cliente abre el link, elige servicio, día y hora, y el pedido te llega por WhatsApp. Vos lo anotás en Tiky con un toque.</p>
+    <label>WhatsApp del negocio (ahí te llegan los pedidos)<input name="tel" type="tel" inputmode="tel" autocomplete="off" maxlength="30" placeholder="Ej: 11 2345 6789"></label>
+    <fieldset>
+      <legend>¿Cuándo atendés? (con + sumás otro horario, si cortás al mediodía)</legend>
+      <div id="listaHorario"></div>
+      <button type="button" class="sec ancho" id="btnCopiarHorario">Usar el primer horario en todos los días</button>
+    </fieldset>
+    <fieldset>
+      <legend>Días que no atendés (feriados, vacaciones)</legend>
+      <div class="chips" id="listaLibres"></div>
+      <div class="dos">
+        <label>Desde<input name="libreDesde" type="date"></label>
+        <label>Hasta (si son varios)<input name="libreHasta" type="date"></label>
+      </div>
+      <button type="button" class="sec ancho" id="btnAgregarLibre">+ Agregar días</button>
+    </fieldset>
+    <label class="tilde-check" id="filaConQuien" hidden style="margin-bottom:14px"><input type="checkbox" name="con"> Que el cliente elija con quién (se ven los nombres del equipo)</label>
+    <p class="error" id="agendaError" hidden></p>
+    <div class="acciones">
+      <button type="button" class="sec" id="btnAgendaCancelar">Cancelar</button>
+      <button type="submit" class="pri">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgLink">
+  <form novalidate>
+    <h2>Tu link de turnos está listo</h2>
+    <p class="ayuda" id="linkAyuda">Mandáselo por WhatsApp a quien quiera un turno.</p>
+    <button type="button" class="pri ancho" id="btnLinkCompartir">Compartir link</button>
+    <button type="button" class="sec ancho junto" id="btnLinkCopiar">Copiar link</button>
+    <a class="sec ancho junto" id="lnkVerLink" target="_blank" rel="noopener">Ver lo que ve tu cliente</a>
+    <button type="button" class="sec ancho junto" id="btnLinkCambiar">Cambiar horarios o días</button>
+    <p class="ayuda" style="margin:14px 0"><span id="linkLleva">El link lleva guardados tus horarios, servicios y precios de ahora.</span> <b>Si cambiás algo, compartilo de nuevo.</b> Tu cliente no ve qué horarios ya están ocupados: si dos turnos se pisan, Tiky te avisa a vos.</p>
+    <button type="button" class="sec ancho" id="btnLinkCerrar">Cerrar</button>
+  </form>
+</dialog>
+
+<!-- El empleado: su propio link. Los horarios y servicios son los del local; el WhatsApp, el suyo. -->
+<dialog id="dlgMiTel">
+  <form id="formMiTel" novalidate>
+    <h2>Tu link de turnos</h2>
+    <p class="ayuda">Los pedidos de este link te llegan <b>a vos</b> y el turno queda a tu nombre. Los días, horarios y servicios son los del local.</p>
+    <label>Tu WhatsApp<input name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Ej: 11 2345 6789"></label>
+    <p class="ayuda">Quien tenga tu link puede ver este número.</p>
+    <p class="error" id="miTelError" hidden></p>
+    <div class="acciones">
+      <button type="button" class="sec" id="btnMiTelCancelar">Cancelar</button>
+      <button type="submit" class="pri">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPegar">
+  <form id="formPegar" novalidate>
+    <h2>Pegar un pedido de turno</h2>
+    <p class="ayuda">En WhatsApp, mantené apretado el mensaje del cliente y tocá Copiar. Después pegalo acá, entero.</p>
+    <label>Mensaje<textarea name="texto" rows="4" autocomplete="off" spellcheck="false"></textarea></label>
+    <p class="error" id="pegarPedidoError" hidden></p>
+    <div class="acciones">
+      <button type="button" class="sec" id="btnPegarCancelar">Cancelar</button>
+      <button type="submit" class="pri">Seguir</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPedidoOtro">
+  <form novalidate>
+    <h2>Te pidieron un turno</h2>
+    <p class="resumen-pedido" id="pedidoOtroQuien"></p>
+    <p class="ayuda">En este navegador no está abierto tu Tiky. Para anotarlo:</p>
+    <ol class="pasos-instalar">
+      <li>Tocá <b>Copiar pedido</b>.</li>
+      <li>Abrí Tiky desde donde lo usás siempre (el ícono de tu pantalla).</li>
+      <li>Entrá a <b>Turnos</b> y tocá <b>Pegar pedido</b>.</li>
+    </ol>
+    <button type="button" class="pri ancho" id="btnCopiarPedido">Copiar pedido</button>
+    <button type="button" class="sec ancho junto" id="btnPedidoOtroCerrar">Cerrar</button>
+  </form>
+</dialog>
+
+<dialog id="dlgAnotado" class="cartel">
+  <form novalidate>
+    <div class="icono-grande">✅</div>
+    <h2>Turno anotado</h2>
+    <p id="anotadoQue"></p>
+    <a class="pri ancho" id="lnkConfirmar" target="_blank" rel="noopener">Confirmarle por WhatsApp</a>
+    <button type="button" class="sec ancho junto" id="btnAnotadoCerrar">Listo</button>
   </form>
 </dialog>
 
@@ -529,13 +743,51 @@
     <p class="ayuda">Se guardan solo en este celu.</p>
     <label>Nombre del negocio<input name="negocio" autocomplete="off"></label>
     <p class="ayuda" id="notaNegocio" hidden>El nombre viene con tu código de activación.</p>
+    <label>Tipo de negocio<select name="tipo"></select></label>
     <label id="filaTuNombre" hidden>Tu nombre (aparece en "¿Quién atendió?")<input name="tuNombre" autocomplete="given-name" autocapitalize="words" placeholder="Ej: Caro"></label>
     <label class="tilde-check" id="filaTotales" hidden style="margin-bottom:14px"><input type="checkbox" name="totalesEmpleados"> Mostrarle a cada empleado el total de lo que cobró</label>
     <label>Medios de pago (separados por coma)<input name="medios" autocomplete="off"></label>
     <div class="dos">
-      <label>Cómo llamás a tus clientes<input name="persona" placeholder="Clienta" autocomplete="off"></label>
+      <label>Cómo le decís a cada uno<input name="persona" placeholder="Ej: Cliente" autocomplete="off"></label>
       <label>Moneda<input name="moneda" placeholder="$" autocomplete="off"></label>
     </div>
+    <fieldset class="bloque-serv" id="bloqueServicios" hidden>
+      <legend>✂ Servicios y precios (para los turnos)</legend>
+      <p class="ayuda">Al anotar un turno elegís el servicio, y el precio y cuánto dura se ponen solos.</p>
+      <div id="listaServicios"></div>
+      <button type="button" class="sec ancho" id="btnAgregarServicio">+ Agregar servicio</button>
+    </fieldset>
+    <fieldset class="bloque-qr">
+      <legend>📲 Cobrar con QR (opcional)</legend>
+      <div class="qr-cargado" id="qrCargado" hidden><span id="qrMini"></span><div><b id="qrNombre"></b><small id="qrDetalle"></small></div></div>
+      <p class="ayuda" id="qrAyuda"></p>
+      <a class="link" id="qrProbarLink" target="_blank" rel="noopener" style="display:block;text-align:center;margin:0 0 10px" hidden>Abrir mi link para comprobarlo</a>
+      <div id="qrOpciones">
+        <div class="qr-opcion">
+          <h3>1. Que Tiky arme el QR</h3>
+          <label>Pegá tu link de Mercado Pago<input name="linkMP" type="text" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="link.mercadopago.com.ar/tunegocio"></label>
+          <button type="button" class="sec ancho" id="btnArmarQr">Armar mi QR</button>
+          <details>
+            <summary>¿De dónde saco mi link?</summary>
+            <ol>
+              <li>En Mercado Pago entrá a <b>Link de pago</b> y después a <b>Link sin monto definido</b>.</li>
+              <li>Elegí el nombre de tu link. Pensalo bien: Mercado Pago no deja cambiarlo.</li>
+              <li>Copialo y pegalo acá.</li>
+            </ol>
+            <p class="ayuda">Tiky no cobra comisión, pero Mercado Pago sí puede cobrarte por cada pago. Mirá cuánto en su app, en Costos.</p>
+          </details>
+        </div>
+        <div class="qr-opcion">
+          <h3>2. Ya tengo mi QR</h3>
+          <p class="ayuda">Subí la imagen de tu QR fijo, o sacale una foto al cartelito del mostrador.</p>
+          <button type="button" class="sec ancho" id="btnSubirQr">Subir mi QR</button>
+        </div>
+      </div>
+      <button type="button" class="sec ancho" id="btnCambiarQr" hidden>Cambiar el QR</button>
+      <button type="button" class="borrar" id="btnSacarQr" style="margin-top:8px" hidden>Sacar el QR</button>
+      <input type="file" id="archivoQr" accept="image/*" hidden>
+      <p class="error" id="qrError" style="margin:10px 0 0" hidden></p>
+    </fieldset>
     <fieldset class="bloque-pin">
       <legend>🔒 PIN para abrir la app (opcional)</legend>
       <p class="ayuda" id="estadoPinApp"></p>
@@ -548,6 +800,20 @@
       <button type="submit" class="pri">Guardar</button>
     </div>
     <button type="button" class="borrar" id="btnBorrarNegocio" hidden>🗑 Borrar mi negocio</button>
+  </form>
+</dialog>
+
+<!-- Cobrar con QR: se le muestra a la clienta el QR del negocio (el de Mercado Pago u otra app) y cuánto tiene que pagar -->
+<dialog id="dlgCobrarQr">
+  <form novalidate>
+    <p class="a-quien" id="cobrarNegocio"></p>
+    <p class="paga" id="cobrarMonto"></p>
+    <div class="qr-grande" id="cobrarQr"></div>
+    <p class="paso"><span id="cobrarComo">Escaneá el QR</span> y poné <b id="cobrarMonto2"></b></p>
+    <p class="a-quien" id="cobrarTitular"></p>
+    <p class="ayuda" id="cobrarNota"></p>
+    <button type="button" class="pri ancho" id="btnQrPagado">✓ Ya pagó</button>
+    <button type="button" class="link cancelar" id="btnQrVolver">Volver</button>
   </form>
 </dialog>
 
@@ -564,6 +830,16 @@
       <button type="button" class="sec" id="btnBorrarNegocioCancelar">Cancelar</button>
       <button type="submit" class="pri peligro" id="btnBorrarNegocioOk">Borrar todo</button>
     </div>
+  </form>
+</dialog>
+
+<!-- Al empezar un negocio nuevo: qué tipo de negocio es -->
+<dialog id="dlgTipo">
+  <form novalidate>
+    <p class="marca">✓ Tiky</p>
+    <h2>¿Qué tipo de negocio tenés?</h2>
+    <p class="ayuda">Así Tiky te muestra lo que te sirve. Lo podés cambiar cuando quieras en ⚙ Ajustes.</p>
+    <div id="opcionesTipo"></div>
   </form>
 </dialog>
 
@@ -811,6 +1087,40 @@
   // La animación de entrada se saca sola. Después, la app ya no espera al logo.
   setTimeout(() => { const i = $('#intro'); if (i) i.remove(); document.body.classList.remove('con-intro'); }, 1500);
 
+  // Teclado: en iPhone (y en Android) tapa la parte de abajo de la pantalla sin avisarle a la página.
+  // Acá se mide cuánto queda a la vista, la ventana se acomoda ahí y el casillero que se escribe queda visible.
+  (function () {
+    const vv = window.visualViewport, raiz = document.documentElement;
+    if (!vv) return;
+    const mostrarCasillero = () => {
+      const el = document.activeElement, d = el && el.closest && el.closest('dialog[open]');
+      if (!d || !/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+      const c = el.getBoundingClientRect(), v = d.getBoundingClientRect();
+      if (c.top < v.top + 40 || c.bottom > v.bottom - 24) d.scrollTop += c.top - v.top - (v.height - c.height) / 2;
+    };
+    let pedido = 0;
+    const medir = () => {
+      pedido = 0;
+      const abierto = vv.scale < 1.05 && raiz.clientHeight - vv.height > 120;
+      const cambio = abierto !== raiz.classList.contains('teclado');
+      raiz.classList.toggle('teclado', abierto);
+      if (!abierto) return;
+      raiz.style.setProperty('--vv-arriba', vv.offsetTop + 'px');
+      const alto = vv.height + 'px', otroAlto = raiz.style.getPropertyValue('--vv-alto') !== alto;
+      raiz.style.setProperty('--vv-alto', alto);
+      if (cambio || otroAlto) mostrarCasillero();
+    };
+    const pedir = () => { if (!pedido) pedido = requestAnimationFrame(medir); };
+    vv.addEventListener('resize', pedir);
+    vv.addEventListener('scroll', pedir);
+    document.addEventListener('focusin', () => { if (raiz.classList.contains('teclado')) setTimeout(mostrarCasillero, 60); });
+  })();
+  // Mientras una ventana se está cerrando, no se vuelve a guardar (doble toque o Enter dos veces).
+  document.addEventListener('submit', e => {
+    const d = e.target.closest('dialog');
+    if (d && d._cerrando) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+
   // Los menús (dialog) bajan antes de cerrarse, en vez de desaparecer de golpe.
   (function () {
     const cerrar = HTMLDialogElement.prototype.close, abrir = HTMLDialogElement.prototype.showModal;
@@ -846,9 +1156,9 @@
   };
   // Cambiala cada vez que subas una versión nueva: se ve abajo de todo en la app,
   // y todos los celus que la tengan abierta reciben el aviso "Hay una versión nueva".
-  const VERSION = '5.2';
+  const VERSION = '6.0';
   // Lo que se muestra una vez después de actualizar. Escribí qué cambió (o dejalo vacío '').
-  const NOVEDADES = 'Sumamos los Términos y condiciones y actualizamos la Política de privacidad. Si seguís usando Tiky, los aceptás. También: "Borrar mi negocio" en Ajustes (Tiky Equipo) y un aviso más claro al recuperar la contraseña.';
+  const NOVEDADES = 'Nuevo: si tenés barbería, peluquería o un salón, ahora anotás los turnos en Tiky. Elegí tu tipo de negocio y cargá tus servicios en ⚙ Ajustes, y te aparece la pestaña Turnos. Ahí también armás tu link para que tus clientes pidan turno por WhatsApp, y cada empleado puede tener el suyo. Y un numerito rojo te muestra cuántos hay en espera. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
   const NOVEDADES_LEGALES = true; // agrega al aviso los links a Términos y Privacidad
 
   // Link /exec de tu planilla "Licencias Tiky". Vacío = "Tiky Solo" se usa sin código de activación.
@@ -856,6 +1166,57 @@
 
   const MEDIOS_DEF = ['Efectivo', 'Transferencia', 'Mercado Pago', 'Tarjeta'];
   const CONFIG_DEF = { negocio: '', medios: MEDIOS_DEF, moneda: '$', persona: 'Clienta' };
+  // Tipo de negocio: según el rubro, Tiky muestra lo que le sirve (por ejemplo, los turnos) y cómo llama a sus clientes.
+  const TIPOS = {
+    barberia: { nombre: '💈 Barbería o peluquería', persona: 'Cliente', turnos: true },
+    unas: { nombre: '💅 Uñas, estética o belleza', persona: 'Clienta', turnos: true },
+    turnos: { nombre: '🗓 Otro servicio con turnos', persona: 'Cliente', turnos: true },
+    comercio: { nombre: '🛒 Comercio o almacén', persona: 'Cliente', turnos: false },
+    otro: { nombre: '✨ Otro', persona: 'Cliente', turnos: false },
+  };
+  const tipoValido = x => Object.prototype.hasOwnProperty.call(TIPOS, x) ? x : '';
+  // Turnos: solo para los rubros que los usan (y no con la planilla vieja de Google).
+  const tieneTurnos = () => !!(TIPOS[tipoValido(S.config.tipo)] || {}).turnos && (soloCelu() || esNube() || S.local === 'demo');
+  // "Cobrar con QR": apagado por ahora. El código queda listo: para prenderlo, poné true.
+  const QR_COBRO = false;
+  const qrDeCobro = () => QR_COBRO ? limpiarQr(S.config.qrCobro) : null;
+
+  // Los servicios del negocio (se cargan en Ajustes) y cuánto dura cada uno.
+  const DURACIONES = [15, 20, 30, 45, 60, 75, 90, 120, 150, 180, 240];
+  const fmtDur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) : '');
+  const durValida = d => DURACIONES.includes(Number(d)) ? Number(d) : 30;
+  const precioValido = p => (typeof p === 'number' && isFinite(p) && p >= 0) ? p : null;
+  const limpiarServicios = l => (Array.isArray(l) ? l : [])
+    .map(x => x && { nombre: String(x.nombre || '').trim().slice(0, 60), precio: precioValido(x.precio), dur: durValida(x.dur) })
+    .filter(x => x && x.nombre).slice(0, 30);
+  const fechaValida = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '');
+  // Agenda del link de turnos: horario[0] es domingo; cada día tiene hasta 2 tramos [desde, hasta] en minutos.
+  const HORARIO_DEF = [[], [[540, 1200]], [[540, 1200]], [[540, 1200]], [[540, 1200]], [[540, 1200]], [[540, 1200]]];
+  function limpiarAgenda(a) {
+    if (!a || typeof a !== 'object') return null;
+    const dia = d => {
+      const l = []; let fin = 0;
+      (Array.isArray(d) ? d : []).slice(0, 2).forEach(r => {
+        const [x, y] = Array.isArray(r) ? r : [];
+        if (Number.isInteger(x) && Number.isInteger(y) && x >= fin && y > x && y <= 1440) { l.push([x, y]); fin = y; }
+      });
+      return l;
+    };
+    const hoy = hoyISO(), h = Array.isArray(a.horario) ? a.horario : [];
+    return { tel: String(a.tel || '').trim().slice(0, 30), horario: Array.from({ length: 7 }, (_, i) => dia(h[i])),
+      libres: (Array.isArray(a.libres) ? a.libres : []).filter(r => Array.isArray(r) && fechaValida(r[0]) && fechaValida(r[1]) && r[0] <= r[1] && r[1] >= hoy)
+        .map(r => [r[0], r[1]]).sort((x, y) => x[0] < y[0] ? -1 : 1).slice(0, 40),
+      con: a.con !== false };
+  }
+  const horaValida = h => /^([01]\d|2[0-3]):[0-5]\d$/.test(h || '') ? h : '';
+  // Un turno: quién, cuándo, qué servicio y con quién. "estado": '' (por venir), 'vino' o 'novino'.
+  function limpiarTurno(t) {
+    if (!t || !t.id || !/^\d{4}-\d{2}-\d{2}$/.test(t.fecha || '')) return null;
+    return { id: String(t.id).slice(0, 60), nombre: String(t.nombre || '').trim().slice(0, 80), tel: String(t.tel || '').trim().slice(0, 30),
+      fecha: t.fecha, hora: horaValida(t.hora), servicio: String(t.servicio || '').trim().slice(0, 60), precio: precioValido(t.precio),
+      dur: durValida(t.dur), con: String(t.con || '').trim().slice(0, 60), nota: String(t.nota || '').trim().slice(0, 200),
+      estado: ['vino', 'novino'].includes(t.estado) ? t.estado : '', venta: String(t.venta || '').slice(0, 60), creado: String(t.creado || '').slice(0, 40) };
+  }
 
   const S = {
     local: null,      // código del local (la implementación de Apps Script) o 'demo'
@@ -864,6 +1225,8 @@
     base: [],         // registros como estaban en la planilla en la última sincronización
     outbox: [],       // cambios hechos en el celu que todavía no subieron a la planilla
     regs: [],         // base + cambios pendientes = lo que se ve en pantalla
+    turnosBase: [],   // turnos como estaban en la última sincronización (en Tiky Solo, todos)
+    turnos: [],       // turnosBase + cambios pendientes
     ultimaSync: 0,
     necesitaPin: false, // la planilla pidió PIN y todavía no lo pusieron
     ultimaCopia: 0,     // modo "solo en este celu": cuándo se guardó la última copia de seguridad
@@ -873,7 +1236,10 @@
     filtro: 'hoy', q: '', editId: null,
   };
 
-  const clave = n => 'g:' + S.local + ':' + n;
+  // Tiky Solo en la página de prueba guarda todo aparte ("celu-prueba"): nunca lee ni pisa el Solo de verdad,
+  // que comparte la memoria de este navegador.
+  const prefijo = local => 'g:' + (PRUEBA && local === 'celu' ? 'celu-prueba' : local) + ':';
+  const clave = n => prefijo(S.local) + n;
   // Modo "solo en este celu": sin planilla, los datos no salen del teléfono.
   const soloCelu = () => S.local === 'celu';
   const copiaVieja = () => S.regs.length > 0 && (!S.ultimaCopia || Date.now() - S.ultimaCopia > 7 * 864e5);
@@ -891,14 +1257,15 @@
   }
   function leerDelCelu() {
     if (S.local === 'demo') { // el demo no guarda nada en el celu: siempre arranca de cero
-      Object.assign(S, { pin: '', config: CONFIG_DEF, base: [], outbox: [], ultimaSync: 0, necesitaPin: false, ultimaCopia: 0, licencia: null });
-      planillaDemo = null;
+      Object.assign(S, { pin: '', config: CONFIG_DEF, base: [], turnosBase: [], outbox: [], ultimaSync: 0, necesitaPin: false, ultimaCopia: 0, licencia: null });
+      planillaDemo = null; turnosDemo = null;
       recalcular();
       return;
     }
     S.pin = LS.get(clave('pin'), '');
     S.config = LS.get(clave('config'), CONFIG_DEF);
     S.base = LS.get(clave('base'), []);
+    S.turnosBase = LS.get(clave('turnos'), []);
     S.outbox = LS.get(clave('outbox'), []);
     S.ultimaSync = LS.get(clave('ultimaSync'), 0);
     S.necesitaPin = LS.get(clave('necesitaPin'), false);
@@ -910,6 +1277,7 @@
   function guardarEnCelu() {
     if (S.local === 'demo') return; // el demo no guarda nada en el celu
     LS.set(clave('pin'), S.pin); LS.set(clave('config'), S.config); LS.set(clave('base'), S.base);
+    LS.set(clave('turnos'), S.turnosBase);
     LS.set(clave('outbox'), S.outbox); LS.set(clave('ultimaSync'), S.ultimaSync);
     LS.set(clave('necesitaPin'), S.necesitaPin); LS.set(clave('ultimaCopia'), S.ultimaCopia);
     LS.set(clave('licencia'), S.licencia);
@@ -923,10 +1291,18 @@
     else if (op.t === 'comprobante') { if (i >= 0) regs[i].comprobante = op.si; }
     else if (op.t === 'eliminar') { if (i >= 0) regs.splice(i, 1); }
   }
+  // Turnos: van en su propia lista. No son ventas: no suman plata hasta que la persona viene y se cobra.
+  const esOpTurno = op => op.t === 'turno' || op.t === 'sacarTurno';
+  function aplicarTurno(lista, op) {
+    const i = lista.findIndex(x => x.id === (op.t === 'turno' ? op.r.id : op.id));
+    if (op.t === 'turno') { if (i >= 0) lista[i] = Object.assign({}, op.r); else lista.push(Object.assign({}, op.r)); }
+    else if (op.t === 'sacarTurno') { if (i >= 0) lista.splice(i, 1); }
+  }
   function recalcular() {
     // Ignora registros sin nombre (filas vacías o borradas a mano en la planilla).
     S.regs = S.base.filter(r => r && r.id && String(r.nombre || '').trim()).map(r => Object.assign({}, r));
-    S.outbox.forEach(op => aplicar(S.regs, op));
+    S.turnos = (S.turnosBase || []).filter(t => t && t.id).map(t => Object.assign({}, t));
+    S.outbox.forEach(op => esOpTurno(op) ? aplicarTurno(S.turnos, op) : aplicar(S.regs, op));
   }
 
   /* =========================================================
@@ -971,15 +1347,32 @@
   }
   // El demo muestra un local con equipo, para que se vea el panel del dueño/a.
   const CONFIG_DEMO = Object.assign({}, CONFIG_DEF, {
-    negocio: 'Salón de prueba', rol: 'dueno', yo: 'Caro',
+    negocio: 'Salón de prueba', rol: 'dueno', yo: 'Caro', tipo: 'unas',
+    servicios: [{ nombre: 'Semipermanente', precio: 9000, dur: 60 }, { nombre: 'Kapping', precio: 12000, dur: 90 }, { nombre: 'Esculpidas', precio: 15000, dur: 120 }],
+    qrCobro: { n: 29, m: '/kVz/BCrUG6knrt08mXbq9AuwW/ZB/qqr+ANPABK/y2mrzrW+KPzc2AW+rY1LpD+FTFXHCaCKSlhqBqynBUg811Nn1oCK9fwrybE/IB0lFf5nWowRg8auqk/ndFECq6RJwcFSNq/5nTJAA==', nombre: '', ejemplo: true }, // QR de ejemplo: abre la página de Tiky, no cobra nada
     equipo: [{ nombre: 'Pedro', fijo: 0, comision: 40, porVenta: 0 }, { nombre: 'Juli', fijo: 0, comision: 0, porVenta: 5000 }],
   });
+  // Solo en la página de prueba: los ajustes que se cambian en la demo (por ej. un QR para cobrar) quedan en este celu.
+  let ajustesPrueba = PRUEBA ? LS.get('prueba:ajustes', null) : null;
+  // Turnos de ejemplo: su número es inventado (ceros) y "Recordar" no le escribe a nadie. En los que anotás vos, sí anda.
+  let turnosDemo = null;
+  function datosTurnosDemo() {
+    const h = new Date(), dia = n => isoDe(new Date(h.getFullYear(), h.getMonth(), h.getDate() + n));
+    const t = (id, n, nombre, hora, servicio, precio, dur, con, tel) => ({ id, nombre, tel, fecha: dia(n), hora, servicio, precio, dur, con, nota: '', estado: '', venta: '', creado: '' });
+    return [
+      t('turno1', 0, 'Ana Torres', '15:00', 'Semipermanente', 9000, 60, 'Juli', '11 0000 0000'),
+      t('turno2', 0, 'Paula Ríos', '17:30', 'Kapping', 12000, 90, 'Pedro', ''),
+      t('turno3', 1, 'Romina Sosa', '10:00', 'Esculpidas', 15000, 120, '', '11 0000 0000'),
+    ];
+  }
   function demo(accion, [ops]) {
     if (!navigator.onLine) return Promise.reject(Object.assign(new Error('Sin conexión'), { red: true }));
     return new Promise(ok => setTimeout(() => {
       if (!planillaDemo) planillaDemo = datosDemo();
-      (ops || []).forEach(op => aplicar(planillaDemo, op));
-      ok({ config: CONFIG_DEMO, registros: planillaDemo.map(r => Object.assign({}, r)), errores: [] });
+      if (!turnosDemo) turnosDemo = datosTurnosDemo();
+      (ops || []).forEach(op => esOpTurno(op) ? aplicarTurno(turnosDemo, op) : aplicar(planillaDemo, op));
+      ok({ config: Object.assign({}, CONFIG_DEMO, ajustesPrueba), registros: planillaDemo.map(r => Object.assign({}, r)),
+        turnos: turnosDemo.map(t => Object.assign({}, t)), errores: [] });
     }, 400));
   }
 
@@ -1207,6 +1600,8 @@
       for (const m of miembros) {
         for (const v of (await conTiempo(F.getDocs(F.collection(db, 'negocios', n, 'miembros', m.id, 'ventas')), 60000)).docs) refs.push(v.ref);
       }
+      // Los turnos. (Si las reglas de Firebase todavía no los permiten, no hay ninguno que borrar.)
+      try { for (const t of (await conTiempo(F.getDocs(F.collection(db, 'negocios', n, 'turnos')), 60000)).docs) refs.push(t.ref); } catch (e) {}
       refs.push(F.doc(db, 'negocios', n, 'config', 'general'), F.doc(db, 'negocios', n, 'privado', 'ajustes'));
       miembros.forEach(m => refs.push(m.ref));
       refs.push(F.doc(db, 'negocios', n));
@@ -1237,6 +1632,7 @@
 
   /* ---------- Sincronizar ---------- */
   // Lo que se guarda de cada venta (cifrado). "id" va aparte, como nombre del documento.
+  const paraSubirTurno = t => { const x = limpiarTurno(t); delete x.id; return x; };
   const paraSubir = r => ({ nombre: r.nombre, apellido: r.apellido, fecha: r.fecha, monto: r.monto, medio: r.medio,
     comprobante: !!r.comprobante, creado: r.creado, atendio: r.atendio });
   async function sincronizarNube(ops) {
@@ -1262,7 +1658,7 @@
           // Dado de baja: se borra lo que tenía guardado en su celu (lo que cargó queda para la dueña).
           if (S.nube.estado === 'baja') { S.nube.marcas = {}; S.outbox = []; }
           return { config: Object.assign({}, S.config, { rol: 'empleado', yo: S.nube.nombre, equipo: [] }),
-            registros: S.nube.estado === 'baja' ? [] : S.base, errores };
+            registros: S.nube.estado === 'baja' ? [] : S.base, turnos: S.nube.estado === 'baja' ? [] : S.turnosBase, errores };
         }
       } else if (!S.nube.verificado && u.reload) {
         // La dueña: ¿ya confirmó su mail?
@@ -1292,7 +1688,8 @@
       if (c.exists() && c.data().datos) config = Object.assign({}, CONFIG_DEF, await descifrar(k, c.data().datos));
       if (soyDuena && ops.some(op => op.t === 'config')) { // la dueña cambió los ajustes: se suben (cifrados)
         const nueva = { negocio: S.config.negocio, medios: S.config.medios, moneda: S.config.moneda, persona: S.config.persona, dueno: S.config.dueno || '',
-          totalesEmpleados: !!S.config.totalesEmpleados };
+          totalesEmpleados: !!S.config.totalesEmpleados, qrCobro: limpiarQr(S.config.qrCobro), tipo: tipoValido(S.config.tipo),
+          servicios: limpiarServicios(S.config.servicios), agenda: limpiarAgenda(S.config.agenda) };
         await conTiempo(F.setDoc(F.doc(db, 'negocios', n, 'config', 'general'), { datos: await cifrar(k, nueva), actualizado: ahora(), borrado: false }));
         config = Object.assign({}, CONFIG_DEF, nueva);
       }
@@ -1328,7 +1725,7 @@
 
       // 2) Subir. De cada registro tocado se sube cómo quedó: reenviar no duplica nada.
       const tocados = new Set();
-      ops.forEach(op => { if (op.t === 'guardar') tocados.add(op.r.id); else if (op.id) tocados.add(op.id); });
+      ops.forEach(op => { if (esOpTurno(op)) return; if (op.t === 'guardar') tocados.add(op.r.id); else if (op.id) tocados.add(op.id); }); // (los turnos van aparte, en el paso 4)
       for (const id of tocados) {
         const r = S.regs.find(x => x.id === id), antes = S.base.find(x => x.id === id);
         const dondeEstaba = antes ? (antes._m || n) : null;
@@ -1359,13 +1756,34 @@
           catch (e) { errores.push('Hay un registro que no se pudo abrir (¿otro código de recuperación?)'); }
         }
       }
+      // 4) Turnos: una sola agenda para todo el local (la ven y la anotan la dueña y los empleados aceptados).
+      let turnos = S.turnosBase;
+      const opsTurno = ops.filter(esOpTurno);
+      if (opsTurno.length || (TIPOS[tipoValido(config.tipo)] || {}).turnos) {
+        for (const id of new Set(opsTurno.map(op => op.t === 'turno' ? op.r.id : op.id))) {
+          const t = S.turnos.find(x => x.id === id);
+          await conTiempo(F.setDoc(F.doc(db, 'negocios', n, 'turnos', id), t
+            ? { datos: await cifrar(k, paraSubirTurno(t)), actualizado: ahora(), borrado: false }
+            : { datos: null, actualizado: ahora(), borrado: true }));
+        }
+        const mapaT = new Map(S.turnosBase.map(t => [t.id, t]));
+        const qT = F.query(F.collection(db, 'negocios', n, 'turnos'), F.where('actualizado', '>=', F.Timestamp.fromMillis(marcas._turnos || 0)), F.orderBy('actualizado'));
+        for (const d of (await conTiempo(F.getDocs(qT))).docs) {
+          const v = d.data();
+          if (v.actualizado) marcas._turnos = Math.max(marcas._turnos || 0, v.actualizado.toMillis());
+          if (v.borrado || !v.datos) { mapaT.delete(d.id); continue; }
+          try { const t = limpiarTurno(Object.assign(await descifrar(k, v.datos), { id: d.id })); if (t) mapaT.set(d.id, t); }
+          catch (e) { errores.push('Hay un turno que no se pudo abrir (¿otro código de recuperación?)'); }
+        }
+        turnos = [...mapaT.values()];
+      }
       S.nube.marcas = marcas;
       // Los nombres al día (por si alguien cambió su nombre o la dueña puso el suyo en Ajustes).
       if (soyDuena) for (const r of mapa.values()) { r._m = r._m || n; r.atendio = nombreDe(r._m); }
       const equipo = soyDuena ? equipoNube() : [];
       return {
         config: Object.assign({}, config, { rol: soyDuena ? 'dueno' : 'empleado', yo: soyDuena ? nombreDuena : S.nube.nombre, equipo }),
-        registros: [...mapa.values()], errores,
+        registros: [...mapa.values()], turnos, errores,
       };
     } catch (e) { throw errorNube(e); }
   }
@@ -1407,13 +1825,32 @@
     }
     if (hubo) { recalcular(); guardarEnCelu(); render(); pintarEstado(); }
   }
+  // Llegó un turno nuevo o cambiado (lo anotó otro celu del local).
+  async function alCambiarTurnos(snap) {
+    if (!esNube() || !S.nube) return;
+    const k = await llaveActual();
+    let hubo = false;
+    for (const ch of snap.docChanges()) {
+      const d = ch.doc;
+      if (ch.type === 'removed' || (d.metadata && d.metadata.hasPendingWrites)) continue;
+      const v = d.data();
+      if (v.actualizado) S.nube.marcas._turnos = Math.max(S.nube.marcas._turnos || 0, v.actualizado.toMillis());
+      const i = S.turnosBase.findIndex(x => x.id === d.id);
+      if (v.borrado || !v.datos) { if (i >= 0) { S.turnosBase.splice(i, 1); hubo = true; } continue; }
+      try {
+        const t = limpiarTurno(Object.assign(await descifrar(k, v.datos), { id: d.id }));
+        if (t) { if (i >= 0) S.turnosBase[i] = t; else S.turnosBase.push(t); hubo = true; }
+      } catch (e) {}
+    }
+    if (hubo) { recalcular(); guardarEnCelu(); render(); pintarEstado(); }
+  }
   // La primera respuesta de cada escucha es "cómo está ahora": esa se saltea (ya se sincronizó).
   const alCambiar = fn => { let primera = true; return () => { if (primera) { primera = false; return; } fn(); }; };
   async function escucharNube() {
     if (!esNube() || !S.nube || !fb || !fb.F.onSnapshot || document.visibilityState !== 'visible' || !navigator.onLine) return;
     const n = negocioNube(), yo = S.nube.uid, soyDuena = yo === n, activo = soyDuena || S.nube.estado === 'activo';
     const de = soyDuena ? (S.nube.miembros || []).filter(m => m.estado !== 'pendiente').map(m => m.uid) : activo ? [yo] : [];
-    const firma = [n, yo, S.nube.estado, ...de].join('|');
+    const firma = [n, yo, S.nube.estado, tieneTurnos(), ...de].join('|');
     if (firma === firmaEscucha) return; // ya está escuchando lo mismo
     dejarDeEscuchar(); firmaEscucha = firma;
     const { F, db } = fb, sinError = () => {};
@@ -1428,6 +1865,10 @@
     if (soyDuena) escuchas.push(F.onSnapshot(F.doc(db, 'negocios', n, 'privado', 'ajustes'), alCambiar(() => sincronizar()), sinError));
     else escuchas.push(F.onSnapshot(F.doc(db, 'negocios', n, 'miembros', yo), alCambiar(() => sincronizar()), sinError));
     if (activo) escuchas.push(F.onSnapshot(F.doc(db, 'negocios', n, 'config', 'general'), alCambiar(() => sincronizar()), sinError));
+    if (activo && tieneTurnos()) {
+      const qT = F.query(F.collection(db, 'negocios', n, 'turnos'), F.where('actualizado', '>=', F.Timestamp.fromMillis(S.nube.marcas._turnos || 0)), F.orderBy('actualizado'));
+      escuchas.push(F.onSnapshot(qT, snap => alCambiarTurnos(snap), sinError));
+    }
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') dejarDeEscuchar(); });
   window.addEventListener('offline', dejarDeEscuchar);
@@ -1452,6 +1893,7 @@
         if (S.local !== local) return;
         S.outbox = S.outbox.slice(ops.length); // los cambios hechos mientras tanto quedan para la próxima
         S.base = d.registros; S.config = d.config; S.ultimaSync = Date.now();
+        if (Array.isArray(d.turnos)) S.turnosBase = d.turnos;
         S.necesitaPin = false; S.estado = 'ok'; S.errorMsg = '';
         recalcular(); guardarEnCelu(); render();
         if (d.errores && d.errores.length) toast('Algunos cambios no se guardaron: ' + d.errores.join(' · '), true);
@@ -1479,15 +1921,17 @@
 
   // Todo cambio se guarda primero en el celu y después se intenta subir.
   const MSG_TOPE_DEMO = `En la demo podés cargar hasta ${DEMO_MAX} registros. Para usarla de verdad, pedí tu Tiky.`;
-  const topeDemo = op => S.local === 'demo' && (!op || (op.t === 'guardar' && !S.regs.some(x => x.id === op.r.id)))
-    && S.regs.length >= DEMO_MAX;
+  const topeDemo = op => S.local === 'demo' && (op && esOpTurno(op)
+    ? op.t === 'turno' && !S.turnos.some(x => x.id === op.r.id) && S.turnos.length >= DEMO_MAX
+    : (!op || (op.t === 'guardar' && !S.regs.some(x => x.id === op.r.id))) && S.regs.length >= DEMO_MAX);
 
   // Devuelve false si no se pudo (licencia vencida, tope del demo): así no se muestra "Guardado ✓" de mentira.
   function cambio(op) {
     if (!puedeCargar()) { toast(msgLicencia(), true); return false; }
     if (topeDemo(op)) { toast(MSG_TOPE_DEMO, true); return false; }
     if (soloCelu()) { // sin planilla: se guarda directo en el celu
-      aplicar(S.base, op); recalcular(); guardarEnCelu(); render(); pintarEstado();
+      if (esOpTurno(op)) aplicarTurno(S.turnosBase, op); else aplicar(S.base, op);
+      recalcular(); guardarEnCelu(); render(); pintarEstado();
       return true;
     }
     S.outbox.push(op);
@@ -1513,9 +1957,15 @@
     const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`;
   }
   // Cómo se llama a la persona según el rubro (Config de la planilla): Clienta → Clientas, Paciente → Pacientes…
+  // Si lo escribieron en plural ("Clientes"), se pasa a singular: si no, quedaba "Clienteses".
+  function singular(x) {
+    x = String(x || '').trim();
+    if (/(or|al|on|ar|ed)es$/i.test(x)) return x.slice(0, -2); // Señores, Comensales, Huéspedes
+    return x.length > 3 && /[aeiouáéíóú]s$/i.test(x) ? x.slice(0, -1) : x;
+  }
   function palabras() {
-    const s = String(S.config.persona || 'Clienta').trim() || 'Clienta';
-    const p = /[aeiouáéíóú]$/i.test(s) ? s + 's' : s + 'es';
+    const base = singular(S.config.persona) || 'Clienta', s = base.charAt(0).toUpperCase() + base.slice(1);
+    const p = /[aeiouáéíóú]$/i.test(s) ? s + 's' : /z$/i.test(s) ? s.slice(0, -1) + 'ces' : s + 'es';
     return { s, p, sl: s.toLowerCase(), pl: p.toLowerCase() };
   }
   const nuevoId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
@@ -1568,7 +2018,7 @@
     if (S.estado === 'subiendo') { txt = n ? `Subiendo ${n} cambio${n > 1 ? 's' : ''}…` : 'Actualizando…'; cls = 'sync'; }
     else if (S.estado === 'offline') { txt = S.errorMsg + (n ? sinSubir : ' · usando lo guardado'); cls = 'off'; }
     else if (S.estado === 'error') { txt = S.errorMsg + sinSubir; cls = 'off'; }
-    else if (S.estado === 'ok') { txt = n ? `${n} sin subir` : esNube() ? 'Todo guardado y cifrado 🔒' : 'Todo guardado en la planilla'; cls = n ? 'off' : 'ok'; }
+    else if (S.estado === 'ok') { txt = n ? `${n} sin subir` : esNube() ? 'Todo guardado y cifrado 🔒' : S.local === 'demo' ? 'Demo: datos de ejemplo' : 'Todo guardado en la planilla'; cls = n ? 'off' : 'ok'; }
     else { txt = n ? `${n} sin subir` : ''; cls = n ? 'off' : ''; }
     const el = $('#estado'); el.textContent = txt; el.className = 'estado ' + cls; el.hidden = !txt;
     $('#btnActualizar').classList.toggle('girando', S.estado === 'subiendo');
@@ -1582,11 +2032,20 @@
 
   // Pinta la pantalla y después le pone el movimiento (lo nuevo entra, lo que cambió late).
   function render() { pintar(); efectos(); }
+  // La píldora oscura se pone justo detrás de la pestaña elegida (cada una mide lo que ocupa su texto).
+  function ubicarPildora() {
+    const tabs = $('.tabs'), t = tabs.querySelector('.tab[aria-pressed="true"]');
+    if (!t || !t.offsetWidth) return;
+    tabs.style.setProperty('--x', t.offsetLeft + 'px'); tabs.style.setProperty('--ancho', t.offsetWidth + 'px');
+    $('header').style.setProperty('--subir', tabs.offsetTop + 'px');
+  }
+  if (window.ResizeObserver) { const o = new ResizeObserver(() => ubicarPildora()); o.observe($('.tabs')); o.observe($('header')); }
+  const ordenTabs = () => tieneTurnos() ? ['hoy', 'espera', 'turnos', 'todos'] : ['hoy', 'espera', 'todos'];
 
   let idsEnPantalla = new Set(), animarTodo = true, resaltar = null;
   function efectos() {
     const lista = $('#lista');
-    $('.tabs').style.setProperty('--t', ['hoy', 'espera', 'todos'].indexOf(S.filtro));
+    ubicarPildora();
     if (sinMovimiento()) { idsEnPantalla = new Set(); return; }
     const antes = animarTodo ? new Set() : idsEnPantalla;
     const ahora = new Set();
@@ -1627,6 +2086,7 @@
     $('#negocio').textContent = negocio;
     $('#accionesCelu').hidden = !soloCelu();
     $('#accionesNube').hidden = !soyDuenaNube(); // ajustes y código: solo la dueña
+    $('#btnAjustesPrueba').hidden = !(PRUEBA && S.local === 'demo');
     $('#lnkCompartir').hidden = soloCelu() || esNube() || PRUEBA;
     $('#btnActualizar').hidden = soloCelu();
     $('#btnCambiar').textContent = soloCelu() ? 'Cambiar de modo' : 'Cambiar de local';
@@ -1662,6 +2122,15 @@
     const hoy = hoyISO();
     const deHoy = S.regs.filter(r => r.fecha === hoy);
     const enEspera = S.regs.filter(r => !r.comprobante);
+    // Turnos: la pestaña aparece en los rubros con turnos. La burbuja dice cuántos quedan hoy.
+    const conTurnos = tieneTurnos();
+    if (!conTurnos && S.filtro === 'turnos') S.filtro = 'hoy';
+    const tabTurnos = document.querySelector('.tab[data-filtro=turnos]');
+    tabTurnos.hidden = !conTurnos; $('.tabs').classList.toggle('cuatro', conTurnos);
+    const quedanHoy = conTurnos ? S.turnos.filter(t => t.fecha === hoy && !t.estado).length : 0;
+    $('#burbujaTurnos').hidden = !quedanHoy; $('#burbujaTurnos').textContent = quedanHoy > 9 ? '9+' : String(quedanHoy);
+    tabTurnos.setAttribute('aria-label', quedanHoy ? `Turnos: quedan ${quedanHoy} hoy` : 'Turnos');
+    if (S.filtro === 'turnos') $('#btnNueva').textContent = '+ Nuevo turno';
     // Al cobrado solo suma lo confirmado. Lo que está en espera se muestra aparte, en naranja.
     const sumar = l => l.reduce((s, r) => s + (Number(r.monto) || 0), 0);
     const esperaDeHoy = sumar(deHoy.filter(r => !r.comprobante));
@@ -1673,9 +2142,14 @@
     $('#esperaHoy').textContent = esperaDeHoy ? '+ ' + fmtMonto(esperaDeHoy) + ' en espera' : '';
     ponerNumero($('#nHoy'), deHoy.length, String);
     ponerNumero($('#nEspera'), enEspera.length, String);
+    const burbuja = $('#burbujaEspera'), cuantos = enEspera.length, txt = cuantos > 9 ? '9+' : String(cuantos);
+    if (cuantos && burbuja.textContent !== txt && !sinMovimiento()) { burbuja.classList.remove('late'); void burbuja.offsetWidth; burbuja.classList.add('late'); }
+    burbuja.hidden = !cuantos; burbuja.textContent = txt;
+    burbuja.parentElement.setAttribute('aria-label', cuantos ? `En espera: ${cuantos}` : 'En espera');
     document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.filtro === S.filtro));
 
-    const pendientes = new Set(S.outbox.map(op => op.t === 'guardar' ? op.r.id : op.id));
+    const pendientes = new Set(S.outbox.map(op => op.t === 'guardar' || op.t === 'turno' ? op.r.id : op.id));
+    if (S.filtro === 'turnos') { $('#lista').innerHTML = htmlTurnos(pendientes); return; }
     // "Hoy" arranca limpio cada día a las 00 (nada se borra: está en "Todos" y en la planilla),
     // pero los que siguen en espera de días anteriores quedan a la vista, abajo, hasta que paguen.
     const esperaVieja = enEspera.filter(r => r.fecha !== hoy);
@@ -1715,7 +2189,8 @@
       <div class="nota-espera">
         <b>⏳ ${sinTotales ? 'En espera' : 'Falta cobrar ' + esc(fmtMonto(sumar(l)))}</b>
         Todavía no suma a lo cobrado. Cuando te muestren el comprobante, tocá el botón naranja y se suma solo.
-      </div>` : '';
+      </div>` : S.filtro === 'todos' && !S.q && enEspera.length
+      ? `<p class="nota-todos">Este es tu historial completo. ${enEspera.length === 1 ? 'Hay 1 en espera (en naranja), que todavía no suma.' : `Hay ${enEspera.length} en espera (en naranja), que todavía no suman.`}</p>` : '';
     // Listas largas ("Todos" con miles): se dibujan de a 150, así no se traba el celu. El buscador busca en todos.
     const visibles = l.slice(0, cuantosVer);
     $('#lista').innerHTML = nota + tarjetas(visibles, pendientes)
@@ -1725,6 +2200,7 @@
   let cuantosVer = DE_A;
 
   function tarjetas(l, pendientes) {
+    const conQr = puedeCargar() && !!qrDeCobro();
     return l.map(r => `
       <article class="item" data-id="${esc(r.id)}">
         <button class="cuerpo" data-act="editar" aria-label="Editar ${esc(r.nombre)}">
@@ -1735,7 +2211,8 @@
         </button>
         <button class="badge ${r.comprobante ? 'ok' : 'wait'}" data-act="comprobante">
           ${r.comprobante ? '✓ Mostró comprobante' : '⏳ En espera — tocá cuando lo muestre'}
-        </button>
+        </button>${conQr && !r.comprobante && !esEfectivo(r.medio) && Number(r.monto) > 0 ? `
+        <button class="sec cobrar-qr" data-act="cobrar-qr">📲 Cobrar con QR</button>` : ''}
       </article>`).join('');
   }
 
@@ -1795,27 +2272,31 @@
     return `${base} ${n.length ? Math.max(...n) + 1 : 1}${cola}`;
   }
 
-  function abrirForm(r) {
+  // "pre": venta que viene de un turno ("✓ Vino"): ya trae nombre, precio y con quién.
+  const montoEscrito = n => formatearMontoEscrito(String(n).replace('.', ','));
+  function abrirForm(r, pre) {
     if (!puedeCargar()) { toast(msgLicencia(), true); return; }
     if (!r && topeDemo()) { toast(MSG_TOPE_DEMO, true); return; }
     S.editId = r ? r.id : null;
+    ventaDeTurno = (!r && pre && pre.turno) || null;
     F.reset();
-    $('#dlgTitulo').textContent = r ? 'Editar registro' : 'Agregar ' + palabras().sl;
-    F.nombre.value = r ? r.nombre : '';
-    F.apellido.value = r ? r.apellido : '';
-    F.fecha.value = r ? r.fecha : hoyISO();
-    F.monto.value = r ? formatearMontoEscrito(String(r.monto).replace('.', ',')) : '';
+    $('#dlgTitulo').textContent = r ? 'Editar registro' : pre ? 'Cobrar el turno' : 'Agregar ' + palabras().sl;
+    F.nombre.value = r ? r.nombre : pre ? pre.nombre : '';
+    F.apellido.value = r ? r.apellido : pre ? pre.apellido : '';
+    F.fecha.value = r ? r.fecha : (pre && pre.fecha) || hoyISO();
+    F.monto.value = r ? montoEscrito(r.monto) : pre && pre.monto != null ? montoEscrito(pre.monto) : '';
     F.monto._puntos = (F.monto.value.match(/\./g) || []).length;
     const medio = r ? r.medio : (S.config.medios[0] || MEDIOS_DEF[0]);
     pintarMedios(medio);
     marcarSiNo(r ? r.comprobante : esEfectivo(medio));
     $('#campoAtendio').hidden = !hayEquipo();
     // Nuevo: queda elegido el último que se usó en este celu (sirve para una tablet compartida).
-    if (hayEquipo()) pintarAtendio(r ? (r.atendio || duenoNombre()) : LS.get(clave('atendio'), duenoNombre()));
+    if (hayEquipo()) pintarAtendio(r ? (r.atendio || duenoNombre()) : (pre && pre.atendio) || LS.get(clave('atendio'), duenoNombre()));
     $('#btnEliminar').hidden = !r;
+    pintarBotonQr();
     $('#formError').hidden = true;
     $('#dlg').showModal();
-    if (!r) setTimeout(() => F.nombre.focus(), 50);
+    if (!r && !pre) setTimeout(() => F.nombre.focus(), 50);
   }
 
   /* ---------- Monto con puntos automáticos ----------
@@ -1830,7 +2311,7 @@
     const conPuntos = ent.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     return dec !== null ? (conPuntos || '0') + ',' + dec : conPuntos;
   }
-  F.monto.addEventListener('input', e => {
+  function alEscribirMonto(e) {
     const el = e.target;
     let texto = el.value;
     // Pegado de otro lado con punto decimal ("15000.50"): ese punto son los centavos.
@@ -1848,11 +2329,13 @@
     const puntos = (nuevo.match(/\./g) || []).length;
     if (puntos !== (el._puntos || 0) && !sinMovimiento()) { el.classList.remove('acomoda'); void el.offsetWidth; el.classList.add('acomoda'); }
     el._puntos = puntos;
-  });
+  }
+  F.monto.addEventListener('input', alEscribirMonto);
   F.monto.addEventListener('animationend', () => F.monto.classList.remove('acomoda'));
 
   // En una carga nueva: efectivo → "Sí"; transferencia, etc. → "No" hasta que muestre.
   $('#medios').addEventListener('change', e => { if (!S.editId) marcarSiNo(esEfectivo(e.target.value)); });
+  F.addEventListener('change', () => pintarBotonQr()); // (después de lo de arriba: ya quedó marcado Sí o No)
 
   F.addEventListener('submit', e => {
     e.preventDefault();
@@ -1885,6 +2368,10 @@
     $('#dlg').close();
     resaltar = { id: r.id, clase: editando ? 'late' : 'resalta' };
     const guardado = cambio({ t: 'guardar', r });
+    // Venía de un turno: el turno queda "Vino" y anotado con esta venta.
+    const deTurno = !editando && ventaDeTurno && S.turnos.find(x => x.id === ventaDeTurno);
+    ventaDeTurno = null;
+    if (guardado && deTurno) cambio({ t: 'turno', r: Object.assign({}, deTurno, { estado: 'vino', venta: r.id }) });
     if (guardado && !editando) { festejar(); vibrar(15); }
     if (guardado) toast((editando ? 'Cambios guardados ✓' : 'Guardado ✓')
       + (r.comprobante ? '' : ' En espera: se suma a lo cobrado cuando lo muestre')
@@ -1896,6 +2383,631 @@
     if (!confirm(`¿Eliminar el registro de ${r.nombre} ${r.apellido}? No se puede deshacer.`)) return;
     $('#dlg').close();
     if (cambio({ t: 'eliminar', id: r.id })) toast('Registro eliminado');
+  });
+
+  /* =========================================================
+     Turnos (barbería, uñas y otros servicios con turnos)
+     Una agenda aparte de "En espera": un turno no suma plata. Cuando la persona viene,
+     "✓ Vino" abre la venta ya armada (nombre y precio) y el turno queda marcado.
+     ========================================================= */
+  const FT = $('#formTurno');
+  let turnoEdit = null, ventaDeTurno = null, verPasados = false;
+  const aMin = h => { const [a, b] = String(h || '').split(':').map(Number); return a * 60 + b; };
+  const mananaISO = () => { const h = new Date(); return isoDe(new Date(h.getFullYear(), h.getMonth(), h.getDate() + 1)); };
+  const nombreDia = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-AR', { weekday: 'long' }); };
+  function tituloDia(iso) {
+    const [y, m, d] = iso.split('-').map(Number), fecha = `${pad(d)}/${pad(m)}` + (y !== new Date().getFullYear() ? '/' + y : '');
+    if (iso === hoyISO()) return `Hoy · ${fecha}`;
+    if (iso === mananaISO()) return `Mañana · ${fecha}`;
+    const n = nombreDia(iso);
+    return n.charAt(0).toUpperCase() + n.slice(1) + ' ' + fecha;
+  }
+  const ordenTurno = (a, b) => a.fecha !== b.fecha ? (a.fecha < b.fecha ? -1 : 1) : (a.hora || '99') < (b.hora || '99') ? -1 : (a.hora || '99') > (b.hora || '99') ? 1 : 0;
+  // ¿Se pisa con otro turno del mismo día y con la misma persona? ("Cualquiera" se compara con "Cualquiera".)
+  function choques(t) {
+    if (!t.hora || t.estado === 'novino') return [];
+    const a = aMin(t.hora), b = a + durValida(t.dur);
+    return S.turnos.filter(o => o.id !== t.id && o.fecha === t.fecha && o.hora && o.estado !== 'novino'
+      && claveNombre(o.con) === claveNombre(t.con) && aMin(o.hora) < b && a < aMin(o.hora) + durValida(o.dur));
+  }
+  // WhatsApp necesita el número con el código del país (Argentina: 549 + característica + número, sin 0 ni 15).
+  // Si no se entiende el número, se abre WhatsApp igual y se elige el contacto a mano.
+  function telWhatsApp(tel) {
+    let d = String(tel || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (/0{8}$/.test(d)) return ''; // los de ejemplo de la demo: no son de nadie
+    const deAfuera = String(tel).trim().startsWith('+') || d.startsWith('00');
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.startsWith('54') && d.length > 10) d = d.slice(2);
+    else if (deAfuera) return d.length >= 8 ? d : ''; // de otro país: tal cual
+    d = d.replace(/^0/, '');
+    if (d.length === 11 && d.startsWith('9')) d = d.slice(1);
+    if (d.length === 12) { const p = [2, 3, 4].find(i => d.substr(i, 2) === '15'); if (p) d = d.slice(0, p) + d.slice(p + 2); }
+    return /^(11|[23]\d)\d{8}$/.test(d) ? '549' + d : ''; // las características empiezan con 11, 2 o 3
+  }
+  function linkRecordar(t) {
+    const cuando = t.fecha === hoyISO() ? 'hoy' : t.fecha === mananaISO() ? 'mañana' : 'el ' + nombreDia(t.fecha) + ' ' + fmtFecha(t.fecha).slice(0, 5);
+    const primer = String(t.nombre || '').trim().split(/\s+/)[0];
+    const msg = `¡Hola${primer ? ' ' + primer : ''}! Te recuerdo tu turno ${cuando}${t.hora ? ' a las ' + t.hora : ''}`
+      + `${S.config.negocio ? ' en ' + S.config.negocio : ''}${t.servicio ? ' (' + t.servicio + ')' : ''}. ¡Te esperamos!`;
+    return `https://wa.me/${telWhatsApp(t.tel)}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function tarjetaTurno(t, pendientes, conFecha) {
+    const ch = t.estado ? [] : choques(t), nombre = t.nombre || 'Sin nombre', hoy = hoyISO();
+    const meta = [conFecha ? fmtFecha(t.fecha) : '', t.servicio, fmtDur(durValida(t.dur)), t.con ? '👤 ' + t.con : '', t.nota ? '📝 ' + t.nota : '']
+      .filter(Boolean).map(esc).join(' · ')
+      + (ch.length ? ` · <span class="choque">⚠ Se pisa con ${esc(ch.map(o => o.nombre || o.hora).join(', '))}</span>` : '')
+      + (pendientes.has(t.id) ? ' · <span class="pend">sin subir</span>' : '');
+    const recordar = t.tel && t.fecha >= hoy;
+    const venta = t.venta && S.regs.find(r => r.id === t.venta); // (un empleado no ve la venta que cargó otro)
+    const acciones = t.estado === 'vino'
+      ? `<p class="estado-turno ok">✓ Vino${venta ? (venta.comprobante ? ' · cobrado' : ' · pago en espera') : ''}<button type="button" class="link" data-tact="deshacer">Deshacer</button></p>`
+      : t.estado === 'novino'
+      ? `<p class="estado-turno no">✗ No vino<button type="button" class="link" data-tact="deshacer">Deshacer</button></p>`
+      : `<div class="acciones-turno${recordar ? ' tres' : ''}"><button type="button" class="badge ok" data-tact="vino">✓ Vino</button>`
+        + `<button type="button" class="sec" data-tact="novino">No vino</button>`
+        + (recordar ? `<a class="sec" data-tact="recordar" href="${esc(linkRecordar(t))}" target="_blank" rel="noopener">💬 Recordar</a>` : '') + '</div>';
+    return `
+      <article class="item turno${t.estado ? ' hecho' : ''}" data-id="${esc(t.id)}">
+        <button class="cuerpo" data-tact="editar" aria-label="Editar el turno de ${esc(nombre)}">
+          <span class="fila"><span class="nombre"><span class="hora">${esc(t.hora || '--:--')}</span> ${esc(nombre)}</span>${t.precio != null ? `<span class="monto">${esc(fmtMonto(t.precio))}</span>` : ''}</span>
+          <span class="meta">${meta}</span>
+        </button>${acciones}
+      </article>`;
+  }
+  function htmlTurnos(pendientes) {
+    const hoy = hoyISO();
+    let l = S.turnos;
+    if (S.q) { const q = norm(S.q); l = l.filter(t => norm(`${t.nombre} ${t.servicio} ${t.con}`).includes(q)); }
+    const proximos = l.filter(t => t.fecha >= hoy).sort(ordenTurno);
+    const sinMarcar = l.filter(t => t.fecha < hoy && !t.estado).sort(ordenTurno);
+    const pasados = l.filter(t => t.fecha < hoy && t.estado).sort((a, b) => ordenTurno(b, a));
+    let h = !puedeCargar() ? '' : `<div class="turnos-arriba"><button type="button" class="sec" data-link>🔗 Mi link de turnos</button><button type="button" class="sec" data-pegar>📋 Pegar pedido</button></div>`;
+    let dia = '';
+    if (!proximos.length) h += `<p class="vacio">${S.q ? 'No hay resultados.' : 'No tenés turnos anotados. Tocá <b>+ Nuevo turno</b> para agendar uno.'}</p>`;
+    for (const t of proximos) {
+      if (t.fecha !== dia) { dia = t.fecha; h += `<h2 class="dia-turnos">${esc(tituloDia(dia))}</h2>`; }
+      h += tarjetaTurno(t, pendientes);
+    }
+    if (sinMarcar.length) h += `<h2 class="titulo-viejos">⚠ Quedaron sin marcar (${sinMarcar.length})</h2>`
+      + `<p class="sub-viejos">Marcá si vinieron o no, así te queda todo al día.</p>` + sinMarcar.map(t => tarjetaTurno(t, pendientes, true)).join('');
+    if (pasados.length) h += verPasados
+      ? `<h2 class="dia-turnos">Turnos anteriores</h2>` + pasados.slice(0, 100).map(t => tarjetaTurno(t, pendientes, true)).join('')
+        + `<button type="button" class="sec mas-lista" data-pasados>Ocultar los turnos anteriores</button>`
+      : `<button type="button" class="sec mas-lista" data-pasados>Ver los turnos anteriores (${pasados.length})</button>`;
+    return h;
+  }
+
+  function accionTurno(act, id) {
+    const t = S.turnos.find(x => x.id === id); if (!t) return;
+    if (act === 'editar') return abrirTurno(t);
+    if (act === 'recordar') { // el link abre WhatsApp con el mensaje listo
+      if (!telWhatsApp(t.tel)) toast(S.local === 'demo' ? 'Este turno es de ejemplo y no tiene un número real. Anotá uno con tu número para probarlo.' : 'No entendí el número: elegí el contacto en WhatsApp.', true);
+      return;
+    }
+    if (!puedeCargar()) { toast(msgLicencia(), true); return; }
+    if (act === 'vino') {
+      const [nombre, ...resto] = String(t.nombre || '').trim().split(/\s+/);
+      abrirForm(null, { turno: t.id, nombre: nombre || '', apellido: resto.join(' '), monto: t.precio,
+        fecha: t.fecha < hoyISO() ? t.fecha : hoyISO(), atendio: t.con });
+    } else if (act === 'novino') {
+      resaltar = { id, clase: 'late' };
+      if (cambio({ t: 'turno', r: Object.assign({}, t, { estado: 'novino' }) })) { vibrar(12); toast(t.nombre ? `Anotado: ${t.nombre} no vino` : 'Anotado: no vino'); }
+    } else if (act === 'deshacer') {
+      if (t.estado === 'vino' && t.venta && !confirm('¿Dejar el turno otra vez sin marcar? La venta que cargaste queda igual (si querés, la borrás desde "Todos").')) return;
+      resaltar = { id, clase: 'late' };
+      cambio({ t: 'turno', r: Object.assign({}, t, { estado: '', venta: '' }) });
+    }
+  }
+
+  FT.dur.innerHTML = DURACIONES.map(d => `<option value="${d}">${fmtDur(d)}</option>`).join('');
+  function pintarServiciosTurno(sel) {
+    const nombres = limpiarServicios(S.config.servicios).map(x => x.nombre);
+    if (sel && !nombres.includes(sel)) nombres.push(sel); // un servicio que ya no está en Ajustes
+    $('#campoServicio').hidden = !nombres.length;
+    $('#chipsServicio').innerHTML = nombres.map(n =>
+      `<label class="chip"><input type="radio" name="servicio" value="${esc(n)}"${n === sel ? ' checked' : ''}><span>${esc(n)}</span></label>`).join('');
+  }
+  // "¿Con quién?": solo la dueña de un local con equipo. (El empleado anota los turnos a su nombre.)
+  function pintarConTurno(sel) {
+    $('#campoCon').hidden = !hayEquipo();
+    if (!hayEquipo()) return;
+    const nombres = ['', duenoNombre()].concat(S.config.equipo.map(e => e.nombre));
+    if (sel && !nombres.some(n => claveNombre(n) === claveNombre(sel))) nombres.push(sel);
+    const elegido = nombres.find(n => claveNombre(n) === claveNombre(sel)) || '';
+    $('#chipsCon').innerHTML = nombres.map(n => `<label class="chip"><input type="radio" name="con" value="${esc(n)}"${n === elegido ? ' checked' : ''}>`
+      + `<span>${n ? esc(n) + (n === duenoNombre() ? ' (vos)' : '') : 'Cualquiera'}</span></label>`).join('');
+  }
+  let pedidoAbierto = null; // el pedido del cliente que se está por anotar
+  function abrirTurno(t, pedido, avisos) {
+    if (!puedeCargar()) { toast(msgLicencia(), true); return; }
+    if (!t && topeDemo({ t: 'turno', r: { id: '' } })) { toast(MSG_TOPE_DEMO, true); return; }
+    turnoEdit = t ? t.id : null;
+    pedidoAbierto = pedido || null;
+    FT.reset();
+    $('#tituloTurno').textContent = t ? 'Editar turno' : pedido ? 'Te pidieron un turno' : 'Nuevo turno';
+    $('#avisoPedido').hidden = !(avisos && avisos.length);
+    $('#avisoPedido').innerHTML = (avisos || []).map(x => `<p>⚠ ${esc(x)}</p>`).join('');
+    t = t || pedido;
+    FT.nombre.value = t ? t.nombre : '';
+    FT.tel.value = t ? t.tel : '';
+    FT.fecha.value = t ? t.fecha : hoyISO();
+    FT.hora.value = t ? t.hora : '';
+    FT.precio.value = t && t.precio != null ? montoEscrito(t.precio) : '';
+    FT.dur.value = String(t ? durValida(t.dur) : 30);
+    FT.nota.value = t ? t.nota : '';
+    pintarServiciosTurno(t ? t.servicio : '');
+    pintarConTurno(t ? t.con : '');
+    $('#btnBorrarTurno').hidden = !turnoEdit;
+    $('#turnoError').hidden = true;
+    $('#dlgTurno').showModal();
+    if (!t) setTimeout(() => FT.nombre.focus(), 50);
+  }
+  // Al elegir un servicio se ponen solos su precio y cuánto dura (se pueden cambiar).
+  $('#chipsServicio').addEventListener('change', e => {
+    const x = limpiarServicios(S.config.servicios).find(v => v.nombre === e.target.value); if (!x) return;
+    FT.precio.value = x.precio != null ? montoEscrito(x.precio) : '';
+    FT.dur.value = String(x.dur);
+  });
+  FT.precio.addEventListener('input', alEscribirMonto);
+  FT.addEventListener('submit', e => {
+    e.preventDefault();
+    const antes = turnoEdit ? S.turnos.find(x => x.id === turnoEdit) : null;
+    const serv = FT.querySelector('input[name=servicio]:checked'), con = FT.querySelector('input[name=con]:checked');
+    const precioTxt = FT.precio.value.trim(), precio = precioTxt ? parseMonto(precioTxt) : null;
+    const t = Object.assign({ estado: '', venta: '', creado: new Date().toISOString() }, antes, {
+      id: turnoEdit || (pedidoAbierto ? pedidoAbierto.id : nuevoId()),
+      nombre: FT.nombre.value.trim().slice(0, 80), tel: FT.tel.value.trim().slice(0, 30),
+      fecha: FT.fecha.value, hora: FT.hora.value.slice(0, 5),
+      servicio: serv ? serv.value : '', precio, dur: durValida(FT.dur.value),
+      con: hayEquipo() ? (con ? con.value : '') : esEmpleado() ? (antes ? antes.con : (pedidoAbierto && pedidoAbierto.con) || String(S.config.yo || '')) : '',
+      nota: FT.nota.value.trim().slice(0, 200),
+    });
+    const err = !t.nombre ? 'Poné el nombre.'
+      : !/^\d{4}-\d{2}-\d{2}$/.test(t.fecha) ? 'Elegí el día.'
+      : !horaValida(t.hora) ? 'Elegí la hora.'
+      : t.tel && t.tel !== (antes || {}).tel && !telWhatsApp(t.tel) ? 'Revisá el WhatsApp: va con la característica, sin 0 ni 15 (ej: 11 2345 6789). Si es de otro país, empezá con +.'
+      : precioTxt && isNaN(precio) ? 'El precio no es válido (ej: 8000 o 8.000).' : '';
+    if (err) { const p = $('#turnoError'); p.textContent = err; p.hidden = false; return; }
+    const ch = t.estado ? [] : choques(t);
+    if (ch.length && !confirm(`Ojo: ese horario se pisa con ${ch.map(o => `${o.nombre} (${o.hora})`).join(', ')}.\n\n¿Guardarlo igual?`)) return;
+    $('#dlgTurno').close();
+    resaltar = { id: t.id, clase: turnoEdit ? 'late' : 'resalta' };
+    if (cambio({ t: 'turno', r: t })) {
+      if (!turnoEdit) vibrar(15);
+      if (pedidoAbierto) { pedidoAbierto = null; mostrarAnotado(t); return; }
+      toast(turnoEdit ? 'Turno guardado ✓' : `Turno anotado ✓ ${tituloDia(t.fecha).split(' ·')[0]} a las ${t.hora}`);
+    }
+  });
+  $('#btnTurnoCancelar').addEventListener('click', () => $('#dlgTurno').close());
+  $('#btnBorrarTurno').addEventListener('click', () => {
+    const t = S.turnos.find(x => x.id === turnoEdit); if (!t) return;
+    if (!confirm(`¿Borrar el turno de ${t.nombre || 'esta persona'}? Usalo si se canceló.`)) return;
+    $('#dlgTurno').close();
+    if (cambio({ t: 'sacarTurno', id: t.id })) toast('Turno borrado');
+  });
+
+  /* ---------- Turnos por link ----------
+     1. La dueña comparte su link (turno.html#a=…). Adentro van sus horarios, servicios y WhatsApp.
+     2. El cliente elige y manda el pedido por WhatsApp. El mensaje trae un link (#turno=…) con el pedido.
+     3. Al tocarlo (o pegarlo), Tiky abre el turno ya completo. Nunca se anota solo: siempre se revisa y se guarda.
+     Cada empleado también tiene su link: mismos horarios y servicios, pero le llega a su WhatsApp y a su nombre.
+     Lo que va después del # no viaja a ningún servidor. */
+  const codificarLink = o => {
+    let b = ''; new TextEncoder().encode(JSON.stringify(o)).forEach(x => { b += String.fromCharCode(x); });
+    return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + 'Z'; // la Z del final avisa si el link llegó cortado
+  };
+  function linkTurnos() {
+    const a = limpiarAgenda(S.config.agenda), mio = esEmpleado();
+    const equipo = mio ? [S.config.yo] : a.con && hayEquipo() ? [S.config.yo === 'Dueño/a' ? '' : S.config.yo].concat(S.config.equipo.map(e => e.nombre)).filter(Boolean) : [];
+    const u = new URL('turno.html', location.origin + location.pathname);
+    u.hash = 'a=' + codificarLink({ n: S.config.negocio, t: telWhatsApp(mio ? miTel() : a.tel), m: S.config.moneda, s: limpiarServicios(S.config.servicios).map(x => [x.nombre, x.precio, x.dur]),
+      h: a.horario, x: a.libres, c: equipo, u: mio ? 1 : 0, p: S.local === 'demo' ? (PRUEBA ? 2 : 3) : PRUEBA ? 1 : 0, k: colorGuardado() });
+    return u.href;
+  }
+  const agendaLista = () => { const a = limpiarAgenda(S.config.agenda); return !!a && !!telWhatsApp(a.tel) && a.horario.some(d => d.length); };
+  const miTel = () => String((S.nube && S.nube.telTurnos) || ''); // el WhatsApp del empleado: queda solo en su celu (y en su link)
+  function abrirLink() {
+    const mio = esEmpleado();
+    if (!agendaLista()) {
+      if (mio) return toast('Todavía no están cargados los horarios del local. Pedile al dueño o la dueña que arme primero su link de turnos.', true);
+      return abrirAgenda();
+    }
+    if (mio && !telWhatsApp(miTel())) return abrirMiTel();
+    $('#linkAyuda').textContent = mio ? 'Mandáselo a tus clientes. El pedido te llega a vos y el turno queda a tu nombre.'
+      : 'Mandáselo por WhatsApp a quien quiera un turno.' + (hayEquipo() ? ' Cada persona de tu equipo también puede compartir el suyo, desde su celu.' : '');
+    $('#linkLleva').textContent = mio ? 'El link lleva guardados los horarios, servicios y precios del local de ahora.' : 'El link lleva guardados tus horarios, servicios y precios de ahora.';
+    $('#btnLinkCambiar').textContent = mio ? 'Cambiar mi WhatsApp' : 'Cambiar horarios o días';
+    $('#lnkVerLink').href = linkTurnos();
+    $('#dlgLink').showModal();
+  }
+  const copiar = async (txt, listo) => { try { await navigator.clipboard.writeText(txt); toast(listo); } catch (e) { prompt('Copialo desde acá:', txt); } };
+  $('#btnLinkCompartir').addEventListener('click', async () => {
+    const url = linkTurnos(), text = `Pedí tu turno${esEmpleado() ? ' con ' + S.config.yo : ''} en ${S.config.negocio}:`;
+    if (navigator.share) { try { await navigator.share({ text, url }); $('#dlgLink').close(); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    $('#dlgLink').close(); copiar(text + '\n' + url, 'Link copiado ✓ Pegalo en WhatsApp');
+  });
+  $('#btnLinkCopiar').addEventListener('click', () => { $('#dlgLink').close(); copiar(linkTurnos(), 'Link copiado ✓'); });
+  $('#btnLinkCambiar').addEventListener('click', () => { $('#dlgLink').close(); if (esEmpleado()) abrirMiTel(); else abrirAgenda(); });
+  function abrirMiTel() {
+    $('#formMiTel').reset(); $('#formMiTel').tel.value = miTel(); $('#miTelError').hidden = true;
+    $('#dlgMiTel').showModal();
+  }
+  $('#btnMiTelCancelar').addEventListener('click', () => $('#dlgMiTel').close());
+  $('#formMiTel').addEventListener('submit', e => {
+    e.preventDefault();
+    const tel = e.target.tel.value.trim().slice(0, 30), err = $('#miTelError');
+    if (!telWhatsApp(tel)) { err.textContent = 'Revisá el WhatsApp: va con la característica, sin 0 ni 15 (ej: 11 2345 6789).'; err.hidden = false; return; }
+    if (!S.nube) return;
+    S.nube.telTurnos = tel; guardarEnCelu();
+    $('#dlgMiTel').close();
+    abrirLink();
+  });
+  $('#btnLinkCerrar').addEventListener('click', () => $('#dlgLink').close());
+
+  // Horarios, días libres y WhatsApp del negocio.
+  const FG = $('#formAgenda'), DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const fmtMin = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  let libresEdit = [];
+  function filaRango(r, segundo) {
+    const d = document.createElement('div'); d.className = 'rango';
+    const opciones = v => { const l = []; for (let m = 360; m <= 1440; m += 30) l.push(m); if (!l.includes(v)) l.push(v); return l.sort((a, b) => a - b).map(m => `<option value="${m}"${m === v ? ' selected' : ''}>${fmtMin(m)}</option>`).join(''); };
+    d.innerHTML = `<select aria-label="Desde">${opciones(r[0])}</select>a<select aria-label="Hasta">${opciones(r[1])}</select><button type="button" aria-label="${segundo ? 'Sacar este horario' : 'Sumar otro horario'}">${segundo ? '✕' : '+'}</button>`;
+    d.querySelector('button').addEventListener('click', () => {
+      const caja = d.parentElement;
+      if (segundo) d.remove();
+      else if (caja.children.length < 2) { const fin = Number(d.querySelectorAll('select')[1].value); caja.append(filaRango(fin < 960 ? [960, 1200] : [Math.min(fin, 1380), Math.min(fin + 120, 1440)], true)); }
+    });
+    return d;
+  }
+  function pintarHorario(horario) {
+    $('#listaHorario').replaceChildren(...[1, 2, 3, 4, 5, 6, 0].map(i => {
+      const d = document.createElement('div'); d.className = 'dia-horario'; d.dataset.dia = i;
+      d.innerHTML = `<label class="tilde-check"><input type="checkbox"${horario[i].length ? ' checked' : ''}> ${DIAS[i]}</label><div class="rangos"></div>`;
+      const caja = d.querySelector('.rangos'), tilde = d.querySelector('input');
+      caja.append(...(horario[i].length ? horario[i] : [[540, 1200]]).map((r, j) => filaRango(r, j > 0)));
+      caja.hidden = !tilde.checked;
+      tilde.addEventListener('change', () => { caja.hidden = !tilde.checked; });
+      return d;
+    }));
+  }
+  const leerHorario = () => {
+    const h = [[], [], [], [], [], [], []];
+    $('#listaHorario').querySelectorAll('.dia-horario').forEach(d => {
+      if (d.querySelector('input').checked) h[d.dataset.dia] = [...d.querySelectorAll('.rango')].map(r => [...r.querySelectorAll('select')].map(x => Number(x.value)));
+    });
+    return h;
+  };
+  function pintarLibres() {
+    const dm = f => f.slice(8) + '/' + f.slice(5, 7);
+    $('#listaLibres').innerHTML = libresEdit.map((r, i) => `<span class="libre">${r[0] === r[1] ? dm(r[0]) : dm(r[0]) + ' al ' + dm(r[1])}<button type="button" data-i="${i}" aria-label="Sacar">✕</button></span>`).join('');
+  }
+  $('#listaLibres').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { libresEdit.splice(Number(b.dataset.i), 1); pintarLibres(); } });
+  const errorAgenda = t => { $('#agendaError').textContent = t; $('#agendaError').hidden = !t; return !t; };
+  function agregarLibre() {
+    const d = FG.libreDesde.value, h = FG.libreHasta.value || d;
+    if (!d && !h) return true;
+    if (!fechaValida(d) || !fechaValida(h)) return errorAgenda('Elegí desde qué día no atendés.');
+    if (h < d) return errorAgenda('En los días que no atendés, "Hasta" tiene que ser después de "Desde".');
+    if (h < hoyISO()) return errorAgenda('Esos días ya pasaron.');
+    if (!libresEdit.some(r => r[0] === d && r[1] === h)) libresEdit.push([d, h]);
+    FG.libreDesde.value = FG.libreHasta.value = ''; pintarLibres();
+    return errorAgenda('');
+  }
+  $('#btnAgregarLibre').addEventListener('click', () => { if (!FG.libreDesde.value && !FG.libreHasta.value) errorAgenda('Elegí el día y tocá Agregar.'); else agregarLibre(); });
+  $('#btnCopiarHorario').addEventListener('click', () => {
+    const h = leerHorario(), primero = [1, 2, 3, 4, 5, 6, 0].map(i => h[i]).find(d => d.length);
+    if (!primero) { errorAgenda('Marcá primero un día.'); return; }
+    pintarHorario(h.map(d => d.length ? primero : [])); toast('Listo ✓');
+  });
+  function abrirAgenda() {
+    if (!puedeCargar()) { toast(msgLicencia(), true); return; }
+    const a = limpiarAgenda(S.config.agenda) || { tel: '', horario: HORARIO_DEF, libres: [], con: true };
+    FG.reset(); FG.tel.value = a.tel; FG.con.checked = a.con;
+    $('#filaConQuien').hidden = !hayEquipo();
+    libresEdit = a.libres.slice(); pintarLibres(); pintarHorario(a.horario); errorAgenda('');
+    $('#dlgAgenda').showModal();
+  }
+  $('#btnAgendaCancelar').addEventListener('click', () => $('#dlgAgenda').close());
+  FG.addEventListener('submit', e => {
+    e.preventDefault();
+    const horario = leerHorario();
+    if (!telWhatsApp(FG.tel.value)) return errorAgenda('Revisá el WhatsApp: va con la característica, sin 0 ni 15 (ej: 11 2345 6789).');
+    if (!horario.some(d => d.length)) return errorAgenda('Marcá al menos un día.');
+    const mal = [1, 2, 3, 4, 5, 6, 0].find(i => horario[i].some((r, j) => r[1] <= r[0] || (j && r[0] < horario[i][j - 1][1])));
+    if (mal !== undefined) return errorAgenda(`Revisá el horario del ${DIAS[mal].toLowerCase()}: tiene que terminar después de empezar, y los dos horarios no se pueden pisar.`);
+    if (!agregarLibre()) return; // eligió un día y se olvidó de tocar "Agregar"
+    const agenda = limpiarAgenda({ tel: FG.tel.value, horario, libres: libresEdit, con: FG.con.checked });
+    S.config = Object.assign({}, S.config, { agenda });
+    if (S.local === 'demo') { ajustesPrueba = Object.assign({}, ajustesPrueba, { agenda }); if (PRUEBA) LS.set('prueba:ajustes', ajustesPrueba); }
+    else if (esNube()) { if (!cambio({ t: 'config' })) return; }
+    else guardarEnCelu();
+    $('#dlgAgenda').close();
+    abrirLink();
+  });
+
+  // Lee un pedido de un link o de un mensaje entero de WhatsApp. null: no hay pedido; { mal }: llegó cortado.
+  function leerPedido(texto) {
+    const m = /[#&]turno=([\w-]*)/.exec(String(texto || ''));
+    if (!m) return null;
+    try {
+      if (!m[1].endsWith('Z')) return { mal: true };
+      const x = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].slice(0, -1).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+      if (!Array.isArray(x) || x[0] !== 1 || !/^[a-z0-9]{8,24}$/.test(x[1])) return { mal: true };
+      const t = limpiarTurno({ id: 'pedido-' + x[1], nombre: x[2], tel: x[3], fecha: x[4], hora: x[5], servicio: x[6], precio: x[7], dur: x[8], con: x[9], nota: x[10] });
+      return t && t.nombre && t.hora ? { t, negocio: String(x[11] || '').slice(0, 100), codigo: m[1] } : { mal: true };
+    } catch (e) { return { mal: true }; }
+  }
+  const MSG_CORTADO = 'Ese pedido llegó cortado. Pedile que te lo mande de nuevo.';
+  function abrirPedido(p) {
+    if (S.filtro !== 'turnos') document.querySelector('.tab[data-filtro=turnos]').click();
+    if (S.turnos.some(x => x.id === p.t.id)) { resaltar = { id: p.t.id, clase: 'resalta' }; render(); toast('Ese pedido ya está anotado ✓'); return; }
+    const t = Object.assign({}, p.t), avisos = [], ahora = new Date();
+    if (claveNombre(p.negocio) !== claveNombre(S.config.negocio)) avisos.push(`El pedido dice ser para "${p.negocio}", no para ${S.config.negocio}.`);
+    if (esEmpleado() && t.con && claveNombre(t.con) !== claveNombre(S.config.yo)) avisos.push(`Este pedido es para ${t.con}, no para vos.`);
+    // El precio y la duración salen de tus Ajustes de hoy, no de lo que diga el mensaje.
+    const s = limpiarServicios(S.config.servicios).find(x => claveNombre(x.nombre) === claveNombre(t.servicio));
+    if (s) {
+      if (s.precio !== t.precio) avisos.push(`El cliente vio otro precio (${t.precio === null ? 'sin precio' : fmtMonto(t.precio)}): pidió con un link viejo.`);
+      Object.assign(t, { servicio: s.nombre, precio: s.precio, dur: s.dur });
+    } else if (t.servicio) avisos.push(`"${t.servicio}" no está en tus servicios. Revisá el precio.`);
+    const [y, m, d] = t.fecha.split('-').map(Number), a = limpiarAgenda(S.config.agenda), desde = aMin(t.hora), hasta = desde + durValida(t.dur);
+    if (new Date(y, m - 1, d, Math.floor(desde / 60), desde % 60) < ahora) avisos.push('Ese día y hora ya pasaron.');
+    if (a && a.libres.some(r => t.fecha >= r[0] && t.fecha <= r[1])) avisos.push('Ese día no atendés.');
+    else if (a && a.horario.some(x => x.length) && !a.horario[new Date(y, m - 1, d).getDay()].some(r => desde >= r[0] && hasta <= r[1])) avisos.push('Está fuera de tu horario.');
+    const ch = choques(t);
+    if (ch.length) avisos.push(`Se pisa con ${ch.map(o => `${o.nombre} (${o.hora})`).join(', ')}.`);
+    abrirTurno(null, t, avisos);
+  }
+  function mostrarAnotado(t) {
+    const cuando = `${nombreDia(t.fecha)} ${t.fecha.slice(8)}/${t.fecha.slice(5, 7)} a las ${t.hora}`;
+    $('#anotadoQue').textContent = `${t.nombre} · ${cuando}`;
+    const msg = `¡Hola ${t.nombre.split(/\s+/)[0]}! Tu turno en ${S.config.negocio} está confirmado: ${cuando}${t.servicio ? ` (${t.servicio})` : ''}. ¡Te esperamos!`;
+    $('#lnkConfirmar').href = `https://wa.me/${telWhatsApp(t.tel)}?text=${encodeURIComponent(msg)}`;
+    $('#dlgAnotado').showModal();
+  }
+  $('#lnkConfirmar').addEventListener('click', () => $('#dlgAnotado').close());
+  $('#btnAnotadoCerrar').addEventListener('click', () => $('#dlgAnotado').close());
+
+  // "Pegar pedido": primero prueba con lo que ya está copiado; si no hay un pedido, deja pegarlo a mano.
+  async function pegarPedido() {
+    let txt = '';
+    try { txt = await navigator.clipboard.readText(); } catch (e) {}
+    const p = leerPedido(txt);
+    if (p && !p.mal) return abrirPedido(p);
+    $('#formPegar').reset(); $('#pegarPedidoError').hidden = true;
+    $('#dlgPegar').showModal();
+  }
+  $('#btnPegarCancelar').addEventListener('click', () => $('#dlgPegar').close());
+  $('#formPegar').addEventListener('submit', e => {
+    e.preventDefault();
+    const p = leerPedido(e.target.texto.value), err = $('#pegarPedidoError');
+    if (!p || p.mal) { err.textContent = p ? MSG_CORTADO : 'Ahí no hay un pedido de turno. Copiá el mensaje entero, con el link del final.'; err.hidden = false; return; }
+    $('#dlgPegar').close(); abrirPedido(p);
+  });
+
+  // Tocaron el link de un pedido: se guarda y se saca de la dirección. Se abre cuando Tiky terminó de cargar.
+  let pedidoLink = null, vueltasPedido = 0;
+  function leerPedidoDeLaDireccion() {
+    const p = leerPedido(location.hash); if (!p) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    pedidoLink = p; vueltasPedido = 0;
+  }
+  function atenderPedido() {
+    if (!pedidoLink || $('#intro') || $('#dlgBloqueo').open || $('#dlgPin').open) return; // con PIN, primero se desbloquea
+    const p = pedidoLink;
+    if (p.mal) { pedidoLink = null; toast(MSG_CORTADO, true); return; }
+    if (S.local && S.config.negocio && puedeCargar() && tieneTurnos()) {
+      if (document.querySelector('dialog[open]')) return; // hay algo abierto: espera a que lo cierren
+      pedidoLink = null; abrirPedido(p); return;
+    }
+    if (++vueltasPedido < 8) return; // todavía puede estar cargando
+    pedidoLink = null;
+    $('#pedidoOtroQuien').textContent = `${p.t.nombre} · ${p.t.fecha.slice(8)}/${p.t.fecha.slice(5, 7)} a las ${p.t.hora}${p.t.servicio ? ' · ' + p.t.servicio : ''}`;
+    $('#btnCopiarPedido').onclick = async () => { await copiar(location.origin + location.pathname + '#turno=' + p.codigo, 'Pedido copiado ✓'); $('#btnCopiarPedido').textContent = 'Copiado ✓'; };
+    $('#btnCopiarPedido').textContent = 'Copiar pedido';
+    $('#dlgPedidoOtro').showModal();
+  }
+  $('#btnPedidoOtroCerrar').addEventListener('click', () => $('#dlgPedidoOtro').close());
+  setInterval(atenderPedido, 400);
+  addEventListener('hashchange', leerPedidoDeLaDireccion);
+
+  /* =========================================================
+     Cobrar con QR
+     Se carga UNA vez en Ajustes, de una de estas dos formas:
+     1. La dueña pega su "Link sin monto definido" de Mercado Pago y el celu arma el QR.
+     2. Sube la imagen de su QR fijo (Mercado Pago u otra app) y el celu la lee ahí mismo (no se manda a ningún lado).
+     Se guarda solo el dibujo del QR junto con los ajustes: en Tiky Solo, en el celu; en Tiky Equipo,
+     cifrado para todo el local (solo la dueña lo puede cambiar).
+     El pago va directo a la cuenta del negocio: Tiky no lo recibe ni se entera si llegó.
+     ========================================================= */
+  const LINK_MP = 'link.mercadopago.com.ar/';
+  const NOMBRE_LINK = /^[\w-](?:[\w.-]{0,58}[\w-])?$/;
+  // El QR guardado: n = cuadraditos por lado, m = el dibujo (un bit por cuadradito, en base64), nombre = a quién se le paga,
+  // link = si salió de un link de Mercado Pago, lo que va después de "link.mercadopago.com.ar/".
+  function limpiarQr(q) {
+    if (!q || !Number.isInteger(q.n) || q.n < 21 || q.n > 177 || typeof q.m !== 'string') return null;
+    const bytes = Math.ceil(q.n * q.n / 8);
+    if (q.m.length !== Math.ceil(bytes / 3) * 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(q.m)) return null;
+    const r = { n: q.n, m: q.m, nombre: String(q.nombre || '').slice(0, 60) };
+    if (q.ejemplo) r.ejemplo = true;
+    if (typeof q.link === 'string' && NOMBRE_LINK.test(q.link)) r.link = q.link;
+    return r;
+  }
+  function dibujarQr(q) {
+    const b = deB64(q.m), on = i => b[i >> 3] >> (7 - (i & 7)) & 1;
+    let d = '';
+    for (let y = 0; y < q.n; y++) for (let x = 0; x < q.n; x++) {
+      if (!on(y * q.n + x)) continue;
+      let largo = 1;
+      while (x + largo < q.n && on(y * q.n + x + largo)) largo++;
+      d += `M${x} ${y}h${largo}v1h-${largo}z`;
+      x += largo;
+    }
+    return `<svg viewBox="0 0 ${q.n} ${q.n}" shape-rendering="crispEdges" role="img" aria-label="QR para pagar"><path fill="#000" d="${d}"/></svg>`;
+  }
+
+  // Los QR de cobro traen adentro una ficha con casilleros numerados (norma EMV): 59 = a quién se le paga, 54 = monto.
+  function leerFichaQr(t) {
+    const o = {};
+    let i = 0;
+    while (i + 4 <= t.length) {
+      if (!/^\d{4}$/.test(t.slice(i, i + 4))) return null;
+      const largo = Number(t.slice(i + 2, i + 4));
+      if (i + 4 + largo > t.length) return null;
+      o[t.slice(i, i + 2)] = t.slice(i + 4, i + 4 + largo);
+      i += 4 + largo;
+    }
+    return i === t.length && o['00'] === '01' ? o : null;
+  }
+  // Busca el QR en la foto. Prueba en varios tamaños: según la imagen, en uno se lee y en otro no.
+  async function leerQrDeImagen(archivo) {
+    const jsQR = await cargarLib('jsQR', 'https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js',
+      'sha384-QMNK4cyu9oXkiYq/uZ7lMsBdwx/kWCskXplITSI6qUUsQE0sGt2yDJjAseRv3snh', 'Para cargar el QR necesitás internet (solo esta vez).');
+    const url = URL.createObjectURL(archivo);
+    try {
+      const img = new Image();
+      img.src = url;
+      try { await img.decode(); } catch (e) { throw new Error('No se pudo abrir esa imagen. Probá con una captura de pantalla de tu QR.'); }
+      const lado = Math.max(img.naturalWidth, img.naturalHeight);
+      for (const max of new Set([1000, 1600, Math.min(lado, 3000), 600, 350])) {
+        if (max > lado && max !== 1000) continue;
+        const esc = Math.min(1, max / lado), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * esc)); c.height = Math.max(1, Math.round(img.naturalHeight * esc));
+        const x = c.getContext('2d', { willReadFrequently: true });
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); // (por si la imagen tiene fondo transparente)
+        x.drawImage(img, 0, 0, c.width, c.height);
+        const r = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+        if (r && r.binaryData && r.binaryData.length) return r.binaryData;
+      }
+    } finally { URL.revokeObjectURL(url); }
+    throw new Error('No encontramos un QR en esa imagen. Probá con una captura donde se vea entero y nítido.');
+  }
+  async function qrDesdeImagen(archivo) {
+    const bytes = await leerQrDeImagen(archivo);
+    const t = bytes.map(b => String.fromCharCode(b)).join(''); // un carácter por byte, así se vuelve a armar idéntico
+    if (/[#&]k=[0-9A-Z]{20}/i.test(t) || t.toLowerCase().includes('tiky-co.github.io')) throw new Error('Ese es un QR de Tiky, no uno para cobrar. Subí el de tu app de cobros.');
+    const ficha = leerFichaQr(t);
+    if (ficha && ficha['54']) throw new Error('Ese QR ya viene con un monto: sirve para un solo cobro. Subí tu QR fijo, donde el cliente pone el monto.');
+    const deMP = /^https?:\/\/([\w-]+\.)*(mercadopago\.com(\.ar)?|mercadolibre\.com(\.ar)?|mpago\.la|mpago\.li)(\/|$)/i.test(t);
+    if (!ficha && !deMP && !confirm('Ese QR no parece uno para cobrar. ¿Usarlo igual?')) return null;
+    let nombre = '';
+    if (ficha && ficha['59']) try { nombre = new TextDecoder().decode(Uint8Array.from(ficha['59'], c => c.charCodeAt(0))).trim(); } catch (e) {}
+    return armarQr(t, { nombre, link: leerLinkMP(t) });
+  }
+  async function armarQr(texto, datos) {
+    const qrcode = await cargarQr();
+    const q = qrcode(0, 'M'); q.addData(texto); q.make();
+    const n = q.getModuleCount(), b = new Uint8Array(Math.ceil(n * n / 8));
+    for (let i = 0; i < n * n; i++) if (q.isDark(Math.floor(i / n), i % n)) b[i >> 3] |= 128 >> (i & 7);
+    return limpiarQr(Object.assign({ n, m: aB64(b) }, datos));
+  }
+  // Del texto pegado (puede venir con un mensaje alrededor) saca el nombre del link. El QR se arma siempre con la
+  // dirección de Mercado Pago escrita acá, así un link parecido pero trucho no puede colarse.
+  function leerLinkMP(txt) {
+    const r = String(txt).match(/(?:^|[\s"'<(:])(?:https?:\/\/)?(?:www\.)?link\.mercadopago\.com\.ar\/([\w.-]+)(?![^\s\/?#"'<>),;:!])/i);
+    const nombre = r ? r[1].replace(/\.+$/, '') : '';
+    return NOMBRE_LINK.test(nombre) ? nombre : '';
+  }
+  async function qrDesdeLink(txt) {
+    if (!txt) throw new Error('Primero pegá tu link de Mercado Pago en el casillero de arriba.');
+    const link = leerLinkMP(txt);
+    if (link) return armarQr('https://' + LINK_MP + link, { nombre: '', link });
+    if (/mpago\.(la|li)\//i.test(txt)) throw new Error('Ese link es para un solo cobro, con el monto ya puesto. Necesitás el "Link sin monto definido".');
+    throw new Error('Ese no parece tu link de Mercado Pago. Tiene que ser como ' + LINK_MP + 'tunegocio');
+  }
+
+  // En Ajustes: cargar, cambiar o sacar el QR. Recién se guarda al tocar "Guardar".
+  let qrAjustes = null, qrCambiando = false;
+  function pintarQrAjustes() {
+    $('#qrCargado').hidden = !qrAjustes;
+    $('#btnSacarQr').hidden = !qrAjustes;
+    $('#qrOpciones').hidden = !!qrAjustes && !qrCambiando;
+    $('#btnCambiarQr').hidden = !qrAjustes || qrCambiando;
+    $('#btnSubirQr').textContent = 'Subir mi QR';
+    const link = qrAjustes && qrAjustes.link, ver = $('#qrProbarLink');
+    ver.hidden = !link;
+    if (link) ver.href = 'https://' + LINK_MP + link; else ver.removeAttribute('href');
+    $('#qrMini').innerHTML = qrAjustes ? dibujarQr(qrAjustes) : '';
+    $('#qrNombre').textContent = !qrAjustes ? '' : link ? LINK_MP + '\u200b' + link : (qrAjustes.nombre || 'QR cargado ✓');
+    $('#qrDetalle').textContent = !qrAjustes ? '' : link ? 'Abrí tu link y fijate que aparezca tu nombre o el de tu negocio: ahí va la plata.'
+      : qrAjustes.nombre ? 'Fijate que sea tu nombre o el de tu negocio: ahí va la plata.' : 'Probalo con un pago chico para confirmar que la plata te llega a vos.';
+    $('#qrAyuda').textContent = qrAjustes ? 'En cada venta que no sea en efectivo te aparece "Cobrar con QR".'
+      : 'Tu cliente escanea, pone el monto y te paga directo a vos. Cargalo de una de estas dos formas, una sola vez.';
+  }
+  // Mientras se arma o se lee el QR no se puede guardar, para que no quede a mitad de camino. Devuelve si salió bien.
+  async function cargarQrAjustes(boton, espera, hacer) {
+    const err = $('#qrError'), guardar = FA.querySelector('button[type=submit]'), antes = boton.textContent;
+    err.hidden = true; boton.textContent = espera;
+    const botones = [boton, guardar, $('#btnSubirQr'), $('#btnArmarQr')];
+    botones.forEach(x => { x.disabled = true; });
+    let q = null;
+    try { q = await hacer(); }
+    catch (er) { err.textContent = er.message || 'No se pudo cargar el QR.'; err.hidden = false; }
+    botones.forEach(x => { x.disabled = false; });
+    boton.textContent = antes;
+    if (!q) return false;
+    qrAjustes = q; qrCambiando = false; FA.linkMP.value = '';
+    pintarQrAjustes();
+    $('#qrAyuda').innerHTML = '<b>QR listo ✓ Falta tocar Guardar, abajo de todo.</b>';
+    return true;
+  }
+  const armarDesdeLink = () => cargarQrAjustes($('#btnArmarQr'), 'Armando el QR…', () => qrDesdeLink(FA.linkMP.value.trim()));
+  $('#btnArmarQr').addEventListener('click', armarDesdeLink);
+  $('#formAjustes').linkMP.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!$('#btnArmarQr').disabled) armarDesdeLink(); } });
+  $('#btnCambiarQr').addEventListener('click', () => { qrCambiando = true; pintarQrAjustes(); });
+  $('#btnSubirQr').addEventListener('click', () => $('#archivoQr').click());
+  $('#btnSacarQr').addEventListener('click', () => { qrAjustes = null; qrCambiando = false; $('#qrError').hidden = true; pintarQrAjustes(); });
+  $('#archivoQr').addEventListener('change', async e => {
+    const archivo = e.target.files[0];
+    e.target.value = '';
+    if (archivo) await cargarQrAjustes($('#btnSubirQr'), 'Leyendo el QR…', () => qrDesdeImagen(archivo));
+  });
+
+  // La pantalla para mostrarle a la clienta. "alPagar" es lo que pasa al tocar "Ya pagó".
+  let alPagarQr = null, pantallaPrendida = null;
+  function mostrarQrCobro(monto, alPagar) {
+    const q = qrDeCobro();
+    if (!q) return;
+    if (!puedeCargar()) { toast(msgLicencia(), true); return; }
+    alPagarQr = alPagar;
+    $('#cobrarNegocio').textContent = S.config.negocio || '';
+    $('#cobrarMonto').textContent = $('#cobrarMonto2').textContent = fmtMonto(Number(monto));
+    $('#cobrarQr').innerHTML = dibujarQr(q);
+    $('#cobrarComo').textContent = q.link ? 'Escaneá el QR con la cámara' : 'Escaneá el QR';
+    $('#cobrarTitular').textContent = q.nombre ? 'A nombre de ' + q.nombre : q.link ? LINK_MP + q.link : '';
+    $('#cobrarNota').textContent = q.ejemplo ? 'Es un QR de ejemplo: no cobra de verdad.'
+      : esEmpleado() ? 'Antes de marcarlo, mirá que en el comprobante diga el monto justo y la fecha de hoy.'
+      : 'Antes de marcarlo, fijate en tu app de cobros que la plata haya llegado.';
+    $('#dlgCobrarQr').showModal();
+    // Que no se apague la pantalla mientras la clienta escanea (en los celus que lo permiten).
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => {
+      if ($('#dlgCobrarQr').open) pantallaPrendida = w; else w.release();
+    }).catch(() => {});
+  }
+  $('#dlgCobrarQr').addEventListener('close', () => {
+    alPagarQr = null;
+    if (pantallaPrendida) { pantallaPrendida.release().catch(() => {}); pantallaPrendida = null; }
+  });
+  $('#btnQrVolver').addEventListener('click', () => $('#dlgCobrarQr').close());
+  $('#btnQrPagado').addEventListener('click', () => {
+    const hacer = alPagarQr; alPagarQr = null; // (un doble toque no lo marca dos veces)
+    $('#dlgCobrarQr').close();
+    if (hacer) hacer();
+  });
+
+  // En el formulario: el botón aparece si hay QR, no es efectivo y todavía no pagó.
+  function pintarBotonQr() {
+    const m = F.querySelector('input[name=medio]:checked'), si = F.querySelector('input[name=comprobante]:checked');
+    $('#btnQrForm').hidden = !(qrDeCobro() && m && !esEfectivo(m.value) && si && si.value === 'no');
+  }
+  $('#btnQrForm').addEventListener('click', () => {
+    const monto = parseMonto(F.monto.value);
+    if (!(monto > 0)) { mostrarError('Primero poné el monto a cobrar.'); F.monto.focus(); return; }
+    $('#formError').hidden = true;
+    // "Ya pagó": queda marcado que sí y se guarda la venta, sin más toques.
+    mostrarQrCobro(monto, () => { marcarSiNo(true); pintarBotonQr(); F.querySelector('button[type=submit]').click(); });
   });
 
   /* =========================================================
@@ -1930,20 +3042,21 @@
     if (local === 'nube' && !LS.get('g:nube:nube', null)) { mostrarConectar(); abrirCuenta('entrar'); return; }
     dejarDeEscuchar();
     S.local = local;
-    if (PRUEBA) {} // la página de prueba no toca el local que recuerda la app de verdad
+    if (PRUEBA) { if (local !== 'demo') LS.set('prueba:ultimo', local); } // la prueba no toca el local que recuerda la app de verdad
     else if (local === 'demo') LS.del('ultimoLocal'); else LS.set('ultimoLocal', local); // el demo no queda "recordado"
     try { LS.del('demo:planilla'); LS.del('demo:config'); } catch (e) {} // restos de versiones viejas del demo
     ponerLocalEnDireccion(local);
     S.estado = ''; S.errorMsg = '';
     $('#conectar').hidden = true; $('#app').hidden = false;
-    $('#demo').hidden = local !== 'demo';
+    $('#demo').hidden = !(local === 'demo' || (PRUEBA && local === 'celu'));
+    if (PRUEBA) $('#demo').textContent = local === 'celu' ? '🧪 Página de prueba · Tiky Solo aparte (no toca tu Tiky de verdad)' : '🧪 Página de prueba · datos de ejemplo (no toca tus datos reales)';
     leerDelCelu(); render(); pintarEstado();
     sincronizar();
     if (local === 'celu') {
       // Le pide al navegador que no borre estos datos para liberar espacio.
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
       if (LICENCIAS && !S.licencia) {
-        if (esIOS() && !enModoApp()) mostrarInstalarSolo(); else pedirActivacion();
+        if (esIOS() && !enModoApp() && !PRUEBA) mostrarInstalarSolo(); else pedirActivacion();
         return;
       }
       if ($('#dlgActivar').open) $('#dlgActivar').close();
@@ -1958,8 +3071,7 @@
   function mostrarConectar() {
     $('#app').hidden = true; $('#conectar').hidden = false;
     $('#formConectar').reset(); $('#conectarError').hidden = true;
-    // En la página de prueba solo se ofrece lo que no toca datos reales: la nube (nueva) y el demo.
-    $('#btnSoloCelu').hidden = PRUEBA;
+    $('#btnSoloCelu').hidden = false;
     // Tiky Equipo en la nube se ofrece en la app oficial recién cuando esté terminado (NUBE_LISTA).
     $('#btnCrearNegocio').hidden = !(PRUEBA || NUBE_LISTA);
     $('#btnEntrarNegocio').hidden = !(PRUEBA || NUBE_LISTA);
@@ -1979,7 +3091,7 @@
     const n = S.outbox.length;
     if (n && !confirm(`Este local tiene ${n} cambio${n > 1 ? 's' : ''} sin subir. Quedan guardados en este celu y se suben cuando vuelvas a entrar. ¿Cambiar igual?`)) return;
     dejarDeEscuchar();
-    if (!PRUEBA) LS.del('ultimoLocal'); // (la página de prueba no toca lo que recuerda la app de verdad)
+    LS.del(PRUEBA ? 'prueba:ultimo' : 'ultimoLocal'); // (la página de prueba no toca lo que recuerda la app de verdad)
     S.local = null; ponerLocalEnDireccion(null);
     mostrarConectar();
   });
@@ -1988,7 +3100,7 @@
   //  - Tiky Solo: datos, ajustes y licencia (no hay otra copia: por eso pide confirmar dos veces).
   //  - Planes Equipo: PIN y copia local. La planilla no se toca.
   function borrarDelAparato(local) {
-    const pref = 'g:' + local + ':';
+    const pref = prefijo(local);
     try { Object.keys(localStorage).filter(k => k.startsWith(pref)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
     if (local === 'demo') { LS.del('demo:planilla'); LS.del('demo:config'); }
   }
@@ -2018,7 +3130,7 @@
   function salirDeEsteAparato() {
     dejarDeEscuchar();
     borrarDelAparato(S.local);
-    if (!PRUEBA) LS.del('ultimoLocal');
+    LS.del(PRUEBA ? 'prueba:ultimo' : 'ultimoLocal');
     S.local = null; S.licencia = null; S.regs = []; S.base = []; S.outbox = [];
     ponerLocalEnDireccion(null);
     mostrarConectar();
@@ -2131,7 +3243,7 @@
         guardarNubeEnCelu(r.nube, r.config);
         if (r.licencia) LS.set('g:nube:licencia', r.licencia);
         $('#dlgCuenta').close();
-        mostrarCodigoLlave(r.nube.codigo, true, () => entrar('nube'));
+        mostrarCodigoLlave(r.nube.codigo, true, () => { entrar('nube'); preguntarTipo(); });
       } else {
         const r = await entrarNube(mail, clave);
         $('#dlgCuenta').close();
@@ -2355,22 +3467,22 @@
   });
   $('#btnMiembrosCerrar').addEventListener('click', () => $('#dlgMiembros').close());
 
-  // QR: la librería (qrcode-generator) se baja recién al usarla y se verifica con su "huella" (integrity):
-  // si alguien la modificara en internet, el navegador no la ejecuta.
-  let cargaQr = null;
-  function cargarQr() {
-    if (window.qrcode) return Promise.resolve(window.qrcode);
-    if (!cargaQr) cargaQr = new Promise((ok, no) => {
+  // Las librerías de QR se bajan recién al usarlas y se verifican con su "huella" (integrity):
+  // si alguien las modificara en internet, el navegador no las ejecuta.
+  const cargasLib = {};
+  function cargarLib(nombre, src, huella, msgError) {
+    if (window[nombre]) return Promise.resolve(window[nombre]);
+    if (!cargasLib[nombre]) cargasLib[nombre] = new Promise((ok, no) => {
       const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
-      s.integrity = 'sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1';
-      s.crossOrigin = 'anonymous';
-      s.onload = () => ok(window.qrcode);
-      s.onerror = () => { cargaQr = null; no(new Error('No se pudo armar el QR (¿hay internet?). Mandale el link por WhatsApp.')); };
+      s.src = src; s.integrity = huella; s.crossOrigin = 'anonymous';
+      s.onload = () => ok(window[nombre]);
+      s.onerror = () => { delete cargasLib[nombre]; s.remove(); no(new Error(msgError)); };
       document.head.appendChild(s);
     });
-    return cargaQr;
+    return cargasLib[nombre];
   }
+  const cargarQr = () => cargarLib('qrcode', 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
+    'sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1', 'No se pudo armar el QR (¿hay internet?).');
   $('#btnSumarEmpleado').addEventListener('click', async () => {
     $('#btnSumarEmpleado').hidden = true; $('#invitacion').hidden = false;
     $('#qr').innerHTML = '<p class="ayuda" style="margin:0">Armando el QR…</p>';
@@ -2378,7 +3490,7 @@
       const qrcode = await cargarQr();
       const q = qrcode(0, 'M'); q.addData(linkInvitacion()); q.make();
       $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-    } catch (er) { $('#qr').innerHTML = `<p class="ayuda" style="margin:0;color:#7a1e1e">${esc(er.message)}</p>`; }
+    } catch (er) { $('#qr').innerHTML = `<p class="ayuda" style="margin:0;color:#7a1e1e">${esc(er.message)} Mandale el link por WhatsApp.</p>`; }
   });
   $('#btnMandarInvitacion').addEventListener('click', async () => {
     const texto = `Sumate al equipo de ${S.config.negocio || 'mi negocio'} en Tiky: abrí este link en tu celu y poné tu nombre. (Es solo para vos, no lo reenvíes.)`;
@@ -2979,8 +4091,10 @@
   }
   // Número al azar que identifica a este aparato (no dice nada de la persona).
   function aparatoId() {
-    let a = LS.get('aparato', '');
-    if (!/^[\w-]{8,64}$/.test(a)) { a = nuevoId(); LS.set('aparato', a); }
+    // La página de prueba cuenta como otro aparato: así no puede tocar la licencia del Tiky de verdad de este celu.
+    const k = PRUEBA ? 'prueba:aparato' : 'aparato';
+    let a = LS.get(k, '');
+    if (!/^[\w-]{8,64}$/.test(a)) { a = nuevoId(); LS.set(k, a); }
     return a;
   }
 
@@ -3033,7 +4147,7 @@
       guardarEnCelu(); render(); pintarEstado();
       $('#dlgActivar').close();
       toast('¡Tiky activada! ✓');
-      abrirAjustes();
+      if (tipoValido(S.config.tipo)) abrirAjustes(); else preguntarTipo(abrirAjustes);
     } catch (er) {
       err.textContent = er.red ? 'No hay conexión. Para activar necesitás internet (solo esta vez).'
         : er.message + (/otro aparato/.test(er.message) && esIOS() ? ' (En iPhone, Safari y la app del ícono cuentan como aparatos distintos.)' : '');
@@ -3044,7 +4158,7 @@
   $('#btnActivarSalir').addEventListener('click', () => {
     $('#dlgActivar').close();
     if (S.licencia) return; // tenía una licencia trabada: se queda viendo sus datos
-    if (!PRUEBA) LS.del('ultimoLocal');
+    LS.del(PRUEBA ? 'prueba:ultimo' : 'ultimoLocal');
     S.local = null; ponerLocalEnDireccion(null); mostrarConectar();
   });
 
@@ -3076,12 +4190,58 @@
      Modo "solo en este celu": ajustes y copia de seguridad
      ========================================================= */
   const FA = $('#formAjustes');
+  FA.tipo.innerHTML = '<option value="">Elegí uno…</option>' + Object.entries(TIPOS).map(([k, v]) => `<option value="${k}">${esc(v.nombre)}</option>`).join('');
+  // Si cambia el rubro y no tocó cómo llama a sus clientes, se acomoda solo (Clienta ↔ Cliente).
+  FA.tipo.addEventListener('change', () => {
+    const antes = TIPOS[FA.tipo.dataset.antes], nuevo = TIPOS[FA.tipo.value];
+    if (nuevo && singular(FA.persona.value) === (antes ? antes.persona : 'Clienta')) FA.persona.value = nuevo.persona;
+    FA.tipo.dataset.antes = FA.tipo.value;
+    verBloqueServicios();
+  });
+  // Servicios y precios (para los turnos): una fila por servicio.
+  const verBloqueServicios = () => { $('#bloqueServicios').hidden = !(TIPOS[FA.tipo.value] || {}).turnos; };
+  function filaServicio(x) {
+    const d = document.createElement('div'); d.className = 'servicio';
+    d.innerHTML = `<input data-s="nombre" placeholder="Servicio (ej: Corte)" autocomplete="off" autocapitalize="sentences" maxlength="60" aria-label="Servicio">
+      <input data-s="precio" class="monto-input" inputmode="decimal" placeholder="Precio" autocomplete="off" aria-label="Precio">
+      <select data-s="dur" aria-label="Cuánto dura">${DURACIONES.map(v => `<option value="${v}">${fmtDur(v)}</option>`).join('')}</select>
+      <button type="button" class="quitar" aria-label="Quitar este servicio">✕</button>`;
+    d.querySelector('[data-s=nombre]').value = x ? x.nombre : '';
+    d.querySelector('[data-s=precio]').value = x && x.precio != null ? montoEscrito(x.precio) : '';
+    d.querySelector('[data-s=dur]').value = String(x ? x.dur : 30);
+    d.querySelector('[data-s=precio]').addEventListener('input', alEscribirMonto);
+    d.querySelector('.quitar').addEventListener('click', () => d.remove());
+    return d;
+  }
+  $('#btnAgregarServicio').addEventListener('click', () => {
+    const f = filaServicio(null); $('#listaServicios').append(f); f.querySelector('input').focus();
+  });
+
+  // Negocio nuevo: se pregunta una vez el tipo. Si la cierra sin elegir, no pasa nada (queda para Ajustes).
+  let alElegirTipo = null;
+  function preguntarTipo(alListo) { alElegirTipo = alListo || null; $('#dlgTipo').showModal(); }
+  $('#opcionesTipo').innerHTML = Object.entries(TIPOS).map(([k, v]) =>
+    `<button type="button" class="sec ancho opcion-nube" data-tipo="${k}">${esc(v.nombre)}</button>`).join('');
+  $('#opcionesTipo').addEventListener('click', e => {
+    const b = e.target.closest('[data-tipo]'), tipo = b && tipoValido(b.dataset.tipo);
+    if (!tipo) return;
+    S.config = Object.assign({}, S.config, { tipo, persona: TIPOS[tipo].persona });
+    if (esNube()) cambio({ t: 'config' }); else { guardarEnCelu(); render(); }
+    $('#dlgTipo').close();
+    seguirTrasTipo();
+  });
+  // (Con "atrás" o Esc también sigue, sin tipo. No se usa el evento "close": no todos los navegadores lo avisan igual.)
+  $('#dlgTipo').addEventListener('cancel', () => setTimeout(seguirTrasTipo, 0));
+  function seguirTrasTipo() { const listo = alElegirTipo; alElegirTipo = null; if (listo) listo(); }
   function abrirAjustes() {
     FA.negocio.value = (S.licencia && S.licencia.negocio) || S.config.negocio || '';
     FA.negocio.readOnly = !!S.licencia; // con licencia, el nombre viene fijo en el código
     $('#notaNegocio').hidden = !S.licencia;
     FA.medios.value = (S.config.medios && S.config.medios.length ? S.config.medios : MEDIOS_DEF).join(', ');
-    FA.persona.value = S.config.persona || 'Clienta';
+    FA.persona.value = palabras().s;
+    FA.tipo.value = FA.tipo.dataset.antes = tipoValido(S.config.tipo);
+    $('#listaServicios').replaceChildren(...limpiarServicios(S.config.servicios).map(filaServicio));
+    verBloqueServicios();
     FA.moneda.value = S.config.moneda || '$';
     // PIN para abrir: nunca se muestra (solo se guarda su "huella"); se puede poner, cambiar o sacar.
     const conPin = !!pinApp();
@@ -3100,6 +4260,8 @@
     FA.totalesEmpleados.checked = !!S.config.totalesEmpleados;
     FA.querySelector('.ayuda').textContent = esNube() ? 'Se guardan cifrados y los usan todos los celus de tu negocio.' : 'Se guardan solo en este celu.';
     $('#ajustesError').hidden = true;
+    qrAjustes = limpiarQr(S.config.qrCobro); qrCambiando = false; FA.linkMP.value = ''; $('#qrError').hidden = true; pintarQrAjustes();
+    FA.querySelector('.bloque-qr').hidden = !QR_COBRO;
     $('#dlgAjustes').showModal();
   }
   FA.addEventListener('submit', async e => {
@@ -3109,12 +4271,26 @@
     if (!negocio) return error('Poné el nombre del negocio.');
     const nuevoPin = FA.pinApp.value.trim();
     if (nuevoPin && !FA.sacarPin.checked && !/^\d{4,8}$/.test(nuevoPin)) return error('El PIN tiene que tener entre 4 y 8 números.');
+    // Pegó el link y tocó Guardar sin "Armar mi QR": se arma ahora. Si el link está mal, no se guarda nada.
+    const servicios = [];
+    for (const f of $('#listaServicios').querySelectorAll('.servicio')) {
+      const nombre = f.querySelector('[data-s=nombre]').value.trim().slice(0, 60), pt = f.querySelector('[data-s=precio]').value.trim();
+      if (!nombre && !pt) continue; // fila vacía: no se guarda
+      if (!nombre) return error('A un servicio le falta el nombre.');
+      const precio = pt ? parseMonto(pt) : null;
+      if (pt && isNaN(precio)) return error(`El precio de "${nombre}" no es válido (ej: 8000 o 8.000).`);
+      servicios.push({ nombre, precio, dur: durValida(f.querySelector('[data-s=dur]').value) });
+    }
+    if (QR_COBRO && FA.linkMP.value.trim() && !$('#qrOpciones').hidden && !await armarDesdeLink()) { $('#qrError').scrollIntoView({ block: 'center' }); return; }
     const medios = FA.medios.value.split(',').map(s => s.trim().slice(0, 100)).filter(Boolean);
     S.config = Object.assign({}, S.config, {
       negocio,
       medios: medios.length ? medios : MEDIOS_DEF,
       moneda: FA.moneda.value.trim().slice(0, 5) || '$',
-      persona: FA.persona.value.trim().slice(0, 40) || 'Clienta',
+      persona: singular(FA.persona.value.trim().slice(0, 40)) || 'Clienta',
+      tipo: tipoValido(FA.tipo.value),
+      servicios: limpiarServicios(servicios),
+      qrCobro: qrAjustes,
     });
     if (soyDuenaNube()) {
       S.config.dueno = FA.tuNombre.value.trim().slice(0, 40);
@@ -3128,6 +4304,11 @@
       msg = '🔒 PIN guardado: desde ahora la app lo pide al abrirse';
     }
     $('#dlgAjustes').close();
+    if (S.local === 'demo') { // (solo se llega acá en la página de prueba)
+      const { medios, moneda, persona, qrCobro, tipo, servicios, agenda } = S.config;
+      ajustesPrueba = { negocio, medios, moneda, persona, qrCobro, tipo, servicios, agenda };
+      LS.set('prueba:ajustes', ajustesPrueba); render(); toast(msg); return;
+    }
     if (esNube()) { cambio({ t: 'config' }); toast(msg); return; } // se sube (cifrado) para todos los celus del negocio
     guardarEnCelu(); render(); pintarEstado();
     toast(msg);
@@ -3185,12 +4366,13 @@
     else if (ocultaDesde && Date.now() - ocultaDesde > BLOQUEO_TRAS) bloquear();
   });
   $('#btnAjustes').addEventListener('click', abrirAjustes);
+  $('#btnAjustesPrueba').addEventListener('click', abrirAjustes);
   $('#btnAjustesCancelar').addEventListener('click', () => $('#dlgAjustes').close());
 
   // La copia es un Excel normal (se puede abrir y mirar) que además lleva adentro todo lo
   // necesario para recuperar la app: ajustes + registros.
   $('#btnCopia').addEventListener('click', async () => {
-    const datos = { app: 'Tiky', version: 1, creada: new Date().toISOString(), config: S.config, registros: S.regs };
+    const datos = { app: 'Tiky', version: 1, creada: new Date().toISOString(), config: S.config, registros: S.regs, turnos: S.turnos };
     const blob = crearXlsx(S.regs, JSON.stringify(datos));
     const nombre = `Tiky - copia de seguridad - ${nombreArchivo()} - ${isoDe(new Date())}.xlsx`;
     if (await bajarArchivo(blob, nombre, true)) {
@@ -3271,9 +4453,14 @@
       medios: Array.isArray(c.medios) && c.medios.length ? c.medios.map(m => String(m).slice(0, 100)) : MEDIOS_DEF,
       moneda: String(c.moneda || '$').slice(0, 5),
       persona: String(c.persona || 'Clienta').slice(0, 40),
+      qrCobro: limpiarQr(c.qrCobro),
+      tipo: tipoValido(c.tipo),
+      servicios: limpiarServicios(c.servicios),
+      agenda: limpiarAgenda(c.agenda),
     };
     if (S.licencia) S.config.negocio = S.licencia.negocio; // el nombre de la licencia no se pisa con el de la copia
     S.base = regs; S.outbox = []; S.ultimaCopia = Date.now();
+    S.turnosBase = (Array.isArray(datos.turnos) ? datos.turnos : []).map(limpiarTurno).filter(Boolean);
     recalcular(); guardarEnCelu(); render(); pintarEstado();
     toast('Copia recuperada ✓');
   });
@@ -3324,12 +4511,12 @@
      Eventos generales
      ========================================================= */
   $('#btnCancelar').addEventListener('click', () => $('#dlg').close());
-  $('#btnNueva').addEventListener('click', () => abrirForm(null));
+  $('#btnNueva').addEventListener('click', () => S.filtro === 'turnos' ? abrirTurno(null) : abrirForm(null));
   $('#btnActualizar').addEventListener('click', sincronizar);
   $('#buscar').addEventListener('input', e => { S.q = e.target.value.trim(); cuantosVer = DE_A; render(); });
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
     if (S.filtro === b.dataset.filtro) return;
-    const orden = ['hoy', 'espera', 'todos'];
+    const orden = ordenTabs();
     $('#lista').dataset.dir = orden.indexOf(b.dataset.filtro) > orden.indexOf(S.filtro) ? 'der' : 'izq';
     S.filtro = b.dataset.filtro; cuantosVer = DE_A; animarTodo = true; vibrar(8); render();
     setTimeout(() => { delete $('#lista').dataset.dir; }, 700);
@@ -3340,9 +4527,18 @@
     if (e.target.closest('[data-mas]')) { cuantosVer += DE_A; render(); return; } // "Mostrar más"
     const ir = e.target.closest('[data-ir]');
     if (ir) { document.querySelector(`.tab[data-filtro="${ir.dataset.ir}"]`).click(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (e.target.closest('[data-link]')) { abrirLink(); return; }
+    if (e.target.closest('[data-pegar]')) { pegarPedido(); return; }
+    if (e.target.closest('[data-pasados]')) { verPasados = !verPasados; render(); return; }
+    const ta = e.target.closest('[data-tact]');
+    if (ta) { const it = ta.closest('.item'); if (it) accionTurno(ta.dataset.tact, it.dataset.id); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const id = b.closest('.item').dataset.id;
     if (b.dataset.act === 'editar') abrirForm(S.regs.find(r => r.id === id));
+    else if (b.dataset.act === 'cobrar-qr') {
+      const r = S.regs.find(x => x.id === id);
+      if (r) mostrarQrCobro(r.monto, () => { const a = S.regs.find(x => x.id === id); if (a && !a.comprobante) alternarComprobante(id); });
+    }
     else alternarComprobante(id);
   });
 
@@ -3452,6 +4648,7 @@
 
   /* ---------- Arranque ---------- */
   $('#version').textContent = 'Tiky · versión ' + VERSION + (PRUEBA ? ' · página de prueba' : '');
+  leerPedidoDeLaDireccion(); // ¿Tocaron un pedido de turno que llegó por WhatsApp?
   // ¿Abrieron una invitación al equipo (QR o link)?
   const inv = leerInvitacion();
   const yaEnNube = LS.get('g:nube:nube', null);
@@ -3462,12 +4659,12 @@
     mostrarConectar();
     if (esIOS() && !enModoApp()) mostrarInstalarPrimero(inv); else mostrarUnirse(inv);
   } else if (PRUEBA) {
-    // Página de prueba: si ya entraste a un negocio en la nube, abre ese; si no, la pantalla de inicio.
+    // Página de prueba: abre lo último que usaste acá (Solo o Equipo); si no hay nada, la pantalla de inicio.
     // La demo, solo si la elegís (o con ?l=demo). Nunca toca el local que recuerda la app de verdad.
-    $('#demo').innerHTML = '🧪 Página de prueba · datos de ejemplo (no toca tus datos reales)';
-    const pedido = extraerLocal(location.search);
-    if (pedido === 'demo') entrar('demo');
-    else if (pedido === 'nube' || LS.get('g:nube:nube', null)) entrar('nube');
+    const pedido = extraerLocal(location.search), ultimo = LS.get('prueba:ultimo', null);
+    if (['demo', 'celu', 'nube'].includes(pedido)) entrar(pedido);
+    else if (ultimo === 'celu') entrar('celu');
+    else if (LS.get('g:nube:nube', null)) entrar('nube');
     else mostrarConectar();
   } else {
     const desdeLink = extraerLocal(location.search);
