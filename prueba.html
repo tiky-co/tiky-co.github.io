@@ -648,13 +648,28 @@
 <dialog id="dlgLink">
   <form novalidate>
     <h2>Tu link de turnos está listo</h2>
-    <p class="ayuda">Mandáselo por WhatsApp a quien quiera un turno.</p>
+    <p class="ayuda" id="linkAyuda">Mandáselo por WhatsApp a quien quiera un turno.</p>
     <button type="button" class="pri ancho" id="btnLinkCompartir">Compartir link</button>
     <button type="button" class="sec ancho junto" id="btnLinkCopiar">Copiar link</button>
     <a class="sec ancho junto" id="lnkVerLink" target="_blank" rel="noopener">Ver lo que ve tu cliente</a>
     <button type="button" class="sec ancho junto" id="btnLinkCambiar">Cambiar horarios o días</button>
-    <p class="ayuda" style="margin:14px 0">El link lleva guardados tus horarios, servicios y precios de ahora. <b>Si cambiás algo, compartilo de nuevo.</b> Tu cliente no ve qué horarios ya están ocupados: si dos turnos se pisan, Tiky te avisa a vos.</p>
+    <p class="ayuda" style="margin:14px 0"><span id="linkLleva">El link lleva guardados tus horarios, servicios y precios de ahora.</span> <b>Si cambiás algo, compartilo de nuevo.</b> Tu cliente no ve qué horarios ya están ocupados: si dos turnos se pisan, Tiky te avisa a vos.</p>
     <button type="button" class="sec ancho" id="btnLinkCerrar">Cerrar</button>
+  </form>
+</dialog>
+
+<!-- El empleado: su propio link. Los horarios y servicios son los del local; el WhatsApp, el suyo. -->
+<dialog id="dlgMiTel">
+  <form id="formMiTel" novalidate>
+    <h2>Tu link de turnos</h2>
+    <p class="ayuda">Los pedidos de este link te llegan <b>a vos</b> y el turno queda a tu nombre. Los días, horarios y servicios son los del local.</p>
+    <label>Tu WhatsApp<input name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Ej: 11 2345 6789"></label>
+    <p class="ayuda">Quien tenga tu link puede ver este número.</p>
+    <p class="error" id="miTelError" hidden></p>
+    <div class="acciones">
+      <button type="button" class="sec" id="btnMiTelCancelar">Cancelar</button>
+      <button type="submit" class="pri">Guardar</button>
+    </div>
   </form>
 </dialog>
 
@@ -1143,7 +1158,7 @@
   // y todos los celus que la tengan abierta reciben el aviso "Hay una versión nueva".
   const VERSION = '5.3';
   // Lo que se muestra una vez después de actualizar. Escribí qué cambió (o dejalo vacío '').
-  const NOVEDADES = 'Nuevo: si tenés barbería, peluquería o un salón, ahora anotás los turnos en Tiky. Elegí tu tipo de negocio y cargá tus servicios en ⚙ Ajustes, y te aparece la pestaña Turnos. Ahí también armás tu link para que tus clientes pidan turno por WhatsApp. Y un numerito rojo te muestra cuántos hay en espera. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
+  const NOVEDADES = 'Nuevo: si tenés barbería, peluquería o un salón, ahora anotás los turnos en Tiky. Elegí tu tipo de negocio y cargá tus servicios en ⚙ Ajustes, y te aparece la pestaña Turnos. Ahí también armás tu link para que tus clientes pidan turno por WhatsApp, y cada empleado puede tener el suyo. Y un numerito rojo te muestra cuántos hay en espera. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
   const NOVEDADES_LEGALES = true; // agrega al aviso los links a Términos y Privacidad
 
   // Link /exec de tu planilla "Licencias Tiky". Vacío = "Tiky Solo" se usa sin código de activación.
@@ -2448,7 +2463,7 @@
     const proximos = l.filter(t => t.fecha >= hoy).sort(ordenTurno);
     const sinMarcar = l.filter(t => t.fecha < hoy && !t.estado).sort(ordenTurno);
     const pasados = l.filter(t => t.fecha < hoy && t.estado).sort((a, b) => ordenTurno(b, a));
-    let h = !puedeCargar() ? '' : `<div class="turnos-arriba">${esEmpleado() ? '' : '<button type="button" class="sec" data-link>🔗 Mi link de turnos</button>'}<button type="button" class="sec" data-pegar>📋 Pegar pedido</button></div>`;
+    let h = !puedeCargar() ? '' : `<div class="turnos-arriba"><button type="button" class="sec" data-link>🔗 Mi link de turnos</button><button type="button" class="sec" data-pegar>📋 Pegar pedido</button></div>`;
     let dia = '';
     if (!proximos.length) h += `<p class="vacio">${S.q ? 'No hay resultados.' : 'No tenés turnos anotados. Tocá <b>+ Nuevo turno</b> para agendar uno.'}</p>`;
     for (const t of proximos) {
@@ -2577,33 +2592,58 @@
      1. La dueña comparte su link (turno.html#a=…). Adentro van sus horarios, servicios y WhatsApp.
      2. El cliente elige y manda el pedido por WhatsApp. El mensaje trae un link (#turno=…) con el pedido.
      3. Al tocarlo (o pegarlo), Tiky abre el turno ya completo. Nunca se anota solo: siempre se revisa y se guarda.
+     Cada empleado también tiene su link: mismos horarios y servicios, pero le llega a su WhatsApp y a su nombre.
      Lo que va después del # no viaja a ningún servidor. */
   const codificarLink = o => {
     let b = ''; new TextEncoder().encode(JSON.stringify(o)).forEach(x => { b += String.fromCharCode(x); });
     return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + 'Z'; // la Z del final avisa si el link llegó cortado
   };
   function linkTurnos() {
-    const a = limpiarAgenda(S.config.agenda);
-    const equipo = a.con && hayEquipo() ? [S.config.yo === 'Dueño/a' ? '' : S.config.yo].concat(S.config.equipo.map(e => e.nombre)).filter(Boolean) : [];
+    const a = limpiarAgenda(S.config.agenda), mio = esEmpleado();
+    const equipo = mio ? [S.config.yo] : a.con && hayEquipo() ? [S.config.yo === 'Dueño/a' ? '' : S.config.yo].concat(S.config.equipo.map(e => e.nombre)).filter(Boolean) : [];
     const u = new URL('turno.html', location.origin + location.pathname);
-    u.hash = 'a=' + codificarLink({ n: S.config.negocio, t: telWhatsApp(a.tel), m: S.config.moneda, s: limpiarServicios(S.config.servicios).map(x => [x.nombre, x.precio, x.dur]),
-      h: a.horario, x: a.libres, c: equipo, p: !PRUEBA ? 0 : S.local === 'demo' ? 2 : 1, k: colorGuardado() });
+    u.hash = 'a=' + codificarLink({ n: S.config.negocio, t: telWhatsApp(mio ? miTel() : a.tel), m: S.config.moneda, s: limpiarServicios(S.config.servicios).map(x => [x.nombre, x.precio, x.dur]),
+      h: a.horario, x: a.libres, c: equipo, u: mio ? 1 : 0, p: !PRUEBA ? 0 : S.local === 'demo' ? 2 : 1, k: colorGuardado() });
     return u.href;
   }
   const agendaLista = () => { const a = limpiarAgenda(S.config.agenda); return !!a && !!telWhatsApp(a.tel) && a.horario.some(d => d.length); };
+  const miTel = () => String((S.nube && S.nube.telTurnos) || ''); // el WhatsApp del empleado: queda solo en su celu (y en su link)
   function abrirLink() {
-    if (!agendaLista()) return abrirAgenda();
+    const mio = esEmpleado();
+    if (!agendaLista()) {
+      if (mio) return toast('Todavía no están cargados los horarios del local. Pedile al dueño o la dueña que arme primero su link de turnos.', true);
+      return abrirAgenda();
+    }
+    if (mio && !telWhatsApp(miTel())) return abrirMiTel();
+    $('#linkAyuda').textContent = mio ? 'Mandáselo a tus clientes. El pedido te llega a vos y el turno queda a tu nombre.'
+      : 'Mandáselo por WhatsApp a quien quiera un turno.' + (hayEquipo() ? ' Cada persona de tu equipo también puede compartir el suyo, desde su celu.' : '');
+    $('#linkLleva').textContent = mio ? 'El link lleva guardados los horarios, servicios y precios del local de ahora.' : 'El link lleva guardados tus horarios, servicios y precios de ahora.';
+    $('#btnLinkCambiar').textContent = mio ? 'Cambiar mi WhatsApp' : 'Cambiar horarios o días';
     $('#lnkVerLink').href = linkTurnos();
     $('#dlgLink').showModal();
   }
   const copiar = async (txt, listo) => { try { await navigator.clipboard.writeText(txt); toast(listo); } catch (e) { prompt('Copialo desde acá:', txt); } };
   $('#btnLinkCompartir').addEventListener('click', async () => {
-    const url = linkTurnos(), text = `Pedí tu turno en ${S.config.negocio}:`;
+    const url = linkTurnos(), text = `Pedí tu turno${esEmpleado() ? ' con ' + S.config.yo : ''} en ${S.config.negocio}:`;
     if (navigator.share) { try { await navigator.share({ text, url }); $('#dlgLink').close(); return; } catch (e) { if (e.name === 'AbortError') return; } }
     $('#dlgLink').close(); copiar(text + '\n' + url, 'Link copiado ✓ Pegalo en WhatsApp');
   });
   $('#btnLinkCopiar').addEventListener('click', () => { $('#dlgLink').close(); copiar(linkTurnos(), 'Link copiado ✓'); });
-  $('#btnLinkCambiar').addEventListener('click', () => { $('#dlgLink').close(); abrirAgenda(); });
+  $('#btnLinkCambiar').addEventListener('click', () => { $('#dlgLink').close(); if (esEmpleado()) abrirMiTel(); else abrirAgenda(); });
+  function abrirMiTel() {
+    $('#formMiTel').reset(); $('#formMiTel').tel.value = miTel(); $('#miTelError').hidden = true;
+    $('#dlgMiTel').showModal();
+  }
+  $('#btnMiTelCancelar').addEventListener('click', () => $('#dlgMiTel').close());
+  $('#formMiTel').addEventListener('submit', e => {
+    e.preventDefault();
+    const tel = e.target.tel.value.trim().slice(0, 30), err = $('#miTelError');
+    if (!telWhatsApp(tel)) { err.textContent = 'Revisá el WhatsApp: va con la característica, sin 0 ni 15 (ej: 11 2345 6789).'; err.hidden = false; return; }
+    if (!S.nube) return;
+    S.nube.telTurnos = tel; guardarEnCelu();
+    $('#dlgMiTel').close();
+    abrirLink();
+  });
   $('#btnLinkCerrar').addEventListener('click', () => $('#dlgLink').close());
 
   // Horarios, días libres y WhatsApp del negocio.
@@ -2705,6 +2745,7 @@
     if (S.turnos.some(x => x.id === p.t.id)) { resaltar = { id: p.t.id, clase: 'resalta' }; render(); toast('Ese pedido ya está anotado ✓'); return; }
     const t = Object.assign({}, p.t), avisos = [], ahora = new Date();
     if (claveNombre(p.negocio) !== claveNombre(S.config.negocio)) avisos.push(`El pedido dice ser para "${p.negocio}", no para ${S.config.negocio}.`);
+    if (esEmpleado() && t.con && claveNombre(t.con) !== claveNombre(S.config.yo)) avisos.push(`Este pedido es para ${t.con}, no para vos.`);
     // El precio y la duración salen de tus Ajustes de hoy, no de lo que diga el mensaje.
     const s = limpiarServicios(S.config.servicios).find(x => claveNombre(x.nombre) === claveNombre(t.servicio));
     if (s) {

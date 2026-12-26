@@ -30,6 +30,7 @@
     -webkit-tap-highlight-color: transparent; }
   main { max-width: 480px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); }
   h1 { margin: 0; font-size: 26px; line-height: 1.2; overflow-wrap: anywhere; }
+  .con { margin: 4px 0 0; font-size: 18px; font-weight: 600; color: var(--accent); overflow-wrap: anywhere; }
   .bajada { margin: 6px 0 24px; color: var(--muted); }
   fieldset { border: 0; margin: 0 0 26px; padding: 0; min-width: 0; }
   legend { padding: 0; margin-bottom: 10px; font-size: 17px; font-weight: 700; }
@@ -78,6 +79,7 @@
 
   <form id="pedir" novalidate hidden>
     <h1 id="negocio"></h1>
+    <p class="con" id="conQuien" hidden></p>
     <p class="bajada">Elegí tu turno y mandalo por WhatsApp. Queda confirmado cuando te respondan.</p>
     <fieldset id="cServicio"><legend>¿Qué servicio querés?</legend><div class="servicios" id="servicios"></div></fieldset>
     <fieldset id="cCon"><legend>¿Con quién?</legend><div class="personas" id="personas"></div></fieldset>
@@ -101,7 +103,7 @@
     <button type="button" class="sec" id="cambiar">Cambiar algo</button>
   </section>
 
-  <p class="pie">Tiky no guarda lo que escribís acá: va por WhatsApp directo al negocio. · <a href="privacidad.html">Privacidad</a></p>
+  <p class="pie">Tiky no guarda lo que escribís acá: va por WhatsApp directo <span id="aQuien">al negocio</span>. · <a href="privacidad.html">Privacidad</a></p>
 </main>
 
 <script>
@@ -149,6 +151,7 @@
         horario: Array.from({ length: 7 }, (_, i) => ((x.h || [])[i] || []).slice(0, 2).map(r => [n(r[0]), n(r[1])]).filter(r => r[0] !== null && r[1] !== null && r[1] > r[0] && r[1] <= 1440)),
         libres: (Array.isArray(x.x) ? x.x : []).slice(0, 40).map(r => [String(r[0]), String(r[1])]),
         personas: (Array.isArray(x.c) ? x.c : []).slice(0, 20).map(p => texto(p, 60)).filter(Boolean),
+        unico: x.u === 1, // el link de un barbero en particular: no se elige con quién
         prueba: [1, 2].includes(x.p) ? x.p : 0, color: String(x.k || ''),
       };
       return a.negocio && /^\d{8,15}$/.test(a.tel) && a.horario.some(d => d.length) ? a : null;
@@ -227,13 +230,16 @@
     $('#negocio').textContent = A.negocio;
     $('#cServicio').hidden = !A.servicios.length;
     $('#servicios').innerHTML = A.servicios.map((s, i) => `<label class="op"><input type="radio" name="servicio" value="${i}"><span><span><b>${esc(s.nombre)}</b><small>${fmtDur(s.dur)}</small></span>${s.precio !== null ? `<span class="precio">${esc(plata(s.precio))}</span>` : ''}</span></label>`).join('');
-    $('#cCon').hidden = !A.personas.length;
-    $('#personas').innerHTML = [''].concat(A.personas).map(p => `<label class="op"><input type="radio" name="con" value="${esc(p)}"${p ? '' : ' checked'}><span>${esc(p || 'Cualquiera')}</span></label>`).join('');
+    const solo = A.unico && A.personas[0] || '';
+    $('#cCon').hidden = !A.personas.length || !!solo;
+    $('#conQuien').hidden = !solo; $('#conQuien').textContent = solo ? 'Turno con ' + solo : '';
+    if (solo) $('#aQuien').textContent = 'a ' + solo;
+    $('#personas').innerHTML = (solo ? [solo] : [''].concat(A.personas)).map((p, i) => `<label class="op"><input type="radio" name="con" value="${esc(p)}"${i ? '' : ' checked'}><span>${esc(p || 'Cualquiera')}</span></label>`).join('');
     $('#cDia').hidden = faltaServicio(); $('#cHora').hidden = $('#cDatos').hidden = true;
     if (!faltaServicio()) pintarDias();
     P.hidden = false;
     P.addEventListener('change', e => {
-      if (e.target.name === 'servicio') { const primera = $('#cDia').hidden; $('#cDia').hidden = false; pintarDias(); if (primera) irA(A.personas.length ? $('#cCon') : $('#cDia')); }
+      if (e.target.name === 'servicio') { const primera = $('#cDia').hidden; $('#cDia').hidden = false; pintarDias(); if (primera) irA($('#cCon').hidden ? $('#cDia') : $('#cCon')); }
       else if (e.target.name === 'dia') { pintarHoras(); irA($('#cHora')); }
       else if (e.target.name === 'hora' && !P.nombre.value) irA($('#cDatos'));
     });
