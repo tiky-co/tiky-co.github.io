@@ -111,6 +111,10 @@
   #lista > .turnos-arriba + .dia-turnos { margin-top: 4px; }
   .aviso-pedido { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--wait-bg); color: var(--wait); font-size: 14px; }
   .aviso-pedido p { margin: 0; } .aviso-pedido p + p { margin-top: 6px; }
+  .pedidos { margin: 0 0 18px; padding: 14px; border: 2px solid var(--accent); border-radius: var(--radius); }
+  .pedidos h2 { margin: 0; font-size: 16px; } .pedidos .sub-viejos { margin: 4px 0 10px; }
+  .pedidos .item { margin-bottom: 10px; } .pedidos .item:last-of-type { margin-bottom: 0; }
+  .pedidos .descartar { display: block; margin: 12px auto 0; font-size: 13px; }
   .dia-horario { padding: 6px 0 10px; border-bottom: 1px dashed var(--line); margin-bottom: 6px; }
   .dia-horario .tilde-check { margin: 0; min-height: 36px; }
   .rango { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-top: 6px; color: var(--muted); font-size: 14px; }
@@ -519,6 +523,7 @@
   <div class="aviso nueva" id="avisoVersion" role="status" hidden></div>
   <div class="aviso" id="avisoLicencia" hidden></div>
   <div class="aviso" id="avisoNube" hidden></div>
+  <div class="aviso nueva" id="avisoPedidos" role="status" hidden></div>
 
   <main class="wrap" id="lista"></main>
 
@@ -690,14 +695,20 @@
   <form novalidate>
     <h2>Te pidieron un turno</h2>
     <p class="resumen-pedido" id="pedidoOtroQuien"></p>
-    <p class="ayuda">En este navegador no está abierto tu Tiky. Para anotarlo:</p>
-    <ol class="pasos-instalar">
-      <li>Tocá <b>Copiar pedido</b>.</li>
-      <li>Abrí Tiky desde donde lo usás siempre (el ícono de tu pantalla).</li>
-      <li>Entrá a <b>Turnos</b> y tocá <b>Pegar pedido</b>.</li>
-    </ol>
+    <p class="ayuda">Abrí Tiky desde donde lo usás siempre (el ícono de tu pantalla) y entrá a <b>Turnos</b>: el pedido te espera ahí.</p>
+    <p class="ayuda">¿No está? Tocá <b>Copiar pedido</b> acá y después <b>Pegar pedido</b> en Turnos.</p>
     <button type="button" class="pri ancho" id="btnCopiarPedido">Copiar pedido</button>
     <button type="button" class="sec ancho junto" id="btnPedidoOtroCerrar">Cerrar</button>
+  </form>
+</dialog>
+
+<dialog id="dlgRechazar" class="cartel">
+  <form novalidate>
+    <h2>¿Rechazar este pedido?</h2>
+    <p id="rechazarQue"></p>
+    <a class="pri ancho" id="lnkRechazar" target="_blank" rel="noopener">Rechazar y avisarle por WhatsApp</a>
+    <button type="button" class="sec ancho junto" id="btnRechazarSolo">Rechazar sin avisar</button>
+    <button type="button" class="sec ancho junto" id="btnRechazarNo">Volver</button>
   </form>
 </dialog>
 
@@ -1156,9 +1167,9 @@
   };
   // Cambiala cada vez que subas una versión nueva: se ve abajo de todo en la app,
   // y todos los celus que la tengan abierta reciben el aviso "Hay una versión nueva".
-  const VERSION = '6.1';
+  const VERSION = '6.2';
   // Lo que se muestra una vez después de actualizar. Escribí qué cambió (o dejalo vacío '').
-  const NOVEDADES = 'El link para pedir turno ahora es corto y se actualiza solo cuando cambiás precios, servicios u horarios. Si ya habías compartido uno, mandá el nuevo: el anterior se cortaba en algunos iPhone. ¿Todavía no usás los turnos? Elegí tu tipo de negocio en ⚙ Ajustes y te aparece la pestaña Turnos. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
+  const NOVEDADES = 'Los pedidos de turno ahora llegan solos: cuando un cliente pide turno desde tu link, te aparece en Tiky, en Turnos, y lo guardás con un toque. Ya no hace falta copiar y pegar. El mensaje de WhatsApp te sigue llegando igual. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
   const NOVEDADES_LEGALES = true; // agrega al aviso los links a Términos y Privacidad
 
   // Link /exec de tu planilla "Licencias Tiky". Vacío = "Tiky Solo" se usa sin código de activación.
@@ -1606,7 +1617,7 @@
       // Los turnos. (Si las reglas de Firebase todavía no los permiten, no hay ninguno que borrar.)
       try { for (const t of (await conTiempo(F.getDocs(F.collection(db, 'negocios', n, 'turnos')), 60000)).docs) refs.push(t.ref); } catch (e) {}
       // Los links para pedir turno (de la dueña y de su equipo): dejan de andar.
-      try { for (const l of await linksDelNegocio(F, db, n)) refs.push(F.doc(db, 'links', l.id), l.ref); } catch (e) {}
+      try { for (const l of await linksDelNegocio(F, db, n)) refs.push(F.doc(db, 'links', l.id), ...await refsPedidos(F, db, l.id), l.ref); } catch (e) {}
       refs.push(F.doc(db, 'negocios', n, 'config', 'general'), F.doc(db, 'negocios', n, 'privado', 'ajustes'));
       miembros.forEach(m => refs.push(m.ref));
       refs.push(F.doc(db, 'negocios', n));
@@ -1797,6 +1808,7 @@
      Mientras la app está en pantalla, Firebase le AVISA al celu cuando hay una venta nueva o cambia algo
      (no se pregunta cada tantos segundos: si no pasa nada, no gasta nada). Al salir de la app se apaga. */
   let escuchas = [], firmaEscucha = '';
+  let pedidosNube = []; // pedidos de turno sin contestar (ver "Pedidos que llegan solos")
   function dejarDeEscuchar() {
     escuchas.forEach(f => { try { f(); } catch (e) {} });
     escuchas = []; firmaEscucha = '';
@@ -2133,8 +2145,12 @@
     const tabTurnos = document.querySelector('.tab[data-filtro=turnos]');
     tabTurnos.hidden = !conTurnos; $('.tabs').classList.toggle('cuatro', conTurnos);
     const quedanHoy = conTurnos ? S.turnos.filter(t => t.fecha === hoy && !t.estado).length : 0;
-    $('#burbujaTurnos').hidden = !quedanHoy; $('#burbujaTurnos').textContent = quedanHoy > 9 ? '9+' : String(quedanHoy);
-    tabTurnos.setAttribute('aria-label', quedanHoy ? `Turnos: quedan ${quedanHoy} hoy` : 'Turnos');
+    // Si hay pedidos de clientes sin contestar, la burbuja pasa a roja y dice cuántos son.
+    const nPed = conTurnos ? pedidosNube.length : 0, enBurbuja = nPed || quedanHoy, bT = $('#burbujaTurnos');
+    bT.hidden = !enBurbuja; bT.textContent = enBurbuja > 9 ? '9+' : String(enBurbuja); bT.classList.toggle('suave', !nPed);
+    tabTurnos.setAttribute('aria-label', nPed ? `Turnos: ${nPed} ${nPed === 1 ? 'pedido nuevo' : 'pedidos nuevos'}` : quedanHoy ? `Turnos: quedan ${quedanHoy} hoy` : 'Turnos');
+    const avisoP = $('#avisoPedidos'); avisoP.hidden = !nPed || S.filtro === 'turnos';
+    avisoP.innerHTML = avisoP.hidden ? '' : `📩 <b>${nPed === 1 ? `${esc(pedidosNube[0].t.nombre)} te pidió un turno` : `Te pidieron ${nPed} turnos`}</b><div class="botones"><button type="button" class="pri">${nPed === 1 ? 'Ver el pedido' : 'Ver los pedidos'}</button></div>`;
     if (S.filtro === 'turnos') $('#btnNueva').textContent = '+ Nuevo turno';
     // Al cobrado solo suma lo confirmado. Lo que está en espera se muestra aparte, en naranja.
     const sumar = l => l.reduce((s, r) => s + (Number(r.monto) || 0), 0);
@@ -2468,7 +2484,7 @@
     const proximos = l.filter(t => t.fecha >= hoy).sort(ordenTurno);
     const sinMarcar = l.filter(t => t.fecha < hoy && !t.estado).sort(ordenTurno);
     const pasados = l.filter(t => t.fecha < hoy && t.estado).sort((a, b) => ordenTurno(b, a));
-    let h = !puedeCargar() ? '' : `<div class="turnos-arriba"><button type="button" class="sec" data-link>🔗 Mi link de turnos</button><button type="button" class="sec" data-pegar>📋 Pegar pedido</button></div>`;
+    let h = !puedeCargar() ? '' : `<div class="turnos-arriba"><button type="button" class="sec" data-link>🔗 Mi link de turnos</button><button type="button" class="sec" data-pegar>📋 Pegar pedido</button></div>` + (S.q ? '' : htmlPedidos());
     let dia = '';
     if (!proximos.length) h += `<p class="vacio">${S.q ? 'No hay resultados.' : 'No tenés turnos anotados. Tocá <b>+ Nuevo turno</b> para agendar uno.'}</p>`;
     for (const t of proximos) {
@@ -2581,7 +2597,7 @@
     resaltar = { id: t.id, clase: turnoEdit ? 'late' : 'resalta' };
     if (cambio({ t: 'turno', r: t })) {
       if (!turnoEdit) vibrar(15);
-      if (pedidoAbierto) { pedidoAbierto = null; mostrarAnotado(t); return; }
+      if (pedidoAbierto) { quitarPedido(pedidoAbierto.id); pedidoAbierto = null; mostrarAnotado(t); return; }
       toast(turnoEdit ? 'Turno guardado ✓' : `Turno anotado ✓ ${tituloDia(t.fecha).split(' ·')[0]} a las ${t.hora}`);
     }
   });
@@ -2598,8 +2614,9 @@
         WhatsApp se guardan CIFRADOS en Firebase. Del secreto salen dos cosas: dónde está guardado y la llave
         para abrirlo. Como va después del #, el secreto nunca viaja a ningún servidor.
         (Los links largos de la 6.0, turno.html#a=…, llevaban todo adentro. Siguen andando.)
-     2. El cliente elige y manda el pedido por WhatsApp. El mensaje trae un link (#turno=…) con el pedido.
-     3. Al tocarlo (o pegarlo), Tiky abre el turno ya completo. Nunca se anota solo: siempre se revisa y se guarda.
+     2. El cliente elige y manda el pedido por WhatsApp. Además, la página se lo deja a Tiky (ver "Pedidos que llegan solos").
+     3. El negocio lo ve en Turnos y lo guarda o lo rechaza. Nunca se anota solo. Si no llegó, el mensaje de WhatsApp
+        trae un link (#turno=…) con el pedido: al tocarlo (o pegarlo), Tiky abre el turno ya completo.
      Cada empleado también tiene su link: mismos horarios y servicios, pero le llega a su WhatsApp y a su nombre.
      Lo que va después del # no viaja a ningún servidor. */
   const codificarLink = o => {
@@ -2615,7 +2632,7 @@
   const urlTurnos = parte => { const u = new URL('turno.html', location.origin + location.pathname); u.hash = parte; return u.href; };
 
   const bitsDe = async (secreto, sal, para, n) => {
-    const enc = new TextEncoder(), base = await crypto.subtle.importKey('raw', enc.encode(secreto), 'HKDF', false, ['deriveBits']);
+    const enc = new TextEncoder(), base = await crypto.subtle.importKey('raw', typeof secreto === 'string' ? enc.encode(secreto) : secreto, 'HKDF', false, ['deriveBits']);
     return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode(sal), info: enc.encode(para) }, base, n));
   };
   const aSecreto = b => [...b].slice(0, 16).map(x => ALFABETO_LLAVE[x & 31]).join('');
@@ -2652,8 +2669,12 @@
   // Deja el link creado y al día. Devuelve la dirección para compartir.
   // "abriendo": la persona tocó el botón. Si no, es la actualización automática y no se le cambia el link a nadie.
   async function linkAlDia(abriendo) {
-    const donde = clave('link'), antes = LS.get(donde, null) || {}, datos = datosDelLink(), hecho = JSON.stringify(datos), solo = soloCelu();
+    const donde = clave('link'), antes = LS.get(donde, null) || {}, datos = datosDelLink(), solo = soloCelu();
+    if (solo && !antes.b) { antes.b = aB64(crypto.getRandomValues(new Uint8Array(32))); if (abriendo || antes.s) LS.set(donde, antes); }
     let s = await secretoDelLink();
+    const b = await llaveBuzon(solo ? antes.b : '').catch(() => null);
+    if (b) datos.q = b.publica;
+    const hecho = JSON.stringify(datos);
     if (s && antes.hecho === hecho) return urlTurnos(s);
     const nuevo = !s;
     if (nuevo) s = aSecreto(crypto.getRandomValues(new Uint8Array(16)));
@@ -2666,12 +2687,13 @@
       await publicarLink(s, datos);
       toast('Tu link de turnos cambió: compartí este, que el anterior ya no se actualiza.', true);
     }
-    LS.set(donde, solo ? { s, hecho } : { hecho });
+    LS.set(donde, solo ? { s, hecho, b: antes.b } : { hecho });
+    pedidosEspera = 0; escucharPedidos();
     return urlTurnos(s);
   }
   // Si cambió un precio, un servicio o un horario, el link se pone al día solo (nunca molesta si no puede: prueba después).
   let relojLink = null, linkOcupado = false, linkEspera = 0;
-  function programarLink(ms = 1500) { clearTimeout(relojLink); relojLink = setTimeout(revisarLink, ms); }
+  function programarLink(ms = 1500) { clearTimeout(relojLink); relojLink = setTimeout(async () => { await revisarLink(); escucharPedidos(); }, ms); }
   async function revisarLink() {
     try {
       if (linkOcupado || !(soloCelu() || (esNube() && S.nube)) || !S.config.negocio || Date.now() < linkEspera || !navigator.onLine) return;
@@ -2683,10 +2705,16 @@
     } catch (e) { linkEspera = Date.now() + 5 * 60e3; }
     finally { linkOcupado = false; }
   }
-  addEventListener('online', () => { linkEspera = 0; programarLink(); });
-  // Apagar links: primero lo que ve el cliente y después de quién era.
+  addEventListener('online', () => { linkEspera = pedidosEspera = 0; programarLink(); });
+  // Apagar links: primero lo que ve el cliente, después los pedidos sin contestar y al final de quién era.
+  // (Si las reglas de Firebase todavía no conocen los pedidos, no hay ninguno que borrar.)
+  const refsPedidos = async (F, db, id) => {
+    try { return (await conTiempo(F.getDocs(F.collection(db, 'links', id, 'pedidos')))).docs.map(d => d.ref); }
+    catch (e) { if (/permission-denied/.test((e && e.code) || '')) return []; throw e; }
+  };
   async function apagarLink(F, db, id) {
     await conTiempo(F.deleteDoc(F.doc(db, 'links', id)));
+    for (const r of await refsPedidos(F, db, id)) await conTiempo(F.deleteDoc(r));
     await conTiempo(F.deleteDoc(F.doc(db, 'linksDe', id)));
   }
   async function linksDelNegocio(F, db, n) {
@@ -2845,17 +2873,23 @@
     if (!m) return null;
     try {
       if (!m[1].endsWith('Z')) return { mal: true };
-      const x = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].slice(0, -1).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
-      if (!Array.isArray(x) || x[0] !== 1 || !/^[a-z0-9]{8,24}$/.test(x[1])) return { mal: true };
-      const t = limpiarTurno({ id: 'pedido-' + x[1], nombre: x[2], tel: x[3], fecha: x[4], hora: x[5], servicio: x[6], precio: x[7], dur: x[8], con: x[9], nota: x[10] });
-      return t && t.nombre && t.hora ? { t, negocio: String(x[11] || '').slice(0, 100), codigo: m[1] } : { mal: true };
+      const p = pedidoDe(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].slice(0, -1).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))));
+      return p ? Object.assign(p, { codigo: m[1] }) : { mal: true };
     } catch (e) { return { mal: true }; }
   }
+  function pedidoDe(x) {
+    if (!Array.isArray(x) || x[0] !== 1 || !/^[a-z0-9]{8,24}$/.test(x[1])) return null;
+    const t = limpiarTurno({ id: 'pedido-' + x[1], nombre: x[2], tel: x[3], fecha: x[4], hora: x[5], servicio: x[6], precio: x[7], dur: x[8], con: x[9], nota: x[10] });
+    return t && t.nombre && t.hora ? { t, negocio: String(x[11] || '').slice(0, 100) } : null;
+  }
   const MSG_CORTADO = 'Ese pedido llegó cortado. Pedile que te lo mande de nuevo.';
-  function abrirPedido(p) {
+  // directo: tocaron "Guardar" en la tarjeta. Si no hay nada que revisar, se guarda sin mostrar el formulario.
+  function abrirPedido(p, directo) {
     if (S.filtro !== 'turnos') document.querySelector('.tab[data-filtro=turnos]').click();
-    if (S.turnos.some(x => x.id === p.t.id)) { resaltar = { id: p.t.id, clase: 'resalta' }; render(); toast('Ese pedido ya está anotado ✓'); return; }
+    if (S.turnos.some(x => x.id === p.t.id)) { resaltar = { id: p.t.id, clase: 'resalta' }; render(); toast('Ese pedido ya está anotado ✓'); quitarPedido(p.t.id); return; }
     const t = Object.assign({}, p.t), avisos = [], ahora = new Date();
+    const antes = (p.reemplaza || []).map(id => S.turnos.find(x => x.id === id && !x.estado)).filter(Boolean).pop();
+    if (antes) avisos.push(`Ya le habías anotado un turno (${nombreDia(antes.fecha)} ${antes.fecha.slice(8)}/${antes.fecha.slice(5, 7)} a las ${antes.hora}) y después cambió el pedido. Si es un cambio, borrá el anterior.`);
     if (claveNombre(p.negocio) !== claveNombre(S.config.negocio)) avisos.push(`El pedido dice ser para "${p.negocio}", no para ${S.config.negocio}.`);
     if (esEmpleado() && t.con && claveNombre(t.con) !== claveNombre(S.config.yo)) avisos.push(`Este pedido es para ${t.con}, no para vos.`);
     // El precio y la duración salen de tus Ajustes de hoy, no de lo que diga el mensaje.
@@ -2871,6 +2905,7 @@
     const ch = choques(t);
     if (ch.length) avisos.push(`Se pisa con ${ch.map(o => `${o.nombre} (${o.hora})`).join(', ')}.`);
     abrirTurno(null, t, avisos);
+    if (directo && !avisos.length && $('#dlgTurno').open) FT.dispatchEvent(new Event('submit', { cancelable: true }));
   }
   function mostrarAnotado(t) {
     const cuando = `${nombreDia(t.fecha)} ${t.fecha.slice(8)}/${t.fecha.slice(5, 7)} a las ${t.hora}`;
@@ -2881,6 +2916,134 @@
   }
   $('#lnkConfirmar').addEventListener('click', () => $('#dlgAnotado').close());
   $('#btnAnotadoCerrar').addEventListener('click', () => $('#dlgAnotado').close());
+
+  /* ---------- Pedidos que llegan solos ----------
+     La página del cliente deja el pedido en links/{id}/pedidos, cifrado para la llave pública del negocio (va en el
+     link). Solo se abre con la llave privada, que nunca sale de los celus del negocio. Mientras Tiky está en pantalla,
+     Firebase avisa cuando llega uno. Al guardarlo o rechazarlo se borra de Firebase. Si algo de esto falla, no se nota:
+     el pedido llega igual por WhatsApp. */
+  // De 32 bytes al azar sale siempre el mismo par de llaves (curva P-256). El navegador no sabe calcular la pública
+  // a partir de la privada, así que esa cuenta se hace acá.
+  function puntoP256(d) {
+    const B = BigInt, P = B('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff'), O = B(0), U = B(1), T = B(3);
+    const mod = x => { x %= P; return x < O ? x + P : x; };
+    const inv = x => { let a = mod(x), b = P, u = U, v = O; while (a > U) { const q = b / a; [a, b] = [b - q * a, a]; [u, v] = [v - q * u, u]; } return mod(u); };
+    const sumar = (p, q) => {
+      if (!p) return q; if (!q) return p;
+      if (p[0] === q[0] && p[1] !== q[1]) return null;
+      const l = mod(p[0] === q[0] ? (T * p[0] * p[0] - T) * inv(p[1] + p[1]) : (q[1] - p[1]) * inv(q[0] - p[0]));
+      const x = mod(l * l - p[0] - q[0]); return [x, mod(l * (p[0] - x) - p[1])];
+    };
+    let g = [B('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), B('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')], r = null;
+    for (const bit of d.toString(2).split('').reverse()) { if (bit === '1') r = sumar(r, g); g = sumar(g, g); }
+    return r;
+  }
+  let buzonHecho = null, buzonDe = '';
+  async function llaveBuzon(azar) {
+    const de = azar || [S.nube.codigo, S.nube.uid].join('|');
+    if (buzonHecho && buzonDe === de) return buzonHecho;
+    const b = await (azar ? bitsDe(deB64(azar), 'tiky-buzon-v1', 'solo', 256) : bitsDe(limpiarCodigoLlave(S.nube.codigo), 'tiky-buzon-v1', (PRUEBA ? 'prueba:' : 'app:') + S.nube.uid, 256));
+    const hex = x => [...x].map(v => v.toString(16).padStart(2, '0')).join(''), N = BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551');
+    const d = BigInt('0x' + hex(b)) % (N - BigInt(1)) + BigInt(1);
+    const bytes = v => Uint8Array.from(v.toString(16).padStart(64, '0').match(/../g), h => parseInt(h, 16));
+    const url = v => aB64(bytes(v)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const [x, y] = puntoP256(d);
+    const privada = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', d: url(d), x: url(x), y: url(y), ext: false, key_ops: ['deriveBits'] }, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+    buzonHecho = { privada, publica: aB64(Uint8Array.from([4, ...bytes(x), ...bytes(y)])) }; buzonDe = de;
+    return buzonHecho;
+  }
+  async function abrirSobre(txt, idLink, buzon) {
+    const [e, dentro] = String(txt).split('.'), curva = { name: 'ECDH', namedCurve: 'P-256' };
+    const comun = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', deB64(e), curva, false, []) }, buzon.privada, 256));
+    const llave = await crypto.subtle.importKey('raw', await bitsDe(comun, 'tiky-pedido-v1', [idLink, e, buzon.publica].join('|'), 256), 'AES-GCM', false, ['decrypt']);
+    const x = await descifrar(llave, dentro), p = pedidoDe(x && x.p);
+    if (!p) throw new Error('mal');
+    p.reemplaza = (Array.isArray(x.r) ? x.r : []).slice(0, 10).map(i => 'pedido-' + i);
+    return p;
+  }
+
+  let cortarPedidos = null, pedidosDe = '', pedidosEspera = 0, turnoPedidos = 0, borrarLugar = () => {};
+  const vistos = () => LS.get(clave('pedidosVistos'), null) || []; // los que ya se guardaron o rechazaron en este celu
+  function dejarDePedidos(limpiar) {
+    turnoPedidos++; if (cortarPedidos) try { cortarPedidos(); } catch (e) {}
+    cortarPedidos = null; pedidosDe = '';
+    if (limpiar) { pedidosNube = []; borrarLugar = () => {}; pedidosEspera = 0; }
+  }
+  const puedeRecibir = () => (soloCelu() || (esNube() && !!S.nube && (soyDuenaNube() || S.nube.estado === 'activo'))) && tieneTurnos() && puedeCargar()
+    && document.visibilityState === 'visible' && navigator.onLine && /"q":"/.test((LS.get(clave('link'), null) || {}).hecho || '');
+  async function escucharPedidos() {
+    if (!S.local || !puedeRecibir() || Date.now() < pedidosEspera) return;
+    const de = [S.local, S.nube && S.nube.uid, (LS.get(clave('link'), null) || {}).s].join('|');
+    if (pedidosDe === de) return;
+    dejarDePedidos(); pedidosDe = de;
+    const mio = turnoPedidos, sigue = () => mio === turnoPedidos;
+    const fallo = () => { if (sigue()) { dejarDePedidos(); pedidosEspera = Date.now() + 5 * 60e3; } };
+    try {
+      const guardado = LS.get(clave('link'), null) || {}, s = await secretoDelLink(), buzon = await llaveBuzon(soloCelu() ? guardado.b : ''), idL = await idDelLink(s);
+      if (!sigue()) return;
+      const { F, db } = await conexionLinks();
+      if (!sigue()) return;
+      const borrados = new Set(); // para no pedir dos veces lo mismo
+      borrarLugar = p => { for (const l of p.lugares) if (!borrados.has(l + p.t.id)) { borrados.add(l + p.t.id); Promise.resolve(F.deleteDoc(F.doc(db, 'links', idL, 'pedidos', l))).catch(() => borrados.delete(l + p.t.id)); } };
+      let vuelta = 0, primera = true;
+      cortarPedidos = F.onSnapshot(F.collection(db, 'links', idL, 'pedidos'), async snap => {
+        const v = ++vuelta, porId = new Map();
+        for (const d of snap.docs) {
+          let p; try { p = await abrirSobre(d.data().datos, idL, buzon); } catch (e) { p = { t: { id: 'roto' }, roto: true }; } // basura: se borra
+          const ya = p.roto ? null : porId.get(p.t.id);
+          if (ya) ya.lugares.push(d.id); else porId.set(p.roto ? 'roto' + d.id : p.t.id, Object.assign(p, { lugares: [d.id] }));
+        }
+        if (!sigue() || v !== vuelta) return;
+        const todos = [...porId.values()], cambiados = new Set(todos.flatMap(p => p.reemplaza || [])), listos = new Set(vistos()), hoy = hoyISO();
+        const quedan = todos.filter(p => {
+          if (!p.roto && !cambiados.has(p.t.id) && !listos.has(p.t.id) && p.t.fecha >= hoy && !S.turnos.some(x => x.id === p.t.id)) return true;
+          borrarLugar(p); return false;
+        }).sort((a, b) => ordenTurno(a.t, b.t));
+        const nuevos = quedan.filter(p => !pedidosNube.some(x => x.t.id === p.t.id));
+        pedidosNube = quedan; render();
+        if (nuevos.length && !primera) { vibrar(25); toast(nuevos.length === 1 ? `📩 ${nuevos[0].t.nombre} te pidió un turno` : `📩 Te pidieron ${nuevos.length} turnos`); }
+        primera = false;
+      }, fallo);
+    } catch (e) { fallo(); }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') dejarDePedidos(); else escucharPedidos(); });
+  addEventListener('offline', () => dejarDePedidos());
+  // Ya se contestó: no se muestra más y se borra de Firebase (si no hay internet, se borra la próxima vez).
+  function quitarPedido(id) {
+    if (S.local === 'demo') return;
+    LS.set(clave('pedidosVistos'), vistos().filter(x => x !== id).concat(id).slice(-200));
+    const p = pedidosNube.find(x => x.t.id === id); if (!p) return;
+    pedidosNube = pedidosNube.filter(x => x !== p); borrarLugar(p); render();
+  }
+  const cuandoPedido = t => `${nombreDia(t.fecha)} ${t.fecha.slice(8)}/${t.fecha.slice(5, 7)} a las ${t.hora}`;
+  function htmlPedidos() {
+    if (!pedidosNube.length) return '';
+    return `<section class="pedidos"><h2>📩 ${pedidosNube.length === 1 ? 'Te pidieron un turno' : `Te pidieron ${pedidosNube.length} turnos`}</h2><p class="sub-viejos">${pedidosNube.length === 1 ? 'Todavía no está anotado. Tocá Guardar para anotarlo.' : 'Todavía no están anotados. Tocá Guardar para anotarlos.'}</p>`
+      + pedidosNube.map(({ t }) => {
+        const meta = [t.servicio, fmtDur(durValida(t.dur)), t.con ? '👤 ' + t.con : '', t.tel ? '💬 ' + t.tel : '', t.nota ? '📝 ' + t.nota : ''].filter(Boolean).map(esc).join(' · '), ch = choques(t);
+        return `<article class="item turno" data-pid="${esc(t.id)}"><button type="button" class="cuerpo" data-ped="ver" aria-label="Ver el pedido de ${esc(t.nombre)}">
+          <span class="fila"><span class="nombre">${esc(t.nombre)}</span>${t.precio != null ? `<span class="monto">${esc(fmtMonto(t.precio))}</span>` : ''}</span>
+          <span class="meta"><b>${esc(tituloDia(t.fecha))} · ${esc(t.hora)}</b></span>
+          <span class="meta">${meta}${ch.length ? ` · <span class="choque">⚠ Se pisa con ${esc(ch.map(o => o.nombre || o.hora).join(', '))}</span>` : ''}</span></button>
+          <div class="acciones-turno"><button type="button" class="pri" data-ped="guardar">Guardar</button><button type="button" class="sec" data-ped="rechazar">Rechazar</button></div></article>`;
+      }).join('') + (pedidosNube.length > 5 ? '<button type="button" class="link descartar" data-ped="todos">Descartar todos</button>' : '') + '</section>';
+  }
+  function accionPedido(act, caja) {
+    if (act === 'todos') {
+      if (confirm(`¿Descartar los ${pedidosNube.length} pedidos sin anotarlos? No se les avisa a los clientes.`)) pedidosNube.slice().forEach(p => quitarPedido(p.t.id));
+      return;
+    }
+    const p = pedidosNube.find(x => caja && x.t.id === caja.dataset.pid); if (!p) return;
+    if (act !== 'rechazar') return abrirPedido(p, act === 'guardar');
+    const cuando = cuandoPedido(p.t), quitar = () => { $('#dlgRechazar').close(); quitarPedido(p.t.id); };
+    $('#rechazarQue').textContent = `${p.t.nombre} · ${cuando}`;
+    $('#lnkRechazar').href = `https://wa.me/${telWhatsApp(p.t.tel)}?text=${encodeURIComponent(`¡Hola ${p.t.nombre.split(/\s+/)[0]}! No te puedo dar el turno del ${cuando} en ${S.config.negocio}. ¿Querés que busquemos otro horario?`)}`;
+    $('#lnkRechazar').onclick = () => setTimeout(quitar, 0); // primero se abre WhatsApp
+    $('#btnRechazarSolo').onclick = () => { quitar(); toast('Pedido rechazado'); };
+    $('#dlgRechazar').showModal();
+  }
+  $('#btnRechazarNo').addEventListener('click', () => $('#dlgRechazar').close());
+  $('#avisoPedidos').addEventListener('click', e => { if (e.target.closest('button')) { document.querySelector('.tab[data-filtro=turnos]').click(); scrollTo({ top: 0, behavior: 'smooth' }); } });
 
   // "Pegar pedido": primero prueba con lo que ya está copiado; si no hay un pedido, deja pegarlo a mano.
   async function pegarPedido() {
@@ -3152,7 +3315,7 @@
   function entrar(local) {
     // Tiky Equipo en la nube sin cuenta en este celu: primero hay que entrar.
     if (local === 'nube' && !LS.get('g:nube:nube', null)) { mostrarConectar(); abrirCuenta('entrar'); return; }
-    dejarDeEscuchar();
+    dejarDeEscuchar(); dejarDePedidos(true);
     S.local = local;
     if (PRUEBA) { if (local !== 'demo') LS.set('prueba:ultimo', local); } // la prueba no toca el local que recuerda la app de verdad
     else if (local === 'demo') LS.del('ultimoLocal'); else LS.set('ultimoLocal', local); // el demo no queda "recordado"
@@ -3163,7 +3326,7 @@
     $('#demo').hidden = !(local === 'demo' || (PRUEBA && local === 'celu'));
     if (PRUEBA) $('#demo').textContent = local === 'celu' ? '🧪 Página de prueba · Tiky Solo aparte (no toca tu Tiky de verdad)' : '🧪 Página de prueba · datos de ejemplo (no toca tus datos reales)';
     leerDelCelu(); render(); pintarEstado();
-    sincronizar(); linkEspera = 0; programarLink(3000);
+    sincronizar(); linkEspera = 0; programarLink(3000); escucharPedidos();
     if (local === 'celu') {
       // Le pide al navegador que no borre estos datos para liberar espacio.
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
@@ -3243,7 +3406,7 @@
     toast('Sesión cerrada en este aparato');
   });
   function salirDeEsteAparato() {
-    dejarDeEscuchar();
+    dejarDeEscuchar(); dejarDePedidos(true);
     borrarDelAparato(S.local);
     LS.del(PRUEBA ? 'prueba:ultimo' : 'ultimoLocal');
     S.local = null; S.licencia = null; S.regs = []; S.base = []; S.outbox = [];
@@ -3290,12 +3453,12 @@
     const btn = $('#btnBorrarNegocioOk');
     btn.disabled = true; btn.textContent = 'Borrando…';
     $('#borrarNegocioError').hidden = true;
-    borrandoNegocio = true; dejarDeEscuchar();
+    borrandoNegocio = true; dejarDeEscuchar(); dejarDePedidos();
     let cuentaBorrada;
     try { cuentaBorrada = await borrarNegocioNube(FBN.clave.value); }
     catch (er) {
       borrandoNegocio = false; btn.disabled = false; btn.textContent = 'Borrar todo';
-      error(er.message); escucharNube();
+      error(er.message); escucharNube(); escucharPedidos();
       return;
     }
     $('#dlgBorrarNegocio').close();
@@ -4644,6 +4807,7 @@
     if (ir) { document.querySelector(`.tab[data-filtro="${ir.dataset.ir}"]`).click(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (e.target.closest('[data-link]')) { abrirLink(); return; }
     if (e.target.closest('[data-pegar]')) { pegarPedido(); return; }
+    const pe = e.target.closest('[data-ped]'); if (pe) { accionPedido(pe.dataset.ped, pe.closest('[data-pid]')); return; }
     if (e.target.closest('[data-pasados]')) { verPasados = !verPasados; render(); return; }
     const ta = e.target.closest('[data-tact]');
     if (ta) { const it = ta.closest('.item'); if (it) accionTurno(ta.dataset.tact, it.dataset.id); return; }

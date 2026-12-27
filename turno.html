@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Esta página solo puede LEER los horarios del negocio (Firestore). Lo que escribe el cliente va por WhatsApp. -->
+<!-- Esta página solo se conecta con Firestore: lee los horarios del negocio y le deja el pedido, cifrado. Además, el pedido va por WhatsApp. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src https://firestore.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -91,7 +91,7 @@
     <fieldset id="cHora"><legend>¿A qué hora?</legend><div id="horas"></div></fieldset>
     <fieldset id="cDatos"><legend>Tus datos</legend>
       <label class="campo">Nombre y apellido<input name="nombre" autocomplete="name" autocapitalize="words" maxlength="80"></label>
-      <label class="campo">Tu WhatsApp (opcional, para recordarte el turno)<input name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Ej: 11 2345 6789"></label>
+      <label class="campo">Tu WhatsApp (opcional, para confirmarte y recordarte el turno)<input name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Ej: 11 2345 6789"></label>
       <label class="campo">Algo que quieras aclarar (opcional)<input name="nota" autocomplete="off" maxlength="120"></label>
       <p class="error" id="error" role="alert" hidden></p>
       <button type="submit" class="pri">Pedir turno por WhatsApp</button>
@@ -100,13 +100,13 @@
 
   <section id="listo" hidden>
     <h1>Falta un paso: tocá enviar en WhatsApp</h1>
-    <p class="bajada">El turno se pide recién cuando mandás el mensaje, y queda confirmado cuando te respondan.</p>
+    <p class="bajada">Mandá el mensaje, así te pueden contestar. El turno queda confirmado cuando te respondan.</p>
     <p class="resumen" id="resumen"></p>
     <a class="pri" id="abrirWa" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
     <button type="button" class="sec" id="cambiar">Cambiar algo</button>
   </section>
 
-  <p class="pie">Tiky no guarda lo que escribís acá: va por WhatsApp directo <span id="aQuien">al negocio</span>. · <a href="privacidad.html">Privacidad</a></p>
+  <p class="pie"><span id="pieTexto">Tiky no guarda lo que escribís acá: va por WhatsApp directo <span id="aQuien">al negocio</span>.</span> · <a href="privacidad.html">Privacidad</a></p>
 </main>
 
 <script>
@@ -122,12 +122,13 @@
   // están guardados y la llave para abrirlos. Lo que va después del # nunca llega a ningún servidor.
   // La app (index.html) hace estas mismas cuentas: si se cambian acá, también allá.
   const GUARDADOS = 'https://firestore.googleapis.com/v1/projects/tiky-4f5bc/databases/(default)/documents/links/';
-  async function bitsDe(secreto, para, n) {
-    const enc = new TextEncoder(), base = await crypto.subtle.importKey('raw', enc.encode(secreto), 'HKDF', false, ['deriveBits']);
-    return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode('tiky-link-v1'), info: enc.encode(para) }, base, n));
+  async function bitsDe(secreto, para, n, sal = 'tiky-link-v1') {
+    const enc = new TextEncoder(), base = await crypto.subtle.importKey('raw', typeof secreto === 'string' ? enc.encode(secreto) : secreto, 'HKDF', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode(sal), info: enc.encode(para) }, base, n));
   }
+  let idLink = '';
   async function traer(secreto) {
-    const id = Array.from(await bitsDe(secreto, 'id', 128), x => x.toString(16).padStart(2, '0')).join('');
+    const id = idLink = Array.from(await bitsDe(secreto, 'id', 128), x => x.toString(16).padStart(2, '0')).join('');
     const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 15000);
     let r, doc;
     try { r = await fetch(GUARDADOS + id, { cache: 'no-store', credentials: 'omit', signal: corte.signal }); if (r.ok) doc = await r.json(); }
@@ -138,6 +139,41 @@
     const llave = await crypto.subtle.importKey('raw', await bitsDe(secreto, 'llave', 256), 'AES-GCM', false, ['decrypt']);
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, llave, b.slice(12))));
   }
+
+  /* El pedido también se deja en el Tiky del negocio, así no tiene que copiarlo a mano. Va cifrado con la llave
+     pública del negocio (viene en el link): ni otro cliente con el mismo link, ni Google, ni Tiky lo pueden leer.
+     Si algo falla no se nota: el mensaje de WhatsApp lleva todo igual. */
+  const aB64 = b => { let s = ''; b.forEach(x => { s += String.fromCharCode(x); }); return btoa(s); };
+  const deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  let sobre = null; // se prepara al abrir la página, así al tocar "Pedir turno" sale enseguida
+  async function prepararSobre() {
+    const curva = { name: 'ECDH', namedCurve: 'P-256' }, mia = await crypto.subtle.generateKey(curva, false, ['deriveBits']);
+    const e = aB64(new Uint8Array(await crypto.subtle.exportKey('raw', mia.publicKey)));
+    const comun = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', deB64(A.buzon), curva, false, []) }, mia.privateKey, 256));
+    const llave = await crypto.subtle.importKey('raw', await bitsDe(comun, [idLink, e, A.buzon].join('|'), 256, 'tiky-pedido-v1'), 'AES-GCM', false, ['encrypt']);
+    return { e, llave };
+  }
+  let mandado = null; // el último pedido: { p, r, listo, yendo }
+  const anteriores = []; // si tocó "Cambiar algo", el nuevo reemplaza a los que ya mandó
+  async function dejarEnTiky(m) {
+    if (!sobre || !m || m.listo || m.yendo) return;
+    m.yendo = true;
+    try {
+      const s = await sobre, iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, s.llave, new TextEncoder().encode(JSON.stringify({ p: m.p, r: m.r }))));
+      const datos = s.e + '.' + aB64([...iv, ...ct]);
+      const lugares = Array.from({ length: 40 }, (_, i) => i).map(i => [crypto.getRandomValues(new Uint32Array(1))[0], i]).sort((a, b) => a[0] - b[0]).map(x => pad(x[1]));
+      for (const lugar of lugares.slice(0, 5)) { // si el lugar está ocupado, prueba en otro
+        const r = await fetch(GUARDADOS + idLink + '/pedidos?documentId=' + lugar, { method: 'POST', keepalive: true, credentials: 'omit',
+          headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ fields: { datos: { stringValue: datos } } }) });
+        if (r.ok) { m.listo = true; break; }
+        if (r.status !== 403 && r.status !== 409) break;
+      }
+    } catch (e) {} finally { m.yendo = false; }
+  }
+  // Se cortó justo cuando se abría WhatsApp: prueba de nuevo al volver.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dejarEnTiky(mandado); });
+  addEventListener('online', () => dejarEnTiky(mandado));
 
   // Link largo (los de la 6.0 y la demo): los datos viajan adentro y terminan con "Z". Si falta, llegó cortado.
   const codificar = o => {
@@ -176,6 +212,7 @@
         unico: x.u === 1, // el link de un barbero en particular: no se elige con quién
         prueba: [1, 2, 3].includes(x.p) ? x.p : 0, // 1: página de prueba · 2: su demo · 3: la demo de la app
         color: String(x.k || ''),
+        buzon: /^[A-Za-z0-9+/]{87}=$/.test(x.q) ? x.q : '', // la llave pública del negocio (links de la 6.2 en adelante)
       };
       return a.negocio && /^\d{8,15}$/.test(a.tel) && a.horario.some(d => d.length) ? a : null;
     } catch (e) { return null; }
@@ -239,10 +276,11 @@
     const app = new URL(A.prueba === 1 || A.prueba === 2 ? 'prueba.html' : './', location.href);
     app.search = A.prueba >= 2 ? '?l=demo' : ''; app.hash = 'turno=' + codificar(datos);
     const detalle = [`📅 ${cuando}`, s ? `✂ ${s.nombre}${s.precio !== null ? ` (${plata(s.precio)})` : ''}` : '', con ? `Con ${con}` : '', `👤 ${nombre}`, nota ? `📝 ${nota}` : ''].filter(Boolean).join('\n');
-    const msg = `¡Hola! Quiero un turno en ${A.negocio}:\n${detalle}\n\nPara anotarlo en Tiky (lo toca el negocio):\n${app.href}`;
+    const msg = `¡Hola! Quiero un turno en ${A.negocio}:\n${detalle}\n\n${sobre ? 'Para el negocio: el pedido ya te aparece en Tiky, en Turnos. Si no está, tocá acá:' : 'Para anotarlo en Tiky (lo toca el negocio):'}\n${app.href}`;
     const wa = `https://wa.me/${A.tel}?text=${encodeURIComponent(msg)}`;
     $('#resumen').textContent = detalle; $('#abrirWa').href = wa;
     P.hidden = true; $('#listo').hidden = false; scrollTo(0, 0);
+    if (sobre) { mandado = { p: datos, r: anteriores.slice(-10) }; anteriores.push(id); dejarEnTiky(mandado); }
     window.open(wa, '_blank', 'noopener'); // si el navegador no lo deja, queda el botón "Abrir WhatsApp"
   }
 
@@ -274,6 +312,10 @@
     $('#cCon').hidden = !A.personas.length || !!solo;
     $('#conQuien').hidden = !solo; $('#conQuien').textContent = solo ? 'Turno con ' + solo : '';
     if (solo) $('#aQuien').textContent = 'a ' + solo;
+    if (A.buzon && idLink) {
+      sobre = prepararSobre(); sobre.catch(() => { sobre = null; });
+      $('#pieTexto').textContent = `Tu pedido le llega ${solo ? 'a ' + solo : 'al negocio'} por WhatsApp y a su Tiky, cifrado: ni Google ni quienes hacemos Tiky lo podemos leer.`;
+    }
     $('#personas').innerHTML = (solo ? [solo] : [''].concat(A.personas)).map((p, i) => `<label class="op"><input type="radio" name="con" value="${esc(p)}"${i ? '' : ' checked'}><span>${esc(p || 'Cualquiera')}</span></label>`).join('');
     $('#cDia').hidden = faltaServicio(); $('#cHora').hidden = $('#cDatos').hidden = true;
     if (!faltaServicio()) pintarDias();
