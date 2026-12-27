@@ -653,7 +653,7 @@
     <button type="button" class="sec ancho junto" id="btnLinkCopiar">Copiar link</button>
     <a class="sec ancho junto" id="lnkVerLink" target="_blank" rel="noopener">Ver lo que ve tu cliente</a>
     <button type="button" class="sec ancho junto" id="btnLinkCambiar">Cambiar horarios o días</button>
-    <p class="ayuda" style="margin:14px 0"><span id="linkLleva">El link lleva guardados tus horarios, servicios y precios de ahora.</span> <b>Si cambiás algo, compartilo de nuevo.</b> Tu cliente no ve qué horarios ya están ocupados: si dos turnos se pisan, Tiky te avisa a vos.</p>
+    <p class="ayuda" style="margin:14px 0"><span id="linkLleva"></span> Tu cliente no ve qué horarios ya están ocupados: si dos turnos se pisan, Tiky te avisa a vos.</p>
     <button type="button" class="sec ancho" id="btnLinkCerrar">Cerrar</button>
   </form>
 </dialog>
@@ -1156,9 +1156,9 @@
   };
   // Cambiala cada vez que subas una versión nueva: se ve abajo de todo en la app,
   // y todos los celus que la tengan abierta reciben el aviso "Hay una versión nueva".
-  const VERSION = '6.0';
+  const VERSION = '6.1';
   // Lo que se muestra una vez después de actualizar. Escribí qué cambió (o dejalo vacío '').
-  const NOVEDADES = 'Nuevo: si tenés barbería, peluquería o un salón, ahora anotás los turnos en Tiky. Elegí tu tipo de negocio y cargá tus servicios en ⚙ Ajustes, y te aparece la pestaña Turnos. Ahí también armás tu link para que tus clientes pidan turno por WhatsApp, y cada empleado puede tener el suyo. Y un numerito rojo te muestra cuántos hay en espera. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
+  const NOVEDADES = 'El link para pedir turno ahora es corto y se actualiza solo cuando cambiás precios, servicios u horarios. Si ya habías compartido uno, mandá el nuevo: el anterior se cortaba en algunos iPhone. ¿Todavía no usás los turnos? Elegí tu tipo de negocio en ⚙ Ajustes y te aparece la pestaña Turnos. Además actualizamos los Términos y condiciones y la Política de privacidad: si seguís usando Tiky, los aceptás.';
   const NOVEDADES_LEGALES = true; // agrega al aviso los links a Términos y Privacidad
 
   // Link /exec de tu planilla "Licencias Tiky". Vacío = "Tiky Solo" se usa sin código de activación.
@@ -1240,7 +1240,7 @@
   // que comparte la memoria de este navegador.
   const prefijo = local => 'g:' + (PRUEBA && local === 'celu' ? 'celu-prueba' : local) + ':';
   const clave = n => prefijo(S.local) + n;
-  // Modo "solo en este celu": sin planilla, los datos no salen del teléfono.
+  // Modo "solo en este celu": sin planilla, las ventas, los clientes y los turnos no salen del teléfono.
   const soloCelu = () => S.local === 'celu';
   const copiaVieja = () => S.regs.length > 0 && (!S.ultimaCopia || Date.now() - S.ultimaCopia > 7 * 864e5);
   // Locales con equipo: cada uno entra con su PIN. El empleado/a ve solo lo suyo; el dueño/a, todo.
@@ -1282,6 +1282,7 @@
     LS.set(clave('necesitaPin'), S.necesitaPin); LS.set(clave('ultimaCopia'), S.ultimaCopia);
     LS.set(clave('licencia'), S.licencia);
     if (S.local === 'nube') LS.set(clave('nube'), S.nube);
+    programarLink();
   }
 
   // Aplica un cambio a una lista de registros (se usa en el celu y en el demo).
@@ -1398,7 +1399,7 @@
   const esNube = () => S.local === 'nube';
   const errorRed = m => Object.assign(new Error(m || (navigator.onLine ? 'No se pudo conectar' : 'Sin conexión')), { red: true });
 
-  // Firebase se descarga recién cuando hace falta (Tiky Solo y el demo no lo cargan nunca).
+  // Firebase se descarga recién cuando hace falta (el demo no lo carga nunca; Tiky Solo, solo si crea su link de turnos).
   let fb = null;
   async function cargarFirebase() {
     if (fb) return fb;
@@ -1408,7 +1409,7 @@
     catch (e) { throw errorRed(); }
     const [A, U, F] = m;
     const app = A.initializeApp(FIREBASE_CONFIG);
-    fb = { U, F, auth: U.getAuth(app), db: F.getFirestore(app) };
+    fb = { A, U, F, auth: U.getAuth(app), db: F.getFirestore(app) };
     fb.auth.languageCode = 'es'; // el mail de "olvidé mi contraseña" llega en castellano
     return fb;
   }
@@ -1585,6 +1586,8 @@
     const { F, db } = await cargarFirebase();
     const ref = F.doc(db, 'negocios', negocioNube(), 'miembros', uid);
     try { await conTiempo(estado === 'rechazar' ? F.deleteDoc(ref) : F.updateDoc(ref, { estado })); } catch (e) { throw errorNube(e); }
+    if (estado === 'baja') try { await apagarLinksDe(uid); }
+      catch (e) { setTimeout(() => toast('Quedó dado de baja, pero no pude apagar su link de turnos. Probá darlo de baja otra vez.', true), 2500); }
   }
   // "Borrar mi negocio": la dueña confirma con su contraseña y se borra TODO lo del negocio y su cuenta.
   // (Los celus de los empleados, al ver que su lugar en el equipo ya no existe, se limpian solos.)
@@ -1602,6 +1605,8 @@
       }
       // Los turnos. (Si las reglas de Firebase todavía no los permiten, no hay ninguno que borrar.)
       try { for (const t of (await conTiempo(F.getDocs(F.collection(db, 'negocios', n, 'turnos')), 60000)).docs) refs.push(t.ref); } catch (e) {}
+      // Los links para pedir turno (de la dueña y de su equipo): dejan de andar.
+      try { for (const l of await linksDelNegocio(F, db, n)) refs.push(F.doc(db, 'links', l.id), l.ref); } catch (e) {}
       refs.push(F.doc(db, 'negocios', n, 'config', 'general'), F.doc(db, 'negocios', n, 'privado', 'ajustes'));
       miembros.forEach(m => refs.push(m.ref));
       refs.push(F.doc(db, 'negocios', n));
@@ -2589,7 +2594,10 @@
   });
 
   /* ---------- Turnos por link ----------
-     1. La dueña comparte su link (turno.html#a=…). Adentro van sus horarios, servicios y WhatsApp.
+     1. La dueña comparte su link corto (turno.html#SECRETO, 16 letras y números). Sus horarios, servicios y
+        WhatsApp se guardan CIFRADOS en Firebase. Del secreto salen dos cosas: dónde está guardado y la llave
+        para abrirlo. Como va después del #, el secreto nunca viaja a ningún servidor.
+        (Los links largos de la 6.0, turno.html#a=…, llevaban todo adentro. Siguen andando.)
      2. El cliente elige y manda el pedido por WhatsApp. El mensaje trae un link (#turno=…) con el pedido.
      3. Al tocarlo (o pegarlo), Tiky abre el turno ya completo. Nunca se anota solo: siempre se revisa y se guarda.
      Cada empleado también tiene su link: mismos horarios y servicios, pero le llega a su WhatsApp y a su nombre.
@@ -2598,37 +2606,141 @@
     let b = ''; new TextEncoder().encode(JSON.stringify(o)).forEach(x => { b += String.fromCharCode(x); });
     return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + 'Z'; // la Z del final avisa si el link llegó cortado
   };
-  function linkTurnos() {
+  function datosDelLink() {
     const a = limpiarAgenda(S.config.agenda), mio = esEmpleado();
     const equipo = mio ? [S.config.yo] : a.con && hayEquipo() ? [S.config.yo === 'Dueño/a' ? '' : S.config.yo].concat(S.config.equipo.map(e => e.nombre)).filter(Boolean) : [];
-    const u = new URL('turno.html', location.origin + location.pathname);
-    u.hash = 'a=' + codificarLink({ n: S.config.negocio, t: telWhatsApp(mio ? miTel() : a.tel), m: S.config.moneda, s: limpiarServicios(S.config.servicios).map(x => [x.nombre, x.precio, x.dur]),
-      h: a.horario, x: a.libres, c: equipo, u: mio ? 1 : 0, p: S.local === 'demo' ? (PRUEBA ? 2 : 3) : PRUEBA ? 1 : 0, k: colorGuardado() });
-    return u.href;
+    return { n: S.config.negocio, t: telWhatsApp(mio ? miTel() : a.tel), m: S.config.moneda, s: limpiarServicios(S.config.servicios).map(x => [x.nombre, x.precio, x.dur]),
+      h: a.horario, x: a.libres, c: equipo, u: mio ? 1 : 0, p: S.local === 'demo' ? (PRUEBA ? 2 : 3) : PRUEBA ? 1 : 0, k: colorGuardado() };
+  }
+  const urlTurnos = parte => { const u = new URL('turno.html', location.origin + location.pathname); u.hash = parte; return u.href; };
+
+  const bitsDe = async (secreto, sal, para, n) => {
+    const enc = new TextEncoder(), base = await crypto.subtle.importKey('raw', enc.encode(secreto), 'HKDF', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode(sal), info: enc.encode(para) }, base, n));
+  };
+  const aSecreto = b => [...b].slice(0, 16).map(x => ALFABETO_LLAVE[x & 31]).join('');
+  // turno.html hace estas dos cuentas igual: si se cambian acá, también allá.
+  const idDelLink = async s => [...await bitsDe(s, 'tiky-link-v1', 'id', 128)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const llaveDelLink = async s => crypto.subtle.importKey('raw', await bitsDe(s, 'tiky-link-v1', 'llave', 256), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  // El secreto. Tiky Equipo: sale de la llave del negocio y de cada persona (así es el mismo en todos sus celus).
+  // Tiky Solo: al azar, queda en este celu. '' = todavía no creó su link.
+  async function secretoDelLink() {
+    if (soloCelu()) return (LS.get(clave('link'), null) || {}).s || '';
+    return aSecreto(await bitsDe(limpiarCodigoLlave(S.nube.codigo), 'tiky-link-turnos-v1', (PRUEBA ? 'prueba:' : 'app:') + S.nube.uid, 128));
+  }
+  // Con qué cuenta se guarda. Tiky Solo usa una anónima (sin mail), aparte de la de Tiky Equipo si este navegador tuviera las dos.
+  let fbSolo = null;
+  async function conexionLinks() {
+    const solo = soloCelu(), quien = S.nube && S.nube.uid, negocio = solo ? '' : negocioNube();
+    const f = await cargarFirebase();
+    if (!solo) {
+      const u = await usuarioNube();
+      if (!u || u.uid !== quien) throw Object.assign(new Error('Tenés que volver a entrar'), { sesion: true });
+      return { F: f.F, db: f.db, uid: u.uid, negocio };
+    }
+    if (!fbSolo) { const app = f.A.initializeApp(FIREBASE_CONFIG, 'links'); fbSolo = { auth: f.U.getAuth(app), db: f.F.getFirestore(app) }; }
+    if (fbSolo.auth.authStateReady) await conTiempo(fbSolo.auth.authStateReady(), 10000);
+    const u = fbSolo.auth.currentUser || (await conTiempo(f.U.signInAnonymously(fbSolo.auth))).user;
+    return { F: f.F, db: fbSolo.db, uid: u.uid, negocio };
+  }
+  async function publicarLink(secreto, datos) {
+    const { F, db, uid, negocio } = await conexionLinks(), id = await idDelLink(secreto), ref = F.doc(db, 'linksDe', id);
+    if (!(await conTiempo(F.getDoc(ref))).exists()) await conTiempo(F.setDoc(ref, { dueno: uid, negocio, creado: F.serverTimestamp() }));
+    await conTiempo(F.setDoc(F.doc(db, 'links', id), { datos: await cifrar(await llaveDelLink(secreto), datos), actualizado: F.serverTimestamp(), borrado: false }));
+  }
+  const sinRed = e => !navigator.onLine || !!(e && (e.red || /unavailable|deadline|network/.test(e.code || '')));
+  // Deja el link creado y al día. Devuelve la dirección para compartir.
+  // "abriendo": la persona tocó el botón. Si no, es la actualización automática y no se le cambia el link a nadie.
+  async function linkAlDia(abriendo) {
+    const donde = clave('link'), antes = LS.get(donde, null) || {}, datos = datosDelLink(), hecho = JSON.stringify(datos), solo = soloCelu();
+    let s = await secretoDelLink();
+    if (s && antes.hecho === hecho) return urlTurnos(s);
+    const nuevo = !s;
+    if (nuevo) s = aSecreto(crypto.getRandomValues(new Uint8Array(16)));
+    try { await publicarLink(s, datos); }
+    catch (e) {
+      if (abriendo && antes.hecho && sinRed(e)) return urlTurnos(s); // ya existe: se pone al día cuando vuelva internet
+      // Tiky Solo: el navegador perdió la cuenta anónima con la que se había creado. Hace falta uno nuevo.
+      if (!(abriendo && solo && !nuevo && /permission-denied/.test(e.code || ''))) throw e;
+      s = aSecreto(crypto.getRandomValues(new Uint8Array(16)));
+      await publicarLink(s, datos);
+      toast('Tu link de turnos cambió: compartí este, que el anterior ya no se actualiza.', true);
+    }
+    LS.set(donde, solo ? { s, hecho } : { hecho });
+    return urlTurnos(s);
+  }
+  // Si cambió un precio, un servicio o un horario, el link se pone al día solo (nunca molesta si no puede: prueba después).
+  let relojLink = null, linkOcupado = false, linkEspera = 0;
+  function programarLink(ms = 1500) { clearTimeout(relojLink); relojLink = setTimeout(revisarLink, ms); }
+  async function revisarLink() {
+    try {
+      if (linkOcupado || !(soloCelu() || (esNube() && S.nube)) || !S.config.negocio || Date.now() < linkEspera || !navigator.onLine) return;
+      if (esNube() && esEmpleado() && S.nube.estado !== 'activo') { LS.del(clave('link')); return; } // de baja: su link ya no existe
+      if (!tieneTurnos() || !agendaLista()) return;
+      if (soloCelu() ? !(LS.get(clave('link'), null) || {}).s : S.estado !== 'ok' || S.outbox.length || (esEmpleado() && !telWhatsApp(miTel()))) return;
+      linkOcupado = true;
+      await linkAlDia(false);
+    } catch (e) { linkEspera = Date.now() + 5 * 60e3; }
+    finally { linkOcupado = false; }
+  }
+  addEventListener('online', () => { linkEspera = 0; programarLink(); });
+  // Apagar links: primero lo que ve el cliente y después de quién era.
+  async function apagarLink(F, db, id) {
+    await conTiempo(F.deleteDoc(F.doc(db, 'links', id)));
+    await conTiempo(F.deleteDoc(F.doc(db, 'linksDe', id)));
+  }
+  async function linksDelNegocio(F, db, n) {
+    return (await conTiempo(F.getDocs(F.query(F.collection(db, 'linksDe'), F.where('negocio', '==', n))))).docs;
+  }
+  // La dueña da de baja a alguien: su link deja de andar.
+  async function apagarLinksDe(uid) {
+    const { F, db } = await cargarFirebase();
+    for (const d of await linksDelNegocio(F, db, negocioNube())) if (d.data().dueno === uid) await apagarLink(F, db, d.id);
+  }
+  // Cerrar sesión en Tiky Solo, o un empleado que se va: se apaga el suyo. (Lee todo antes de que se borre el celu.)
+  async function apagarMiLink() {
+    if (!LS.get(clave('link'), null)) return;
+    const [s, c] = await Promise.all([secretoDelLink(), conexionLinks()]);
+    if (s) await apagarLink(c.F, c.db, await idDelLink(s));
   }
   const agendaLista = () => { const a = limpiarAgenda(S.config.agenda); return !!a && !!telWhatsApp(a.tel) && a.horario.some(d => d.length); };
   const miTel = () => String((S.nube && S.nube.telTurnos) || ''); // el WhatsApp del empleado: queda solo en su celu (y en su link)
-  function abrirLink() {
-    const mio = esEmpleado();
+  let linkListo = '', abriendoLink = false;
+  async function abrirLink() {
+    const mio = esEmpleado(), demo = S.local === 'demo', local = S.local;
     if (!agendaLista()) {
       if (mio) return toast('Todavía no están cargados los horarios del local. Pedile al dueño o la dueña que arme primero su link de turnos.', true);
       return abrirAgenda();
     }
     if (mio && !telWhatsApp(miTel())) return abrirMiTel();
-    $('#linkAyuda').textContent = mio ? 'Mandáselo a tus clientes. El pedido te llega a vos y el turno queda a tu nombre.'
+    if (abriendoLink) return;
+    if (demo) linkListo = urlTurnos('a=' + codificarLink(datosDelLink())); // la demo no guarda nada en ningún servidor
+    else {
+      abriendoLink = true;
+      const aviso = setTimeout(() => toast('Preparando tu link…'), 400);
+      try { linkListo = await linkAlDia(true); }
+      catch (e) {
+        toast(sinRed(e) ? 'Para crear tu link necesitás internet.' : e.sesion ? 'Para crear tu link tenés que volver a entrar.' : 'No pude crear tu link. Probá de nuevo en unos minutos.', true);
+        return;
+      } finally { clearTimeout(aviso); abriendoLink = false; }
+      if (S.local !== local || document.querySelector('dialog[open]')) return; // se fue a otra cosa mientras tanto
+    }
+    $('#btnLinkCompartir').hidden = $('#btnLinkCopiar').hidden = demo;
+    $('#linkAyuda').textContent = demo ? 'Mirá cómo lo ve tu cliente. En la demo no se puede compartir: tu link lo creás en tu Tiky.' : mio ? 'Mandáselo a tus clientes. El pedido te llega a vos y el turno queda a tu nombre.'
       : 'Mandáselo por WhatsApp a quien quiera un turno.' + (hayEquipo() ? ' Cada persona de tu equipo también puede compartir el suyo, desde su celu.' : '');
-    $('#linkLleva').textContent = mio ? 'El link lleva guardados los horarios, servicios y precios del local de ahora.' : 'El link lleva guardados tus horarios, servicios y precios de ahora.';
+    $('#linkLleva').textContent = demo ? '' : mio ? 'Si en el local cambian los horarios o los precios, tu link se actualiza solo cuando abrís Tiky.'
+      : 'Si cambiás horarios, servicios o precios, el link se actualiza solo: no hace falta compartirlo de nuevo.';
     $('#btnLinkCambiar').textContent = mio ? 'Cambiar mi WhatsApp' : 'Cambiar horarios o días';
-    $('#lnkVerLink').href = linkTurnos();
+    $('#lnkVerLink').href = linkListo;
     $('#dlgLink').showModal();
   }
   const copiar = async (txt, listo) => { try { await navigator.clipboard.writeText(txt); toast(listo); } catch (e) { prompt('Copialo desde acá:', txt); } };
   $('#btnLinkCompartir').addEventListener('click', async () => {
-    const url = linkTurnos(), text = `Pedí tu turno${esEmpleado() ? ' con ' + S.config.yo : ''} en ${S.config.negocio}:`;
+    const url = linkListo, text = `Pedí tu turno${esEmpleado() ? ' con ' + S.config.yo : ''} en ${S.config.negocio}:`;
     if (navigator.share) { try { await navigator.share({ text, url }); $('#dlgLink').close(); return; } catch (e) { if (e.name === 'AbortError') return; } }
     $('#dlgLink').close(); copiar(text + '\n' + url, 'Link copiado ✓ Pegalo en WhatsApp');
   });
-  $('#btnLinkCopiar').addEventListener('click', () => { $('#dlgLink').close(); copiar(linkTurnos(), 'Link copiado ✓'); });
+  $('#btnLinkCopiar').addEventListener('click', () => { $('#dlgLink').close(); copiar(linkListo, 'Link copiado ✓'); });
   $('#btnLinkCambiar').addEventListener('click', () => { $('#dlgLink').close(); if (esEmpleado()) abrirMiTel(); else abrirAgenda(); });
   function abrirMiTel() {
     $('#formMiTel').reset(); $('#formMiTel').tel.value = miTel(); $('#miTelError').hidden = true;
@@ -2642,7 +2754,7 @@
     if (!S.nube) return;
     S.nube.telTurnos = tel; guardarEnCelu();
     $('#dlgMiTel').close();
-    abrirLink();
+    setTimeout(abrirLink, 350);
   });
   $('#btnLinkCerrar').addEventListener('click', () => $('#dlgLink').close());
 
@@ -2724,7 +2836,7 @@
     else if (esNube()) { if (!cambio({ t: 'config' })) return; }
     else guardarEnCelu();
     $('#dlgAgenda').close();
-    abrirLink();
+    setTimeout(abrirLink, 350);
   });
 
   // Lee un pedido de un link o de un mensaje entero de WhatsApp. null: no hay pedido; { mal }: llegó cortado.
@@ -3051,7 +3163,7 @@
     $('#demo').hidden = !(local === 'demo' || (PRUEBA && local === 'celu'));
     if (PRUEBA) $('#demo').textContent = local === 'celu' ? '🧪 Página de prueba · Tiky Solo aparte (no toca tu Tiky de verdad)' : '🧪 Página de prueba · datos de ejemplo (no toca tus datos reales)';
     leerDelCelu(); render(); pintarEstado();
-    sincronizar();
+    sincronizar(); linkEspera = 0; programarLink(3000);
     if (local === 'celu') {
       // Le pide al navegador que no borre estos datos para liberar espacio.
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
@@ -3109,12 +3221,15 @@
     if (soloCelu()) {
       if (!confirm(`Vas a BORRAR todo lo que hay en este aparato: ${n} registro${n === 1 ? '' : 's'}, los ajustes y la licencia.\n\nSi no guardaste una copia (💾 Guardar copia), se pierde para siempre.\n\n¿Seguir?`)) return;
       if (n && !confirm('Última confirmación: ¿ya guardaste una copia de seguridad?\n\nSi tocás "Aceptar", se borra todo.')) return;
+      apagarMiLink().catch(() => {});
     } else if (S.local === 'demo') {
       if (!confirm('¿Salir del demo y borrar los datos de prueba?')) return;
     } else if (esNube() && !soyDuenaNube()) {
       if (!confirm('Vas a salir del equipo en este celu. Lo que cargaste queda guardado para la dueña.\n\n'
         + 'Para volver a entrar, la dueña te tiene que invitar de nuevo.' + (pend ? `\n\n⚠ Hay ${pend} cambio${pend === 1 ? '' : 's'} sin subir que se van a perder.` : '') + '\n\n¿Seguir?')) return;
-      if (fb) fb.U.signOut(fb.auth).catch(() => {});
+      const yo = S.nube && S.nube.uid; // primero se apaga su link de turnos (hace falta su cuenta) y después se cierra
+      Promise.race([apagarMiLink().catch(() => {}), new Promise(r => setTimeout(r, 4000))])
+        .then(() => { if (fb && fb.auth.currentUser && fb.auth.currentUser.uid === yo) return fb.U.signOut(fb.auth); }).catch(() => {});
     } else if (esNube()) {
       if (!confirm('Vas a cerrar sesión en este celu. Tus datos siguen guardados (cifrados) en Tiky.\n\n'
         + 'Para volver a entrar vas a necesitar:\n• tu mail y tu contraseña\n• tu CÓDIGO DE RECUPERACIÓN (🔑)\n\n'
@@ -3419,7 +3534,7 @@
     const m = (S.nube.miembros || []).find(x => x.uid === b.dataset.m), a = b.dataset.a;
     if (!m) return;
     if (a === 'sueldo') { abrirSueldo(m); return; }
-    if (a === 'baja' && !confirm(`¿Dar de baja a ${m.nombre}? Deja de poder cargar y de ver sus ventas. Lo que ya cargó queda guardado.`)) return;
+    if (a === 'baja' && !confirm(`¿Dar de baja a ${m.nombre}? Deja de poder cargar y de ver sus ventas, y su link de turnos deja de andar. Lo que ya cargó queda guardado.`)) return;
     if (a === 'rechazar' && !confirm(`¿Rechazar a ${m.nombre}?`)) return;
     if (a === 'archivado' && !confirm(`¿Sacar a ${m.nombre} de la lista?\n\nLo que vendió sigue en tus ventas, en el Excel y en el PDF.`)) return;
     if (!navigator.onLine) { toast('Para esto necesitás internet.', true); return; }
